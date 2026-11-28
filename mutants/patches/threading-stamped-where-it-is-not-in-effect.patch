@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawKit/Model/Environment.swift b/Sources/PropertyLawKit/Model/Environment.swift
+index 66ba4a1..994c14f 100644
+--- a/Sources/PropertyLawKit/Model/Environment.swift
++++ b/Sources/PropertyLawKit/Model/Environment.swift
+@@ -82,7 +82,7 @@ public struct Environment: Sendable, Hashable, Codable {
+             backendIdentity: base.backendIdentity,
+             generatorSchemaHash: base.generatorSchemaHash,
+             scheduling: options.schedulingIsInEffect ? options.scheduling.identifier : nil,
+-            threading: options.schedulingIsInEffect ? options.threading.identifier : nil
++            threading: options.threading.identifier
+         )
+     }
+ }

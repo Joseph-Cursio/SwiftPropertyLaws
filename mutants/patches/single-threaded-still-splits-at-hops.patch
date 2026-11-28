@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index eb690c4..cec8d07 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -125,7 +125,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     /// itself is a task hopping back to the generic executor, the only switch
+     /// that reaches the global hook as the task itself: it runs next.
+     func divert(_ job: UnownedJob) {
+-        guard hopsAreFree, hoppedBack == nil, unsafeBitCast(job, to: UInt.self) == runningJob else {
++        guard false, hoppedBack == nil, unsafeBitCast(job, to: UInt.self) == runningJob else {
+             schedule(job)
+             return
+         }

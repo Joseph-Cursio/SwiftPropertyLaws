@@ -25,14 +25,17 @@ private final class OutputHolder<Output>: @unchecked Sendable {
 func releasesUpstreamWhenSequenceDroppedLast<Element: Sendable, Output: AsyncSequence & Sendable>(
     of sample: [Element],
     applying operation: @escaping @Sendable (LifetimeProbeSource<Element>, LawClock) -> Output,
-    order: JobOrder = .fifo
+    order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops
 ) async throws -> String? {
     let gaps = derivedGaps(count: sample.count)
     let deadline = gaps.reduce(Swift.Duration.zero, +) + allowance(steps: 1)
     let probe = LifetimeProbe()
     let cancelled = ConsumerSignal()
     let horizon = deadline + lifetimeSlack
-    let (dropped, seen) = try await runLifetimeTrial(horizon: horizon, order: order, cancelled: cancelled) { clock in
+    let (dropped, seen) = try await runLifetimeTrial(
+        horizon: horizon, order: order, threading: threading, cancelled: cancelled
+    ) { clock in
         let source = LifetimeProbeSource(
             clock: clock, gaps: gaps, elements: sample, ending: .park, tailGap: .zero, probe: probe
         )

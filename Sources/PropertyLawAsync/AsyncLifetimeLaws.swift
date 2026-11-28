@@ -29,49 +29,6 @@ private func passedTheCap(_ when: String) -> String {
         + "legitimately emits more is out of its scope"
 }
 
-/// Run one trial in virtual time. A run that deadlocks or would pass its
-/// horizon is the operator hanging, and is reported as a violation that says
-/// so; every other run error passes through. When `cancelled` was raised
-/// first, the hang is a cancelled consumer whose `next()` never returned, an
-/// operator fault rather than a limit of the law, and the message says so.
-func runLifetimeTrial<Value: Sendable>(
-    horizon: Swift.Duration,
-    order: JobOrder,
-    cancelled: ConsumerSignal? = nil,
-    _ body: @escaping @Sendable (VirtualClock) async throws -> Value
-) async throws -> Value {
-    do {
-        return try await runInVirtualTime(horizon: horizon, order: order, body)
-    } catch let error as VirtualTimeError {
-        switch error {
-        case .deadlock, .horizonExceeded, .stepLimitExceeded:
-            if cancelled?.isRaised == true {
-                throw LifetimeLawViolation(
-                    description: "hang: the consumer was cancelled and its next() never returned, so the operator "
-                        + "ignores cancellation (\(error))"
-                )
-            }
-            if case .stepLimitExceeded = error {
-                // A livelock, not a wait on the clock, so the allowance per
-                // step says nothing about it.
-                throw LifetimeLawViolation(description: "hang: \(error)")
-            }
-            throw LifetimeLawViolation(
-                description: "hang: \(error) (the law allows \(lifetimeSlack) per step; an operator that "
-                    + "needs longer, or whose output outlives its source, is out of its scope)"
-            )
-
-        case .escaped:
-            throw LifetimeLawViolation(
-                description: "escaped: \(error); the lifetime laws need the operator's work to stay in virtual time"
-            )
-
-        case .hookUnavailable, .foreignHookInstalled, .nestedRun:
-            throw error
-        }
-    }
-}
-
 func instant(_ offset: Swift.Duration) -> VirtualClock.Instant {
     VirtualClock.Instant(offset: offset)
 }
@@ -87,14 +44,15 @@ func instant(_ offset: Swift.Duration) -> VirtualClock.Instant {
 func releasesUpstreamWhenConsumerLeaves<Element: Sendable, Output: AsyncSequence & Sendable>(
     of sample: [Element],
     applying operation: @escaping @Sendable (LifetimeProbeSource<Element>, LawClock) -> Output,
-    order: JobOrder = .fifo
+    order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops
 ) async throws -> String? {
     let gaps = derivedGaps(count: sample.count)
     let deadline = gaps.reduce(Swift.Duration.zero, +) + allowance(steps: 1)
     let probe = LifetimeProbe()
     let cancelled = ConsumerSignal()
     let (left, seen) = try await runLifetimeTrial(
-        horizon: deadline + lifetimeSlack, order: order, cancelled: cancelled
+        horizon: deadline + lifetimeSlack, order: order, threading: threading, cancelled: cancelled
     ) { clock in
         let source = LifetimeProbeSource(
             clock: clock, gaps: gaps, elements: sample, ending: .park, tailGap: .zero, probe: probe
@@ -130,7 +88,8 @@ func releasesUpstreamWhenConsumerLeaves<Element: Sendable, Output: AsyncSequence
 func cancellationReachesUpstream<Element: Sendable, Output: AsyncSequence & Sendable>(
     of sample: [Element],
     applying operation: @escaping @Sendable (LifetimeProbeSource<Element>, LawClock) -> Output,
-    order: JobOrder = .fifo
+    order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops
 ) async throws -> String? {
     let gaps = derivedGaps(count: sample.count)
     let pause = gaps.reduce(Swift.Duration.zero, +) + allowance(steps: 1)
@@ -138,7 +97,7 @@ func cancellationReachesUpstream<Element: Sendable, Output: AsyncSequence & Send
     let probe = LifetimeProbe()
     let cancelled = ConsumerSignal()
     let seen = try await runLifetimeTrial(
-        horizon: deadline + lifetimeSlack, order: order, cancelled: cancelled
+        horizon: deadline + lifetimeSlack, order: order, threading: threading, cancelled: cancelled
     ) { clock in
         let source = LifetimeProbeSource(
             clock: clock, gaps: gaps, elements: sample, ending: .park, tailGap: .zero, probe: probe
@@ -176,7 +135,8 @@ func cancellationReachesUpstream<Element: Sendable, Output: AsyncSequence & Send
 func failureReachesConsumerWithoutDemand<Element: Sendable, Output: AsyncSequence & Sendable>(
     of sample: [Element],
     applying operation: @escaping @Sendable (LifetimeProbeSource<Element>, LawClock) -> Output,
-    order: JobOrder = .fifo
+    order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops
 ) async throws -> String? {
     let gaps = derivedGaps(count: sample.count)
     let elementsEnd = gaps.reduce(Swift.Duration.zero, +)
@@ -188,7 +148,7 @@ func failureReachesConsumerWithoutDemand<Element: Sendable, Output: AsyncSequenc
     // with an allowance per step.
     let horizon = pause + elementsEnd + lifetimeSlack + allowance(steps: sample.count + 2)
     let probe = LifetimeProbe()
-    return try await runLifetimeTrial(horizon: horizon, order: order) { clock in
+    return try await runLifetimeTrial(horizon: horizon, order: order, threading: threading) { clock in
         let source = LifetimeProbeSource(
             clock: clock, gaps: gaps, elements: sample, ending: .fail, tailGap: lifetimeSlack, probe: probe
         )
@@ -225,12 +185,13 @@ func failureReachesConsumerWithoutDemand<Element: Sendable, Output: AsyncSequenc
 func finishedStaysFinished<Element: Sendable, Output: AsyncSequence & Sendable>(
     of sample: [Element],
     applying operation: @escaping @Sendable (LifetimeProbeSource<Element>, LawClock) -> Output,
-    order: JobOrder = .fifo
+    order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops
 ) async throws -> String? {
     let gaps = derivedGaps(count: sample.count)
     let ending: LifetimeProbeSource<Element>.Ending = sample.count.isMultiple(of: 2) ? .finish : .fail
     let horizon = gaps.reduce(Swift.Duration.zero, +) + allowance(steps: sample.count + 1)
-    return try await runLifetimeTrial(horizon: horizon, order: order) { clock in
+    return try await runLifetimeTrial(horizon: horizon, order: order, threading: threading) { clock in
         let source = LifetimeProbeSource(
             clock: clock, gaps: gaps, elements: sample, ending: ending, tailGap: .zero, probe: LifetimeProbe()
         )
@@ -289,14 +250,14 @@ private func checkLifetimeLaw<
     _ law: AsyncLifetimeLaw,
     generator: Generator<[Element], Shrinker>,
     options: LawCheckOptions,
-    property: @escaping @Sendable ([Element], JobOrder) async throws -> String?
+    property: @escaping @Sendable ([Element], JobOrder, ThreadingModel) async throws -> String?
 ) async -> CheckResult {
     await runUnaryLaw(
         LawIdentifier.asyncLifetime(law).qualifiedName,
         source: scheduledSampler(generator, options: options),
         options: options,
         property: { input in
-            if let reason = try await property(input.value, input.order) {
+            if let reason = try await property(input.value, input.order, input.threading) {
                 throw LifetimeLawViolation(description: reason)
             }
             return true
@@ -361,21 +322,21 @@ public func checkAsyncLifetimePropertyLaws<
     return try await runPropertyLawSuite(options: suite) {
         [
             await checkLifetimeLaw(.releasesUpstreamWhenConsumerLeaves, generator: generator, options: suite) {
-                try await releasesUpstreamWhenConsumerLeaves(of: $0, applying: operation, order: $1)
+                try await releasesUpstreamWhenConsumerLeaves(of: $0, applying: operation, order: $1, threading: $2)
             },
             await checkLifetimeLaw(.cancellationReachesUpstream, generator: generator, options: suite) {
-                try await cancellationReachesUpstream(of: $0, applying: operation, order: $1)
+                try await cancellationReachesUpstream(of: $0, applying: operation, order: $1, threading: $2)
             },
             await checkLifetimeLaw(.failureReachesConsumerWithoutDemand, generator: generator, options: suite) {
-                try await failureReachesConsumerWithoutDemand(of: $0, applying: operation, order: $1)
+                try await failureReachesConsumerWithoutDemand(of: $0, applying: operation, order: $1, threading: $2)
             },
             await checkLifetimeLaw(.finishedStaysFinished, generator: generator, options: suite) {
-                try await finishedStaysFinished(of: $0, applying: operation, order: $1)
+                try await finishedStaysFinished(of: $0, applying: operation, order: $1, threading: $2)
             },
             await checkLifetimeLaw(
                 .releasesUpstreamWhenSequenceDroppedLast, generator: generator, options: suite
             ) {
-                try await releasesUpstreamWhenSequenceDroppedLast(of: $0, applying: operation, order: $1)
+                try await releasesUpstreamWhenSequenceDroppedLast(of: $0, applying: operation, order: $1, threading: $2)
             },
         ]
     }

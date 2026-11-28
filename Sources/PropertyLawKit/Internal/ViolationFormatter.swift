@@ -52,19 +52,29 @@ internal enum ViolationFormatter {
         return lines.joined(separator: "\n")
     }
 
-    /// The seed line. A FIFO result (`environment.scheduling == nil`, which
-    /// covers every law outside virtual time) prints exactly what it always
-    /// has. A seeded one names its strategy, since the seed replays only
-    /// under it, and warns when hashing is randomised: `Dictionary` and `Set`
-    /// then iterate in a per-process order a schedule seed cannot pin.
+    /// The seed line. A FIFO result split at hops (`environment.scheduling`
+    /// and `environment.threading` both `nil`, which covers every law outside
+    /// virtual time) prints exactly what it always has. Otherwise it names the
+    /// strategy and the threading model it ran under, since the seed replays
+    /// only under them. A seeded one also warns when hashing is randomised:
+    /// `Dictionary` and `Set` then iterate in a per-process order a schedule
+    /// seed cannot pin.
     private static func replayLine(_ result: CheckResult, deterministicHashing: Bool) -> String {
         let line = "  Replay with seed: \(result.seed.description)"
-        guard let scheduling = result.environment.scheduling else { return line }
-        let hashingNote = deterministicHashing
+        let scheduling = result.environment.scheduling
+        var named: [String] = []
+        if let scheduling {
+            named.append("scheduling: \(scheduling)")
+        }
+        if let threading = result.environment.threading {
+            named.append("threading: \(threading)")
+        }
+        guard !named.isEmpty else { return line }
+        let hashingNote = scheduling == nil || deterministicHashing
             ? ""
             : "; SWIFT_DETERMINISTIC_HASHING is not set to 1, so a replay may differ "
                 + "if the code under test iterates a Dictionary or Set"
-        return line + " (scheduling: \(scheduling)\(hashingNote))"
+        return line + " (" + named.joined(separator: "; ") + hashingNote + ")"
     }
 
     private static func headerLine(_ result: CheckResult) -> String {

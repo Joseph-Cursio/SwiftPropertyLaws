@@ -69,7 +69,7 @@ final class GlobalEnqueueHook: @unchecked Sendable {
             guard slot.pointee == nil else { throw VirtualTimeError.foreignHookInstalled }
             slot.pointee = { job, original in
                 if let scheduler = VirtualTimeScheduler.current {
-                    scheduler.schedule(job)
+                    scheduler.divert(job)
                 } else if !RunRegistry.shared.returnToOwner(job) {
                     original(job)
                 }

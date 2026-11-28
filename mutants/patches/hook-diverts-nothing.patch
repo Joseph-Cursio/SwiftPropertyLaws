@@ -1,5 +1,5 @@
 diff --git a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
-index 88b2852..af949f9 100644
+index eee680b..6c6b3c3 100644
 --- a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
 +++ b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
 @@ -68,7 +68,7 @@ final class GlobalEnqueueHook: @unchecked Sendable {
@@ -8,6 +8,6 @@ index 88b2852..af949f9 100644
              slot.pointee = { job, original in
 -                if let scheduler = VirtualTimeScheduler.current {
 +                if let scheduler = VirtualTimeScheduler.current, false {
-                     scheduler.schedule(job)
+                     scheduler.divert(job)
                  } else if !RunRegistry.shared.returnToOwner(job) {
                      original(job)

@@ -1,13 +1,13 @@
 diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-index 6f73df6..a6793dc 100644
+index eb690c4..d5ab0bd 100644
 --- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
 +++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-@@ -249,7 +249,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
-     /// first, so the task is recognised if it ever comes back from another
-     /// thread, and add the job to the trace.
+@@ -278,7 +278,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     /// thread, and add the job to the trace. Each job runs under the identity
+     /// the threading model asks for (see the type's documentation).
      private func drain(_ phase: Phase) -> DrainEnd {
--        while allowance(phase) > 0, let pick = queue.next() {
-+        if allowance(phase) > 0, let pick = queue.next() {
+-        while allowance(phase) > 0, let pick = nextPick() {
++        if allowance(phase) > 0, let pick = nextPick() {
              spend(phase)
              if phase != .final {
                  record(pick)
