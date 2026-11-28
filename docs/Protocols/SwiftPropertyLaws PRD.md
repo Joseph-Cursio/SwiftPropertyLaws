@@ -668,7 +668,7 @@ Failures report which specific protocol law was violated, the strictness tier, a
 
 PropertyLawKit defines a public `PropertyBackend` protocol so teams can swap the underlying runner. The signature accommodates async, throwing properties (the common case in Swift code under test) and `Sendable` types (Swift 6 strict concurrency).
 
-**4.13.0 (unreleased) adds a second sampling requirement, and existing backends keep compiling unchanged.** `check(trials:seed:drawing:property:)` hands the sampling closure an `inout any SeededRandomNumberGenerator` instead of an `inout Xoshiro`, so an engine can draw from a generator of its own, and the per-trial driver now calls it. A backend implements one of the two requirements: `PropertyBackend` supplies the default `drawing:`, and `DrawingPropertyBackend` supplies the default `sample:`. Every historical seed draws the same inputs on the default backend (`BackendSeedPinTests` pins them against values captured before the change).
+**4.13.0 adds a second sampling requirement, and existing backends keep compiling unchanged.** `check(trials:seed:drawing:property:)` hands the sampling closure an `inout any SeededRandomNumberGenerator` instead of an `inout Xoshiro`, so an engine can draw from a generator of its own, and the per-trial driver now calls it. A backend implements one of the two requirements: `PropertyBackend` supplies the default `drawing:`, and `DrawingPropertyBackend` supplies the default `sample:`. Every historical seed draws the same inputs on the default backend (`BackendSeedPinTests` pins them against values captured before the change).
 
 ```swift
 public protocol PropertyBackend: Sendable {
