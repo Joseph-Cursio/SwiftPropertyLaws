@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawKit/Model/ThreadingModel.swift b/Sources/PropertyLawKit/Model/ThreadingModel.swift
+index 0c12045..5a5a746 100644
+--- a/Sources/PropertyLawKit/Model/ThreadingModel.swift
++++ b/Sources/PropertyLawKit/Model/ThreadingModel.swift
+@@ -93,7 +93,7 @@ public struct ThreadingModel: Sendable, Hashable, CustomStringConvertible {
+     public var identifier: String? {
+         switch kind {
+         case .splitAtHops: return nil
+-        case .singleThreaded: return "single-threaded"
++        case .singleThreaded: return nil
+         }
+     }
+ }

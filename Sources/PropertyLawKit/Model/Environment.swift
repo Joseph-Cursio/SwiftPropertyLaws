@@ -1,7 +1,8 @@
 // Environment fingerprint per PRD §4.6.
 //
 // Records `swiftVersion`, `backendIdentity`, `generatorSchemaHash` and, for a
-// virtual-time suite run under a non-FIFO strategy, `scheduling`. The
+// virtual-time suite run under a non-FIFO strategy, `scheduling`, and under
+// single-threaded jobs, `threading`. The
 // backend identity arrives via `PropertyBackend.identifier` from M4 onward;
 // the generator registry doesn't exist until PropertyLawMacro lands, so the
 // schema hash ships a placeholder. Replay-mismatch validation logic is M5
@@ -23,16 +24,28 @@ public struct Environment: Sendable, Hashable, Codable {
     /// Every `EnvironmentRelaxation` requires it to match.
     public let scheduling: String?
 
+    /// The threading model's stable `ThreadingModel.identifier`, such as
+    /// `"single-threaded"`, or `nil` for the default, splitting at hops.
+    ///
+    /// `nil` whenever the suite does not honour it, as for ``scheduling``. A
+    /// seed runs different jobs under each model, FIFO included, so every
+    /// `EnvironmentRelaxation` requires it to match. Optional, so a
+    /// fingerprint encoded before this field existed decodes (as splitting at
+    /// hops) and still compares equal.
+    public let threading: String?
+
     public init(
         swiftVersion: String,
         backendIdentity: String,
         generatorSchemaHash: String,
-        scheduling: String? = nil
+        scheduling: String? = nil,
+        threading: String? = nil
     ) {
         self.swiftVersion = swiftVersion
         self.backendIdentity = backendIdentity
         self.generatorSchemaHash = generatorSchemaHash
         self.scheduling = scheduling
+        self.threading = threading
     }
 
     /// Default environment, fingerprinted against the default backend
@@ -59,7 +72,7 @@ public struct Environment: Sendable, Hashable, Codable {
 
     /// The fingerprint every driver stamps and `ReplayEnvironmentValidator`
     /// checks against: `current(backend: options.backend)`, plus the
-    /// scheduling identifier when the suite honours the strategy
+    /// scheduling and threading identifiers when the suite honours them
     /// (`options.schedulingIsInEffect`). Stamping and checking share this one
     /// function so they apply the same rule.
     package static func current(options: LawCheckOptions) -> Self {
@@ -68,7 +81,8 @@ public struct Environment: Sendable, Hashable, Codable {
             swiftVersion: base.swiftVersion,
             backendIdentity: base.backendIdentity,
             generatorSchemaHash: base.generatorSchemaHash,
-            scheduling: options.schedulingIsInEffect ? options.scheduling.identifier : nil
+            scheduling: options.schedulingIsInEffect ? options.scheduling.identifier : nil,
+            threading: options.schedulingIsInEffect ? options.threading.identifier : nil
         )
     }
 }

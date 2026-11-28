@@ -18,10 +18,14 @@ let debounceInterval: Swift.Duration = .milliseconds(10)
 /// arrives at the sum of the gaps and debounce owes it one interval later.
 /// A pipeline that still needs a sleeper past two intervals has stopped
 /// settling, and fails as `horizonExceeded` rather than running on.
-func debouncedOutput<Element: Sendable>(of sample: [Element], order: JobOrder = .fifo) async throws -> [Element] {
+func debouncedOutput<Element: Sendable>(
+    of sample: [Element],
+    order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops
+) async throws -> [Element] {
     let gaps = derivedGaps(count: sample.count)
     let horizon = gaps.reduce(Swift.Duration.zero, +) + debounceInterval + debounceInterval
-    return try await runInVirtualTime(horizon: horizon, order: order) { clock in
+    return try await runInVirtualTime(horizon: horizon, order: order, threading: threading) { clock in
         try await collect(
             TimedSource(clock: clock, gaps: gaps, elements: sample)
                 .debounce(for: debounceInterval, clock: clock)
@@ -42,11 +46,12 @@ func debouncedOutput<Element: Sendable>(of sample: [Element], order: JobOrder = 
 func cancellationCeasesEmission<Element: Equatable & Sendable, SourceClock: Clock & Sendable>(
     of sample: [Element],
     order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops,
     sourceClock: @escaping @Sendable (VirtualClock) -> SourceClock
 ) async throws -> Bool where SourceClock.Duration == Swift.Duration {
     let gaps = derivedGaps(count: sample.count)
     let half = gaps.reduce(Swift.Duration.zero, +) / 2
-    let (seen, stoppedPromptly) = try await runInVirtualTime(order: order) { clock in
+    let (seen, stoppedPromptly) = try await runInVirtualTime(order: order, threading: threading) { clock in
         let source = TimedSource(clock: sourceClock(clock), gaps: gaps, elements: sample)
         let consumer = Task { () -> [Element] in
             var seen: [Element] = []
@@ -98,7 +103,8 @@ private func checkDebounceSubsequence<
         source: scheduledSampler(generator, options: options),
         options: options,
         property: { input in
-            isSubsequence(try await debouncedOutput(of: input.value, order: input.order), of: input.value)
+            let output = try await debouncedOutput(of: input.value, order: input.order, threading: input.threading)
+            return isSubsequence(output, of: input.value)
         },
         formatCounterexample: { input, error in
             "source = \(input.value); debounce emitted elements that are not a "
@@ -120,7 +126,8 @@ private func checkDebounceFinalElement<
         options: options,
         property: { input in
             guard input.value.isEmpty == false else { return true }
-            return try await debouncedOutput(of: input.value, order: input.order).last == input.value.last
+            let output = try await debouncedOutput(of: input.value, order: input.order, threading: input.threading)
+            return output.last == input.value.last
         },
         formatCounterexample: { input, error in
             "source = \(input.value); debounce did not surface the final element "
@@ -145,8 +152,8 @@ private func checkDebounceDeterminism<
             // only at quiescence, the async pipeline is a pure function of
             // (elements, gaps, interval) and, under a seeded strategy, the
             // schedule seed, which both runs share.
-            let first = try await debouncedOutput(of: input.value, order: input.order)
-            let second = try await debouncedOutput(of: input.value, order: input.order)
+            let first = try await debouncedOutput(of: input.value, order: input.order, threading: input.threading)
+            let second = try await debouncedOutput(of: input.value, order: input.order, threading: input.threading)
             return first == second
         },
         formatCounterexample: { input, error in
@@ -168,7 +175,9 @@ private func checkCancellationCeasesEmission<
         source: scheduledSampler(generator, options: options),
         options: options,
         property: { input in
-            try await cancellationCeasesEmission(of: input.value, order: input.order) { $0 }
+            try await cancellationCeasesEmission(
+                of: input.value, order: input.order, threading: input.threading
+            ) { $0 }
         },
         formatCounterexample: { input, error in
             "source = \(input.value); cancelled consumer observed non-prefix "

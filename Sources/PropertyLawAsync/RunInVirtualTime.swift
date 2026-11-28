@@ -1,4 +1,5 @@
 import Foundation
+import PropertyLawKit
 
 /// Run `body` against a ``VirtualClock`` on a private single-threaded
 /// scheduler, and return what it returned.
@@ -29,6 +30,13 @@ import Foundation
 /// `Dictionary` or `Set` in an order that matters. Sleepers always wake at
 /// quiescence, earliest deadline first and equal deadlines in the order they
 /// went to sleep. `trace` records the order the jobs ran in.
+///
+/// **Hops.** Every job runs under the scheduler's own executor identity, so a
+/// hop back to the generic executor after an `await` pauses the task. Under
+/// ``ThreadingModel/splitAtHops`` the rest joins the queue as a new job: a
+/// scheduling point the real runtime does not make, standing in for a
+/// parallel thread acting there. Under ``ThreadingModel/singleThreaded`` the
+/// task runs on at once, so such hops are free. See ``ThreadingModel``.
 ///
 /// **Contract.** Every job of the run must be created or resumed from inside
 /// the run. A real `Task.sleep`, `MainActor`, an actor on a custom executor,
@@ -65,6 +73,7 @@ import Foundation
 func runInVirtualTime<Value: Sendable>(
     horizon: Duration? = nil,
     order: JobOrder = .fifo,
+    threading: ThreadingModel = .splitAtHops,
     stepLimit: Int = VirtualTimeScheduler.defaultStepLimit,
     trace: ScheduleTrace? = nil,
     _ body: @escaping @Sendable (VirtualClock) async throws -> Value
@@ -73,13 +82,15 @@ func runInVirtualTime<Value: Sendable>(
     // run's thread, escape the outer scheduler, and leave it reporting a
     // deadlock that is not one. Refused instead.
     guard VirtualTimeScheduler.current == nil else { throw VirtualTimeError.nestedRun }
-    RunOrderLog.current?.record(order)
+    RunOrderLog.current?.record(order, threading)
     return try await withCheckedThrowingContinuation { continuation in
         // A thread of its own rather than a cooperative one: the run loop
         // blocks for the whole run, and a blocked pool thread is one the rest
         // of the process cannot use.
         let thread = Thread {
-            let scheduler = VirtualTimeScheduler(order: order, stepLimit: stepLimit, trace: trace)
+            let scheduler = VirtualTimeScheduler(
+                order: order, threading: threading, stepLimit: stepLimit, trace: trace
+            )
             continuation.resume(with: scheduler.run(horizon: horizon, body))
         }
         thread.start()

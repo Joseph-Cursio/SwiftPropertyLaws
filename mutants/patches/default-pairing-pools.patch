@@ -1,13 +1,13 @@
 diff --git a/Sources/PropertyLawKit/Model/LawCheckOptions.swift b/Sources/PropertyLawKit/Model/LawCheckOptions.swift
-index cd22818..0bff9d5 100644
+index a218e43..ea07773 100644
 --- a/Sources/PropertyLawKit/Model/LawCheckOptions.swift
 +++ b/Sources/PropertyLawKit/Model/LawCheckOptions.swift
-@@ -83,7 +83,7 @@ public struct LawCheckOptions: Sendable {
+@@ -90,7 +90,7 @@ public struct LawCheckOptions: Sendable {
          expectedReplayEnvironment: Environment? = nil,
          replayRelaxation: EnvironmentRelaxation = .exact,
          allowNaN: Bool = false,
 -        equalValuePairing: EqualValuePairing = .independent,
 +        equalValuePairing: EqualValuePairing = .everyPairOfDraws,
-         scheduling: SchedulingStrategy = .fifo
+         scheduling: SchedulingStrategy = .fifo,
+         threading: ThreadingModel = .splitAtHops
      ) {
-         self.budget = budget

@@ -66,10 +66,17 @@ public struct LawCheckOptions: Sendable {
     /// failure text. See ``SchedulingStrategy``.
     public var scheduling: SchedulingStrategy
 
-    /// Whether the suite being run honours `scheduling`. Only the virtual-time
-    /// entry points set it to `true`. The fingerprint records `scheduling` only
-    /// when this is `true`, so a sync law run with `.seeded` keeps a `.fifo`
-    /// fingerprint and failure text. The drivers (stamping) and
+    /// Whether a virtual-time run treats a hop to the generic executor as a
+    /// scheduling point. Default `.splitAtHops`, which stands in for parallel
+    /// threads; `.singleThreaded` makes hops free, as on the real runtime. Only
+    /// the laws that run in virtual time honour it, as with `scheduling`. See
+    /// ``ThreadingModel``.
+    public var threading: ThreadingModel
+
+    /// Whether the suite being run honours `scheduling` and `threading`. Only
+    /// the virtual-time entry points set it to `true`. The fingerprint records
+    /// either only when this is `true`, so a sync law run with `.seeded` keeps
+    /// a `.fifo` fingerprint and failure text. The drivers (stamping) and
     /// `ReplayEnvironmentValidator` (checking) both read it through
     /// `Environment.current(options:)`, so they cannot disagree.
     package var schedulingIsInEffect: Bool = false
@@ -84,7 +91,8 @@ public struct LawCheckOptions: Sendable {
         replayRelaxation: EnvironmentRelaxation = .exact,
         allowNaN: Bool = false,
         equalValuePairing: EqualValuePairing = .independent,
-        scheduling: SchedulingStrategy = .fifo
+        scheduling: SchedulingStrategy = .fifo,
+        threading: ThreadingModel = .splitAtHops
     ) {
         self.budget = budget
         self.enforcement = enforcement
@@ -96,5 +104,6 @@ public struct LawCheckOptions: Sendable {
         self.allowNaN = allowNaN
         self.equalValuePairing = equalValuePairing
         self.scheduling = scheduling
+        self.threading = threading
     }
 }

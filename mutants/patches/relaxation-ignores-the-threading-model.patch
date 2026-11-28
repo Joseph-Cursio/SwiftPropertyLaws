@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawKit/Public/ReplayEnvironmentMismatch.swift b/Sources/PropertyLawKit/Public/ReplayEnvironmentMismatch.swift
+index 3c3494c..48d1d5e 100644
+--- a/Sources/PropertyLawKit/Public/ReplayEnvironmentMismatch.swift
++++ b/Sources/PropertyLawKit/Public/ReplayEnvironmentMismatch.swift
+@@ -23,7 +23,7 @@ public enum EnvironmentRelaxation: Sendable, Hashable {
+     case matchSwiftVersionOnly
+ 
+     func matches(expected: Environment, actual: Environment) -> Bool {
+-        guard expected.scheduling == actual.scheduling, expected.threading == actual.threading else {
++        guard expected.scheduling == actual.scheduling else {
+             return false
+         }
+         switch self {

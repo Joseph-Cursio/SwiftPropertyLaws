@@ -117,6 +117,11 @@ Requires a clean working tree.
 | `validator-checks-against-a-fifo-fingerprint` | replay-fingerprint | killed | `fifoStoredIsRefusedUnderSeeded` |
 | `relaxation-ignores-the-scheduling-strategy` | replay-fingerprint | killed | `seededStoredIsRefusedUnderFIFO` |
 | `strategy-stamped-where-it-is-not-in-effect` | replay-fingerprint | killed | `aSyncLawUnderSeededKeepsItsFIFOFingerprintAndText` |
+| `relaxation-ignores-the-threading-model` | replay-fingerprint | killed | `aModelIsRefusedUnderTheOther` |
+| `threading-stamped-where-it-is-not-in-effect` | replay-fingerprint | killed | `singleThreadedNotInEffectRecordsNothing` |
+| `single-threaded-is-never-stamped` | replay-fingerprint | killed | `modelsHaveStableIdentifiersAndDisplayNames` |
+| `single-threaded-still-splits-at-hops` | virtual-time | killed | `onlySplittingLetsAnotherTaskInAtAHop` |
+| `every-diverted-job-runs-next` | virtual-time | killed | `singleThreadedStillChoosesBetweenTasks` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection

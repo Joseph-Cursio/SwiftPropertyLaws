@@ -1,4 +1,5 @@
 import Foundation
+import PropertyLawKit
 
 /// The body's result, set once from inside the run.
 private final class RunOutcome<Value: Sendable>: @unchecked Sendable {
@@ -26,6 +27,14 @@ private final class RunOutcome<Value: Sendable>: @unchecked Sendable {
 /// scheduler's thread; and anything it later resumes is enqueued from that
 /// same thread, so it is diverted too. Jobs from every other thread pass
 /// through untouched.
+///
+/// **Hops.** Jobs run under this scheduler's own executor identity, so a task
+/// hopping back to the generic executor after an `await` is paused and comes
+/// back through the hook. Under ``ThreadingModel/splitAtHops`` it joins the
+/// queue, a deliberate stand-in for a parallel thread; under
+/// ``ThreadingModel/singleThreaded`` it runs next, with no draw (``divert(_:)``).
+/// Not the generic identity: from there `Task.yield()` escapes the hook (PRD,
+/// "Hops as scheduling points").
 final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
     /// How long a run that looks deadlocked waits for work from outside before
     /// it says so. Escaped work that takes longer to come back is not seen.
@@ -65,13 +74,20 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
     private let trace: ScheduleTrace?
     /// Each task's ordinal within the run, in first-seen order, for the trace.
     private var ordinals: [UInt64: Int] = [:]
+    /// ``ThreadingModel/singleThreaded``. The two below are touched only on
+    /// the run's thread: the job running now, and the task that hopped out of it.
+    private let hopsAreFree: Bool
+    private var runningJob: UInt?
+    private var hoppedBack: UnownedJob?
 
     init(
         order: JobOrder = .fifo,
+        threading: ThreadingModel = .splitAtHops,
         stepLimit: Int = VirtualTimeScheduler.defaultStepLimit,
         trace: ScheduleTrace? = nil
     ) {
         queue = JobQueue(order: order)
+        hopsAreFree = threading == .singleThreaded
         self.stepLimit = stepLimit
         driveSteps = stepLimit
         self.trace = trace
@@ -102,6 +118,18 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
 
     func schedule(_ job: UnownedJob) {
         queue.append(job)
+    }
+
+    /// A job the global enqueue hook diverted from the run's own thread. Under
+    /// ``ThreadingModel/singleThreaded``, the running job enqueued from inside
+    /// itself is a task hopping back to the generic executor, the only switch
+    /// that reaches the global hook as the task itself: it runs next.
+    func divert(_ job: UnownedJob) {
+        guard hopsAreFree, hoppedBack == nil, unsafeBitCast(job, to: UInt.self) == runningJob else {
+            schedule(job)
+            return
+        }
+        hoppedBack = job
     }
 
     func asUnownedSerialExecutor() -> UnownedSerialExecutor {
@@ -247,19 +275,32 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
     /// `phase`'s allowance runs out. A job that ends on the last step with the
     /// queue empty still settles. Outside the last drain, claim each job's task
     /// first, so the task is recognised if it ever comes back from another
-    /// thread, and add the job to the trace.
+    /// thread, and add the job to the trace. Each job runs under the identity
+    /// the threading model asks for (see the type's documentation).
     private func drain(_ phase: Phase) -> DrainEnd {
-        while allowance(phase) > 0, let pick = queue.next() {
+        while allowance(phase) > 0, let pick = nextPick() {
             spend(phase)
             if phase != .final {
                 record(pick)
             }
+            runningJob = hopsAreFree ? unsafeBitCast(pick.job, to: UInt.self) : nil
             pick.job.runSynchronously(on: asUnownedSerialExecutor())
+            runningJob = nil
         }
         // Decided by why the loop ended, not by a second look at the queue: a
         // job handed back from another thread just after `next()` came back
         // empty is the caller's next round's, not a spent allowance.
-        return allowance(phase) == 0 && !queue.isEmpty ? .stoppedAtLimit : .settled
+        return allowance(phase) == 0 && (hoppedBack != nil || !queue.isEmpty) ? .stoppedAtLimit : .settled
+    }
+
+    /// A task that just hopped back, as a step with no choice and no draw;
+    /// otherwise the queue's pick.
+    private func nextPick() -> JobQueue<UnownedJob>.Pick? {
+        if let job = hoppedBack {
+            hoppedBack = nil
+            return JobQueue<UnownedJob>.Pick(job: job, pending: 1, picked: 0)
+        }
+        return queue.next()
     }
 
     private func allowance(_ phase: Phase) -> Int {

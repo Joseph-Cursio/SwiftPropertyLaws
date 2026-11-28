@@ -769,6 +769,46 @@
       "expected": "killed",
       "test": "aSyncLawUnderSeededKeepsItsFIFOFingerprintAndText",
       "label": "`Environment.current(options:)` records the strategy whether or not the suite honours it, so a sync law run with `.seeded` changes its fingerprint and failure text although its draws match FIFO."
+    },
+    {
+      "id": "relaxation-ignores-the-threading-model",
+      "patch": "patches/relaxation-ignores-the-threading-model.patch",
+      "shape": "replay-fingerprint",
+      "expected": "killed",
+      "test": "aModelIsRefusedUnderTheOther",
+      "label": "`EnvironmentRelaxation.matches` no longer requires the threading model to match, so a seed recorded single-threaded replays with splitting at hops, which runs different jobs."
+    },
+    {
+      "id": "threading-stamped-where-it-is-not-in-effect",
+      "patch": "patches/threading-stamped-where-it-is-not-in-effect.patch",
+      "shape": "replay-fingerprint",
+      "expected": "killed",
+      "test": "singleThreadedNotInEffectRecordsNothing",
+      "label": "`Environment.current(options:)` records the threading model whether or not the suite honours it, so a sync law run with `.singleThreaded` changes its fingerprint."
+    },
+    {
+      "id": "single-threaded-is-never-stamped",
+      "patch": "patches/single-threaded-is-never-stamped.patch",
+      "shape": "replay-fingerprint",
+      "expected": "killed",
+      "test": "modelsHaveStableIdentifiersAndDisplayNames",
+      "label": "`ThreadingModel.singleThreaded.identifier` is nil, so a single-threaded fingerprint looks like a default one and replays with splitting at hops."
+    },
+    {
+      "id": "single-threaded-still-splits-at-hops",
+      "patch": "patches/single-threaded-still-splits-at-hops.patch",
+      "shape": "virtual-time",
+      "expected": "killed",
+      "test": "onlySplittingLetsAnotherTaskInAtAHop",
+      "label": "`VirtualTimeScheduler.divert` never treats a hop as free, so `.singleThreaded` splits at hops exactly as the default does."
+    },
+    {
+      "id": "every-diverted-job-runs-next",
+      "patch": "patches/every-diverted-job-runs-next.patch",
+      "shape": "virtual-time",
+      "expected": "killed",
+      "test": "singleThreadedStillChoosesBetweenTasks",
+      "label": "`.singleThreaded` runs the first job diverted during any job next, not only the running task hopping back, so a newly spawned task is never a choice and seeds lose interleavings."
     }
   ]
 }
