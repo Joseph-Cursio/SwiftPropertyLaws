@@ -2,7 +2,7 @@
 
 What SwiftPropertyLaws does, written as Gherkin scenarios that run as tests, so the documentation can't quietly become wrong. Each scenario gives a type, a source file or an async operator, and says exactly what the package makes of it.
 
-**Status: executed by `swift test`.** Every scenario is a test case of the `LawSpecs` target, and CI runs them on macOS in a step of their own. Where the package falls short of its own documentation, the scenario says what should happen and is tagged `@wip`, with a link to its issue. A file that doesn't parse fails the run, naming its file and line, rather than being left out.
+**Status: executed by `swift test`.** Every scenario is a test case of the `LawSpecs` target, and the CI workflow, which is started by hand, runs them in a step of their own. Where the package falls short of its own documentation, the scenario says what should happen and is tagged `@wip`, with a link to its issue. A file that doesn't parse fails the run, naming its file and line, rather than being left out.
 
 ## Running them
 
