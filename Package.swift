@@ -109,7 +109,11 @@ let package = Package(
         // and cannot tell whether the tasks under test have reached their
         // next sleep. They now run on the target's own `VirtualClock`, whose
         // scheduler advances only when its queue is empty.
-        .package(url: "https://github.com/apple/swift-async-algorithms.git", from: "1.0.0")
+        .package(url: "https://github.com/apple/swift-async-algorithms.git", from: "1.0.0"),
+        // Test-only: the Gherkin runner for the specs in Specs/. Only the
+        // `LawSpecs` test target uses it, and it has no dependencies of its
+        // own.
+        .package(url: "https://github.com/Joseph-Cursio/SwiftGherkin.git", from: "0.1.0")
         // `swift-property-based` is the single property-based backend.
         // The PRD §4.5 `PropertyBackend` abstraction stays public — its
         // closure-level seam is non-leaky, and a future second backend can
@@ -392,6 +396,29 @@ let package = Package(
                 .product(name: "PropertyBased", package: "swift-property-based"),
                 .product(name: "AsyncAlgorithms", package: "swift-async-algorithms")
             ]
+        ),
+
+        // The living documentation: Specs/Features run as tests, one test
+        // case per scenario. See Specs/README.md.
+        .testTarget(
+            name: "LawSpecs",
+            dependencies: [
+                "PropertyLawCore",
+                "PropertyLawDiscoveryTool",
+                "PropertyLawKit",
+                "PropertyLawAsync",
+                "PropertyLawMinimalTypes",
+                "PropertyLawMacroImpl",
+                .product(name: "PropertyBased", package: "swift-property-based"),
+                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "Gherkin", package: "SwiftGherkin"),
+                .product(name: "GherkinTesting", package: "SwiftGherkin")
+            ],
+            path: "Specs/LawSpecs"
         )
     ]
 )

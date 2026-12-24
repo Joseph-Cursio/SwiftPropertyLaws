@@ -5,11 +5,12 @@ name: CI
 # repository goes private or the job moves to a larger runner (for example
 # macos-15-xlarge).
 
+# Started by hand only (2026-12-24): GitHub's macOS runners are scarce, and
+# runs waited up to 80 minutes or were cancelled without one. Test on a Mac
+# before merging instead (CLAUDE.md, "Build & test", has the commands), and
+# start this for a Swift version or a clean machine you don't have:
+#   gh workflow run ci.yml --ref <branch>
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -35,7 +36,22 @@ jobs:
           xcodebuild -version
           swift --version
       - name: Run tests
-        run: swift test --disable-experimental-prebuilts
+        run: swift test --disable-experimental-prebuilts --skip '^LawSpecs\.'
+      # The living documentation: every scenario in Specs/Features (see
+      # Specs/README.md). In a step of its own, so that a spec that fails is
+      # not lost among the unit tests, and run even when those failed.
+      # `swift test` exits 0 when `--filter` matches nothing, so the step also
+      # checks that the scenarios ran. `shell: bash` turns on `pipefail`,
+      # without which `tee` would hide a failure.
+      - name: Run the specs (LawSpecs)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          swift test --disable-experimental-prebuilts --filter '^LawSpecs\.' 2>&1 | tee "$RUNNER_TEMP/specs.log"
+          if ! grep -qE 'Test scenario\(_:\) with [1-9][0-9]* test cases? passed' "$RUNNER_TEMP/specs.log"; then
+            echo "::error::No scenarios ran. Check that --filter '^LawSpecs\.' still matches the LawSpecs target."
+            exit 1
+          fi
       # `!cancelled()` runs every build even when the tests or another platform
       # failed, so one run still reports every platform.
       - name: Build (iOS)

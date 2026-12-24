@@ -1,0 +1,244 @@
+Feature: What a generated test draws its values from
+  A law is tried on many values of your type, and a generator makes them. When you write no generator yourself, one is
+  worked out from the type's declaration, by `swift package propertylawcheck discover` for a whole target and by
+  `@PropertyLawSuite` for the one type it is on (docs/Protocols/SwiftPropertyLaws PRD.md, §5.7).
+
+  # "Discovery" is the plugin and "the macro" is `@PropertyLawSuite`. Both write the same line unless a scenario says
+  # otherwise. no_generator.feature has the types they can't make, and type_names.feature how a name is looked up.
+
+  Rule: A struct is made from a value for each of its stored properties
+
+    Scenario Outline: A property of type <type>
+      Given the source file:
+        """swift
+        struct Item: Equatable { let value: <type> }
+        """
+      Then discovery and the macro both make Item from:
+        """
+        <values>.map { Item(value: $0) }
+        """
+
+      Examples:
+        | type          | values                                                                                           |
+        | Int           | Gen<Int>.int()                                                                                   |
+        | String        | Gen<Character>.letterOrNumber.string(of: 0...8)                                                  |
+        | Double        | Gen<Double>.double(in: -1_000_000...1_000_000)                                                   |
+        | UUID          | Gen<UUID>.uuid()                                                                                 |
+        | Int?          | Gen<Int>.int().optional                                                                          |
+        | [Int]         | Gen<Int>.int().array(of: 0...8)                                                                  |
+        | Set<Int>      | Gen<Int>.int().set(ofAtMost: 0...8)                                                              |
+        | [String: Int] | zip(Gen<Character>.letterOrNumber.string(of: 0...8), Gen<Int>.int()).dictionary(ofAtMost: 0...8) |
+
+    Scenario: A struct that stores nothing has only one value
+      Given the source file:
+        """swift
+        struct AllOrders: Equatable {}
+        """
+      Then discovery and the macro both make AllOrders from:
+        """
+        Gen.always(AllOrders())
+        """
+
+    # Only `y` gets a value, because only `y` has the type written after it. The test doesn't compile:
+    # "missing argument for parameter 'x' in call".
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/137
+    @wip
+    Scenario: Two properties that share one written type
+      Given the source file:
+        """swift
+        struct Point: Equatable { let x, y: Int }
+        """
+      Then discovery and the macro both make Point from:
+        """
+        zip(Gen<Int>.int(), Gen<Int>.int()).map { Point(x: $0.0, y: $0.1) }
+        """
+
+    # `retries` is overlooked, so Settings looks as if it stored nothing, and every law is tried on `Settings()` alone.
+    # Either `retries` should vary, or Settings should get no generator.
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/138
+    @wip
+    Scenario: A property whose type isn't written
+      Given the source file:
+        """swift
+        struct Settings: Equatable { var retries = 3 }
+        """
+      Then neither discovery nor the macro makes every Settings the same
+
+    # Should text hold more? No law is tried on a space, a line break, punctuation or an accented letter. A wider
+    # generator exists, but changing the plain one changes generated files.
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/139
+    @undecided
+    Scenario: Text is up to 8 letters and digits, and nothing else
+      Given the source file:
+        """swift
+        struct Tag: Codable, Equatable { let text: String }
+        """
+      Then discovery and the macro both make Tag from:
+        """
+        Gen<Character>.letterOrNumber.string(of: 0...8).map { Tag(text: $0) }
+        """
+
+    # Both draw from every Int. Two of them soon add up to more than an Int holds, and `+` then stops the whole test run.
+    # Counter is the example in the documentation of `Monoid`. The PRD (§4.3) names this generator for such numbers.
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/140
+    @wip
+    Scenario: The numbers in a type that adds are small enough to add
+      Given the source file:
+        """swift
+        struct Counter: Monoid, Equatable {
+            var count: Int
+            static let identity = Counter(count: 0)
+            static func combine(_ left: Counter, _ right: Counter) -> Counter {
+                Counter(count: left.count + right.count)
+            }
+        }
+        """
+      Then discovery and the macro both make Counter from:
+        """
+        Gen<Int>.boundedForArithmetic().map { Counter(count: $0) }
+        """
+
+  Rule: A struct with its own `init` is made through that
+
+    Scenario Outline: <case>
+      Given the source file:
+        """swift
+        struct Money: Equatable {
+            let amounts: [Int]
+            <first>
+            <second>
+        }
+        """
+      Then discovery and the macro both make Money from:
+        """
+        <generator>
+        """
+
+      Examples:
+        | case                                                                 | first                                    | second                                        | generator                                                |
+        | The first is used when it can be                                     | init(cents: Int) { amounts = [cents] }   | init(text: String) { amounts = [text.count] } | Gen<Int>.int().map { Money(cents: $0) }                  |
+        | One that can return nil is passed over                               | init?(text: String) { return nil }       | init(cents: Int) { amounts = [cents] }        | Gen<Int>.int().map { Money(cents: $0) }                  |
+        | One that takes an array comes before one that takes a single element | init(coin: Int) { amounts = [coin] }     | init(coins: [Int]) { amounts = coins }        | Gen<Int>.int().array(of: 0...8).map { Money(coins: $0) } |
+        | An argument with no label                                            | init(_ cents: Int) { amounts = [cents] } | init(text: String) { amounts = [text.count] } | Gen<Int>.int().map { Money($0) }                         |
+
+  Rule: An enum is made from its cases
+
+    Scenario Outline: <case>
+      Given the source file:
+        """swift
+        enum Payment: <conformances> { <cases> }
+        """
+      Then discovery and the macro both make Payment from:
+        """
+        <generator>
+        """
+
+      Examples:
+        | case                        | conformances            | cases                        | generator                                                                                                      |
+        | One that lists its cases    | CaseIterable, Equatable | case cash, card              | Gen<Payment?>.element(of: Payment.allCases).compactMap { $0 }                                                  |
+        | A case that carries a value | Equatable               | case cash, card(number: Int) | Gen.oneOf(Gen.always(Payment.cash).eraseToAny(), Gen<Int>.int().map { Payment.card(number: $0) }.eraseToAny()) |
+        | Cases with a raw value      | String, Equatable       | case cash, card              | Gen.oneOf(Gen.always(Payment.cash).eraseToAny(), Gen.always(Payment.card).eraseToAny())                        |
+
+  Rule: Your own `static func gen()` comes before all of these
+
+    Scenario Outline: A `gen()` in <type> is used, though values could be made without it
+      Given the source file:
+        """swift
+        <declaration> {
+            <contents>
+            static func gen() -> Generator<<type>, some SendableSequenceType> { Gen.always(<value>) }
+        }
+        """
+      Then discovery and the macro both make <type> from:
+        """
+        <type>.gen()
+        """
+
+      Examples:
+        | type   | declaration                          | contents       | value            |
+        | Money  | struct Money: Equatable              | let cents: Int | Money(cents: 99) |
+        | Status | enum Status: CaseIterable, Equatable | case on, off   | Status.on        |
+
+    Scenario: One in an extension is found by discovery, but not by the macro
+      Discovery reads every file of the target. The macro sees only the type it is on, so for the macro `gen()` belongs
+      in the type itself.
+
+      Given the source file "Money.swift":
+        """swift
+        struct Money: Equatable { let cents: Int }
+        """
+      And the source file "Money+Generator.swift":
+        """swift
+        extension Money {
+            static func gen() -> Generator<Money, some SendableSequenceType> {
+                Gen<Int>.int(in: 0...500).map { Money(cents: $0) }
+            }
+        }
+        """
+      Then discovery makes Money from:
+        """
+        Money.gen()
+        """
+      And the macro makes Money from:
+        """
+        Gen<Int>.int().map { Money(cents: $0) }
+        """
+
+    # The test calls `Money.gen()`, which doesn't compile: "missing argument for parameter 'upTo' in call". A private
+    # `gen()` is taken for yours too, and can't be called either.
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/141
+    @wip
+    Scenario: A `gen` that needs an argument isn't used
+      Given the source file:
+        """swift
+        struct Money: Equatable {
+            let cents: Int
+            static func gen(upTo limit: Int) -> Generator<Money, some SendableSequenceType> {
+                Gen<Int>.int(in: 0...limit).map { Money(cents: $0) }
+            }
+        }
+        """
+      Then discovery and the macro both make Money from:
+        """
+        Gen<Int>.int().map { Money(cents: $0) }
+        """
+
+  Rule: Discovery can also make the types a type is made of
+
+    Scenario: An order holds a customer
+      The macro on Order knows nothing of Customer but its name. A `gen()` in Order's body is what it needs.
+
+      Given the source file:
+        """swift
+        struct Customer: Equatable { let name: String }
+        struct Order: Equatable { let customer: Customer }
+        """
+      Then discovery makes Order from:
+        """
+        Gen<Character>.letterOrNumber.string(of: 0...8).map { Customer(name: $0) }.map { Order(customer: $0) }
+        """
+      And the macro can't make Order
+
+    # The test calls `__genFolder`, a function that makes folders a few levels deep. Discovery never writes that
+    # function to the file, so the file doesn't compile: "cannot find '__genFolder' in scope".
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/142
+    @wip
+    Scenario: A folder holds folders
+      Given the source file:
+        """swift
+        struct Folder: Equatable { let name: String; let subfolders: [Folder] }
+        """
+      Then the generated file declares every function its generators call
+
+    # Team is made from `__genTeam(budget - 1)`, and `budget` exists only inside `__genTeam`. The file doesn't compile:
+    # "cannot find 'budget' in scope". Either Team gets a generator that works, or it gets none.
+    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/143
+    @wip
+    Scenario: A person has teams, and a team has people
+      Given the source file:
+        """swift
+        struct Person: Equatable { let teams: [Team] }
+        struct Team: Equatable { let members: [Person] }
+        """
+      Then what discovery makes Person from uses no undeclared variable
+      And what discovery makes Team from uses no undeclared variable

@@ -749,6 +749,7 @@ The dependency direction is one-way: `SwiftInferProperties → SwiftPropertyLaws
 | Question | File |
 |---|---|
 | What the kit does and why, and which laws each protocol carries, with strictness tiers | `docs/Protocols/SwiftPropertyLaws PRD.md` (§4.3 for the law tables) |
+| What the package does today, as Gherkin scenarios that run as tests, and where it falls short of its docs (`@wip`) or a decision is open (`@undecided`) | `Specs/README.md`, `Specs/Features/`, and `Specs/STEPS.md` for the steps |
 | What each stdlib protocol inherits and requires | `docs/Protocols/Swift Standard Library Protocols.md` |
 | What v0.3 changed vs v0.2 | Appendix A of the PRD |
 | What v0.2 changed vs the original proposal | Appendix B of the PRD (the original v0.1 PRD lives in git history) |
@@ -780,6 +781,8 @@ A future Claude working on the package should follow these rather than re-litiga
 ## Build & test
 
 - `swift package clean && swift test` (per the global `~/CLAUDE.md`) on session start. The clean build takes a few minutes; the test run itself takes seconds.
+- **Specs:** `swift test --filter '^LawSpecs\.'` runs `Specs/Features`. A change in behaviour changes its scenario in the same commit. Fixing a `@wip` scenario's issue makes its test fail until the tag comes off. A new step goes in `LawSteps` and `Specs/STEPS.md` (a test compares them) and gets a case in `LawStepsTests`.
 - SwiftLint config lives at `.swiftlint.yml`; `swiftlint lint --quiet` should be silent.
-- **CI** runs on every push to `main`, every PR, and on demand (`.github/workflows/ci.yml`): `swift test` on macOS, plus iOS / tvOS / watchOS / visionOS builds of `PropertyLawKit` and `PropertyLawMacro`, all in one `macos-15` job with a 45-minute timeout (five jobs until 2026-12-24; macOS runners are scarce). Its `latest-stable` Xcode is 26.3 (Swift 6.2.4), older than the local Swift 6.4, so CI exercises the pre-6.3 `#else` branches of `#if compiler(>=6.3)` and local runs exercise the 6.3+ ones. The opt-in products, SwiftLint and the `Validation` package are not in CI.
+- **Before merging, test on this Mac** rather than on GitHub's macOS runners, which are scarce: `swift test`, then `.github/scripts/build-platform.sh` for iOS, tvOS, watchOS and visionOS.
+- **CI** runs only when started by hand since 2026-12-24 (`gh workflow run ci.yml --ref <branch>`; `.github/workflows/ci.yml`): `swift test` on macOS, with the specs in a step of their own, plus iOS / tvOS / watchOS / visionOS builds of `PropertyLawKit` and `PropertyLawMacro`, all in one `macos-15` job with a 45-minute timeout (five jobs until 2026-12-24; macOS runners are scarce). Its `latest-stable` Xcode is 26.3 (Swift 6.2.4), older than the local Swift 6.4, so CI exercises the pre-6.3 `#else` branches of `#if compiler(>=6.3)` and local runs exercise the 6.3+ ones. The opt-in products, SwiftLint and the `Validation` package are not in CI.
 - **Validation is two packages.** Pass 2 (`Validation/`) builds with `swift test` on Swift 6.4. Pass 3 (`Validation/Pass3/`) does not, because the `swift-collections` revision it pins has a manifest Swift 6.4's package manager rejects; run it with `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk swiftly run swift test +6.3.3` from `Validation/Pass3/`. They were split so the pin stops blocking Pass 2 (issue #87). `Validation/FINDINGS.md` has the details.
