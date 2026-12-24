@@ -13,11 +13,12 @@
 ///
 /// Follows the same nil-versus-empty discipline as `CheckResult.nearMisses`:
 /// `nil` on a result means **this check does not know its input space** — true
-/// of every sampled law, and not the same as knowing the space and having
-/// covered none of it.
+/// of every law that draws from a generator, and not the same as knowing the
+/// space and having covered none of it. A law that draws from an `Enumeration`
+/// does know it, and counts the different cases its draws reached.
 public struct SpaceCoverage: Sendable, Hashable {
-    /// Cases actually examined. On a failure this is where the walk stopped,
-    /// not how much of the space was reachable.
+    /// Different cases actually examined. On a failure this is where the run
+    /// stopped, not how much of the space was reachable.
     public let casesRun: Int
 
     /// Size of the space before any `Enumeration.prefix(_:)` truncation, so a

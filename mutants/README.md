@@ -125,6 +125,8 @@ Requires a clean working tree.
 | `defaulted-variable-not-recorded` | derivation | killed | `initializedConstantsAreSkipped` |
 | `radix-law-name-cut-short` | law-vocabulary | killed | `exportedVocabularyCoversLawNamesWithADigit` |
 | `value-does-not-end-the-shared-type` | derivation | killed | `valueEndsTheSharedType` |
+| `sampled-failure-reported-as-a-walk` | space-sampling | killed | `aSampledFailurePrintsTheSeedThatReplaysIt` |
+| `carrier-failure-keeps-the-first-seed` | carrier-walk | killed | `aCarrierWalkPrintsTheFailingCarriersSeed` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection

@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Internal/SpaceSampler.swift b/Sources/PropertyLawKit/Internal/SpaceSampler.swift
+--- a/Sources/PropertyLawKit/Internal/SpaceSampler.swift
++++ b/Sources/PropertyLawKit/Internal/SpaceSampler.swift
+@@ -130,7 +130,6 @@
+         guard let coverage else { return self }
+         var copy = self
+         copy.coverage = coverage
+-        copy.caseSelection = .drawn
+         return copy
+     }
+ }

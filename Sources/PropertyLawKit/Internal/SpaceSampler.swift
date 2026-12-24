@@ -116,9 +116,6 @@ struct SpaceSampler<Value: Sendable>: Sendable {
 }
 
 extension CheckResult {
-    /// Attach a coverage denominator to a result the driver produced without
-    /// one. A `nil` denominator leaves the result saying it does not know its
-    /// input space, which is the honest answer for a space too large to count.
     /// Attach a conditional law's application count.
     func reporting(applications: Int) -> CheckResult {
         var copy = self
@@ -126,10 +123,14 @@ extension CheckResult {
         return copy
     }
 
-    func reporting(_ coverage: SpaceCoverage?) -> CheckResult {
+    /// Attach a coverage denominator to a result whose cases were drawn from a
+    /// space. A `nil` denominator leaves the result saying it does not know its
+    /// input space, which is the honest answer for a space too large to count.
+    func reporting(drawn coverage: SpaceCoverage?) -> CheckResult {
         guard let coverage else { return self }
         var copy = self
         copy.coverage = coverage
+        copy.caseSelection = .drawn
         return copy
     }
 }

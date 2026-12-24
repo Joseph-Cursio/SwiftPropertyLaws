@@ -82,7 +82,7 @@ package func runUnaryLaw<Value: Sendable>(
                 shrink: { sampler.shrink($0) }
             )
         )
-        return result.reporting(sampler.coverage(arity: 1))
+        return result.reporting(drawn: sampler.coverage(arity: 1))
     }
 }
 
@@ -192,7 +192,7 @@ private func runBinaryLawSampling<Value: Sendable>(
             }
         )
     )
-    return result.reporting(sampler.coverage(arity: 2))
+    return result.reporting(drawn: sampler.coverage(arity: 2))
 }
 
 /// Two-value law over a generator — the shape every existing call site uses.
@@ -345,7 +345,7 @@ private func runTernaryLawSampling<Value: Sendable>(
             }
         )
     )
-    return result.reporting(sampler.coverage(arity: 3))
+    return result.reporting(drawn: sampler.coverage(arity: 3))
 }
 
 /// Three-value law over a generator — the shape every existing call site uses.

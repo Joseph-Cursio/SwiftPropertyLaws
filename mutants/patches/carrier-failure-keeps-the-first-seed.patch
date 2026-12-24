@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+--- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
++++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+@@ -36,7 +36,6 @@
+                 running.outcome = attributed.outcome
+                 // Without a seed in the options each carrier draws its own, and
+                 // only this one's finds the failure again.
+-                running.seed = result.seed
+                 running.caseSelection = selection(for: result)
+             }
+             byLaw[result.protocolLaw] = running

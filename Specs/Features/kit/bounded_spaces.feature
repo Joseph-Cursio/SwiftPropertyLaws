@@ -160,10 +160,6 @@ Feature: Checking a law on every case of a small space
         | law               | result | trials | covered  |
         | Basket.fitsTheBox | passes | 500    | 16 of 16 |
 
-    # It says "Deterministic walk — replays from the space, not a seed", though the cases were drawn at random.
-    # The PRD (§4.6) keeps that line for a check that tries every case, and has a random one print its seed.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/172
-    @wip
     Scenario: A failure found by sampling says which seed finds it again
       When this check runs:
         """swift

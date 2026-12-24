@@ -833,6 +833,22 @@
       "expected": "killed",
       "test": "valueEndsTheSharedType",
       "label": "`MemberBlockInspector.writtenTypes` gives a property with its own value the type written after it, so `title` in `var title = \"\", count: Int` is recorded as an `Int`."
+    },
+    {
+      "id": "sampled-failure-reported-as-a-walk",
+      "patch": "patches/sampled-failure-reported-as-a-walk.patch",
+      "shape": "space-sampling",
+      "expected": "killed",
+      "test": "aSampledFailurePrintsTheSeedThatReplaysIt",
+      "label": "Cases drawn from a space are not marked as drawn, so a sampled failure says \"Deterministic walk\" and gives no seed."
+    },
+    {
+      "id": "carrier-failure-keeps-the-first-seed",
+      "patch": "patches/carrier-failure-keeps-the-first-seed.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aCarrierWalkPrintsTheFailingCarriersSeed",
+      "label": "A failure on a later carrier keeps the first carrier's seed, so the report gives a seed that finds nothing."
     }
   ]
 }
