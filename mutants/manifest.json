@@ -809,6 +809,14 @@
       "expected": "killed",
       "test": "singleThreadedStillChoosesBetweenTasks",
       "label": "`.singleThreaded` runs the first job diverted during any job next, not only the running task hopping back, so a newly spawned task is never a choice and seeds lose interleavings."
+    },
+    {
+      "id": "defaulted-variable-not-recorded",
+      "patch": "patches/defaulted-variable-not-recorded.patch",
+      "shape": "derivation",
+      "expected": "killed",
+      "test": "initializedConstantsAreSkipped",
+      "label": "`MemberBlockInspector.storedMembers` skips a `var` with a default value too, so the derived memberwise call never varies it."
     }
   ]
 }

@@ -30,12 +30,19 @@ public enum MemberBlockInspector {
     /// broken way. Checked with `swiftc -typecheck` on 2026-09-16: *"missing
     /// argument for parameter 'count' in call"*. Tuple patterns were dropped
     /// the same way and fail the same way.
+    ///
+    /// **A `let` that already has a value is not recorded.** `let version: Int = 1`
+    /// is stored, but the memberwise initializer has no parameter for it, and it
+    /// takes no part in that initializer's access level, so a `private` one
+    /// narrows nothing. Recorded, it made the derived call `Versioned(version:count:)`.
+    /// A `var` with a default value is still a parameter, and still recorded.
     public static func storedMembers(in memberBlock: MemberBlockSyntax) -> [StoredMember] {
         var result: [StoredMember] = []
         for member in memberBlock.members {
             guard let varDecl = member.decl.as(VariableDeclSyntax.self) else { continue }
             guard !isStaticOrClass(varDecl) else { continue }
-            for binding in varDecl.bindings {
+            let isConstant = varDecl.bindingSpecifier.tokenKind == .keyword(.let)
+            for binding in varDecl.bindings where !(isConstant && binding.initializer != nil) {
                 if let accessorBlock = binding.accessorBlock, !isObserversOnly(accessorBlock) {
                     continue
                 }

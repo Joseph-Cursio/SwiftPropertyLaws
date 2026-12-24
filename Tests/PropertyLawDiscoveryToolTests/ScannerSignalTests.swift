@@ -36,6 +36,29 @@ struct ScannerSignalTests {
         map.entries.first { $0.typeName == typeName }?.derivationStrategy
     }
 
+    // MARK: - let with a value
+
+    /// The memberwise initializer has no parameter for one, and a `private` one
+    /// does not narrow that initializer's access.
+    @Test("a `let` that already has a value is not passed")
+    func initializedConstantIsNotPassed() throws {
+        let source = """
+        public struct Foo: Equatable, Sendable {
+            let version: Int = 1
+            private let note: String = "fixed"
+            let count: Int
+        }
+        public struct Fixed: Equatable, Sendable { let version: Int = 1 }
+        """
+        let map = scan(["Foo.swift": source])
+        guard case .memberwiseArbitrary(let members) = strategy(of: "Foo", in: map) else {
+            Issue.record("expected a memberwise generator")
+            return
+        }
+        #expect(members.map(\.name) == ["count"])
+        #expect(strategy(of: "Fixed", in: map) == .initializerBased(arguments: []))
+    }
+
     // MARK: - static func gen()
 
     /// The scanner reads the method's name and modifiers only, so the return

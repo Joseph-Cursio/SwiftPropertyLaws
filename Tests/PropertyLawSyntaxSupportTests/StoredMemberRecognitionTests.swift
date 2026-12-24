@@ -57,6 +57,22 @@ struct StoredMemberRecognitionTests {
         #expect(parsed.map(\.name) == ["stored"])
     }
 
+    /// The memberwise initializer has no parameter for one. The `var` and the
+    /// second `let` on a line are the controls.
+    @Test("a `let` that already has a value is not recorded")
+    func initializedConstantsAreSkipped() throws {
+        let parsed = try members("""
+        struct S {
+            let version: Int = 1
+            private let note: String = "fixed"
+            let (low, high): (Int, Int) = (0, 9)
+            let scale: Double = 2, count: Int
+            var limit: Int = 4
+        }
+        """)
+        #expect(parsed.map(\.name) == ["count", "limit"])
+    }
+
     @Test("a tuple pattern records one member per element")
     func tuplePatternIsSplit() throws {
         let parsed = try members("""
