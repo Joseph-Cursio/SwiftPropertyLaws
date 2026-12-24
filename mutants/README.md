@@ -122,6 +122,7 @@ Requires a clean working tree.
 | `single-threaded-is-never-stamped` | replay-fingerprint | killed | `modelsHaveStableIdentifiersAndDisplayNames` |
 | `single-threaded-still-splits-at-hops` | virtual-time | killed | `onlySplittingLetsAnotherTaskInAtAHop` |
 | `every-diverted-job-runs-next` | virtual-time | killed | `singleThreadedStillChoosesBetweenTasks` |
+| `defaulted-variable-not-recorded` | derivation | killed | `initializedConstantsAreSkipped` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection

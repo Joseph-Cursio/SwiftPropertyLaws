@@ -64,6 +64,10 @@ public struct TypeShape: Sendable, Equatable {
     /// source order. Empty for enums, actors, and any type whose
     /// primary body the macro/scanner couldn't see (e.g. extension-only
     /// types). The memberwise-Arbitrary strategy reads this.
+    ///
+    /// These are the parameters of the synthesized initializer, so a `let`
+    /// that already has a value (`let version: Int = 1`) is left out: that
+    /// initializer does not take it.
     public let storedMembers: [StoredMember]
     /// `true` when the type's primary body contains any `init(...)`
     /// declaration. Swift suppresses the synthesized memberwise init in

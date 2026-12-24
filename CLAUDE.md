@@ -4,6 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A `let` that already has a value is no longer passed to the memberwise initializer (2026-12-24, unreleased).** Swift's initializer has no parameter for `let version: Int = 1`, and that `let` does not narrow its access. `MemberBlockInspector.storedMembers`, which the macro and the discovery tool share, recorded it anyway. So the derived call was `Versioned(version:count:)`, which does not compile, and a `private` one made the type decline a generator. A type whose only members are such `let`s is now built as `T()`.
+
+What a later change must not undo:
+- **A `var` with a default value is still recorded.** It is a parameter, and a generator that leaves it out never varies it.
+- **`TypeShape.storedMembers` means the parameters of the synthesized initializer**, not everything the type stores. A caller that builds its own `TypeShape` leaves these `let`s out too.
+
+Tests: `EndToEndVersioned.swift` (compiling it is the proof), `StoredMemberRecognitionTests`, `ScannerSignalTests`. One mutant, killed. The one that records these `let`s again is not in `mutants/`: it stops `EndToEndVersioned.swift` compiling, and the runner scores a build failure as `error`. 1,518 tests in all.
+
 **Hops back to the generic executor are deliberate scheduling points in virtual time, and `LawCheckOptions.threading = .singleThreaded` makes them free, additively, for 4.14.0 (2026-11-28).** The default `.splitAtHops` is unchanged and stands in for parallel threads; it is what caught supabase-swift PR 1428. The why, when to choose each value, the `nonisolated(nonsending)` note and the unchecked caveat are in the PRD ("Hops as scheduling points", §4.4) and on `ThreadingModel`. The fingerprint records `.singleThreaded` as `Environment.threading` (`"single-threaded"`; nil for the default), and every relaxation requires it to match.
 
 What a later change must not undo:
