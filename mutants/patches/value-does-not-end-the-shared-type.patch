@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -74,8 +74,6 @@
+         for binding in bindings.reversed() {
+             if let annotation = binding.typeAnnotation {
+                 nextType = annotation.type
+-            } else if binding.initializer != nil {
+-                nextType = nil
+             }
+             types.append(nextType)
+         }

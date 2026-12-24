@@ -73,6 +73,36 @@ struct StoredMemberRecognitionTests {
         #expect(parsed.map(\.name) == ["count", "limit"])
     }
 
+    /// Swift gives a property with no type and no value the next type written on
+    /// the line (issue #137).
+    @Test("properties that share one written type are all recorded with it")
+    func sharedTypeReachesEveryProperty() throws {
+        let parsed = try members("""
+        struct S {
+            let x, y, z: Int
+            private var low, high: Double, name, note: String
+        }
+        """)
+        #expect(parsed.map(\.name) == ["x", "y", "z", "low", "high", "name", "note"])
+        #expect(parsed.map(\.typeName) == ["Int", "Int", "Int", "Double", "Double", "String", "String"])
+        #expect(parsed.map(\.accessLevel) == [
+            .implicit, .implicit, .implicit, .private, .private, .private, .private
+        ])
+    }
+
+    /// `title` is a `String`. Taking the `Int` after it would be wrong, and so
+    /// would passing it on to `first`.
+    @Test("a property with its own value takes no type from the next one")
+    func valueEndsTheSharedType() throws {
+        let parsed = try members("""
+        struct S {
+            var title = "", count: Int
+            var first, second = "", third: Int
+        }
+        """)
+        #expect(parsed.map(\.name) == ["count", "third"])
+    }
+
     @Test("a tuple pattern records one member per element")
     func tuplePatternIsSplit() throws {
         let parsed = try members("""

@@ -14,11 +14,12 @@ import SwiftSyntax
 public enum MemberBlockInspector {
 
     /// Stored properties declared in `memberBlock`, in source order.
-    /// Returns only `let`/`var` declarations with explicit type
-    /// annotations; computed properties (`{ get/set }` or a bare getter body)
-    /// are skipped. Multi-binding lines like `let x: Int, y: Int` produce one
-    /// entry per binding, and a tuple pattern `let (x, y): (Int, Int)` one
-    /// entry per element.
+    /// Returns only `let`/`var` declarations whose type is written; computed
+    /// properties (`{ get/set }` or a bare getter body) are skipped.
+    /// Multi-binding lines like `let x: Int, y: Int` produce one entry per
+    /// binding, and a tuple pattern `let (x, y): (Int, Int)` one entry per
+    /// element. In `let x, y: Int` the two share one written type, and both are
+    /// recorded with it (`writtenTypes(of:)`).
     ///
     /// **An observed property is stored, and is recorded.** `var count: Int
     /// { didSet { … } }` carries an accessor block, and an earlier reading
@@ -42,12 +43,13 @@ public enum MemberBlockInspector {
             guard let varDecl = member.decl.as(VariableDeclSyntax.self) else { continue }
             guard !isStaticOrClass(varDecl) else { continue }
             let isConstant = varDecl.bindingSpecifier.tokenKind == .keyword(.let)
-            for binding in varDecl.bindings where !(isConstant && binding.initializer != nil) {
+            for (binding, type) in zip(varDecl.bindings, writtenTypes(of: varDecl.bindings))
+            where !(isConstant && binding.initializer != nil) {
                 if let accessorBlock = binding.accessorBlock, !isObserversOnly(accessorBlock) {
                     continue
                 }
-                guard let typeAnnotation = binding.typeAnnotation else { continue }
-                for (name, typeName) in namedTypes(of: binding.pattern, annotated: typeAnnotation.type) {
+                guard let type else { continue }
+                for (name, typeName) in namedTypes(of: binding.pattern, annotated: type) {
                     result.append(StoredMember(
                         name: name,
                         typeName: typeName,
@@ -57,6 +59,27 @@ public enum MemberBlockInspector {
             }
         }
         return result
+    }
+
+    /// The type written for each binding, or `nil` for one that has none.
+    ///
+    /// The syntax tree puts the annotation of `let x, y: Int` on `y` alone, but
+    /// Swift gives `x` the same type, and the memberwise initializer takes both.
+    /// Read binding by binding, `x` was lost, and the derived call was
+    /// `Point(y:)`. A binding with its own value takes its type from that value,
+    /// so in `var title = "", count: Int` only `count` has a written type.
+    private static func writtenTypes(of bindings: PatternBindingListSyntax) -> [TypeSyntax?] {
+        var types: [TypeSyntax?] = []
+        var nextType: TypeSyntax?
+        for binding in bindings.reversed() {
+            if let annotation = binding.typeAnnotation {
+                nextType = annotation.type
+            } else if binding.initializer != nil {
+                nextType = nil
+            }
+            types.append(nextType)
+        }
+        return types.reversed()
     }
 
     /// `willSet` / `didSet` only — the accessor block of a stored property.
