@@ -96,9 +96,6 @@ Feature: Checking a set of laws once for each value in a list
   Rule: What is reported is what happened to the carrier that failed
 
     # Two places can't show three in a row, so transitivity was never tested, and the kit only warns about that.
-    # It throws here because the queue of three came first, and its tier, Strict, is kept. In the order [2, 3] it warns.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/173
-    @wip
     Scenario: A failure that only warns for one carrier doesn't throw because of an earlier one
       When this check runs:
         """swift
@@ -109,9 +106,6 @@ Feature: Checking a set of laws once for each value in a list
         """
       Then the check throws nothing
 
-    # It says "passes", because the first calendar did. The README promises that a suppression shows in the report.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/173
-    @wip
     Scenario: A failure marked as intended is still reported when an earlier carrier passed
       Given the type:
         """swift

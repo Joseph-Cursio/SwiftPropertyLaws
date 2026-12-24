@@ -4,11 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`checkEveryCarrier` reports a later carrier's failure as that carrier had it (2026-12-24, issue #173, unreleased).** Only the counterexample and the seed came from the carrier that failed. The tier stayed the first carrier's, so a failure that should only warn threw, and an expected violation after a pass was reported as `passed`. `MergedCarrierResults` now takes the whole result from one carrier and adds up what was counted.
+
+What a later change must not undo:
+- **What was found comes from one carrier:** outcome, tier, seed, environment, shrinking. **How much was checked is a total:** trials, applications, pairs, near-misses (each names its carrier, and the failing carrier's come first) and coverage hints, also when a carrier fails. An unpooled trial counts as a pair when another carrier pooled its draws.
+- **The strictest failure of a law wins, then the earliest.** A suite that catches a violation can return two failures of one law, and the walk stops at that carrier, so a Strict failure behind a warning would never be thrown.
+- **A real failure outranks an expected violation, which outranks a pass.** An expected violation still does not stop the walk.
+
+Not changed: a failure that only warns still stops the walk (issue #176), so carriers `[3, 2, 5]` no longer throw for a comparator broken only at 5. They threw by accident, for the warning at 2. A law skipped for one carrier only is reported as the first carrier had it. The same warning is still recorded once by the suite and once by the walk (issue #164).
+
+Tests: `MergedCarrierResultsTests`. Four new mutants and one regenerated, all killed. 1,546 tests in all.
+
 **A failure found by drawing from a space prints its seed (2026-12-24, issue #172, unreleased).** The formatter took any result with a `coverage` for a walk, so `checkSampledCases`, every `sampling:` entry and `checkEveryCarrier` reported a random failure as a "Deterministic walk", with no seed. `CheckResult.caseSelection` (internal) now says how the cases were chosen: `.walked`, `.drawn` or `.walkedCarriers`. A drawn result's header reads `1 trials, 1 of 1000000 cases drawn`.
 
 What a later change must not undo:
 - **`coverage` does not mean a walk.** Ask `isDeterministicWalk`.
-- **A merged carrier failure takes the failing carrier's seed.** With no seed in the options each carrier draws its own. The rest of the merge (tier, applications, expected violations) is still the first carrier's, which is issue #173.
+- **A merged carrier failure takes the failing carrier's seed.** With no seed in the options each carrier draws its own. The rest of the merge follows it too (issue #173, above).
 - **Draws that reached every case still settle a vacuous pass.** The report blames the carrier, as after a walk, but says "draws", not "walked".
 
 Tests: `RandomCaseReportingTests`, two of which replay the seed the report prints. Two mutants, killed; three patches regenerated. 1,532 tests in all.

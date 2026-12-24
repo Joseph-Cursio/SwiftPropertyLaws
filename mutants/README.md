@@ -127,6 +127,10 @@ Requires a clean working tree.
 | `value-does-not-end-the-shared-type` | derivation | killed | `valueEndsTheSharedType` |
 | `sampled-failure-reported-as-a-walk` | space-sampling | killed | `aSampledFailurePrintsTheSeedThatReplaysIt` |
 | `carrier-failure-keeps-the-first-seed` | carrier-walk | killed | `aCarrierWalkPrintsTheFailingCarriersSeed` |
+| `carrier-failure-keeps-the-first-tier` | carrier-walk | killed | `aLaterFailureIsReportedWhole` |
+| `carrier-expected-violation-lost` | carrier-walk | killed | `anExpectedViolationIsKept` |
+| `carrier-warning-hides-a-strict-failure` | carrier-walk | killed | `theStrictestFailureWins` |
+| `carrier-applications-not-added-up` | carrier-walk | killed | `applicationsAddUp` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection

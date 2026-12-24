@@ -2,6 +2,12 @@
 ///
 /// Keyed on `protocolLaw` and ordered by first appearance, so the merged output
 /// reads in the same order a single run of the suite would.
+///
+/// A merged result says two kinds of thing. **What was found** — the outcome,
+/// tier, seed and shrinking — is one carrier's, taken whole, because a
+/// counterexample under another carrier's tier or seed describes a run that
+/// never happened. **How much was checked** — trials, applications, pairs,
+/// near-misses, coverage hints — is the total over every carrier.
 struct MergedCarrierResults {
     private var order: [String] = []
     private var byLaw: [String: CheckResult] = [:]
@@ -17,46 +23,90 @@ struct MergedCarrierResults {
     mutating func absorb(_ results: [CheckResult], carrier: String) {
         carriersVisited += 1
         for result in results {
-            guard var running = byLaw[result.protocolLaw] else {
-                order.append(result.protocolLaw)
-                var first = attributing(result, to: carrier)
-                first.caseSelection = selection(for: result)
-                byLaw[result.protocolLaw] = first
-                sawViolation = sawViolation || result.isViolation
-                continue
-            }
-            // A law that already failed keeps its first (smallest) carrier;
-            // otherwise accumulate the trials and take this carrier's outcome.
-            if running.isViolation {
-                continue
-            }
-            running.trials += result.trials
-            if result.isViolation {
-                let attributed = attributing(result, to: carrier)
-                running.outcome = attributed.outcome
-                // Without a seed in the options each carrier draws its own, and
-                // only this one's finds the failure again.
-                running.seed = result.seed
-                running.caseSelection = selection(for: result)
-            }
-            byLaw[result.protocolLaw] = running
             sawViolation = sawViolation || result.isViolation
+            let attributed = attributing(result, to: carrier)
+            if let running = byLaw[result.protocolLaw] {
+                byLaw[result.protocolLaw] = merging(running, attributed)
+            } else {
+                order.append(result.protocolLaw)
+                byLaw[result.protocolLaw] = attributed
+            }
         }
     }
 
-    /// The merged coverage counts carriers, which are always walked. Whether the
-    /// inputs drawn for each were random is a separate question, and decides
-    /// whether the merged result has a seed worth printing.
-    private func selection(for result: CheckResult) -> CaseSelection {
-        result.isDeterministicWalk ? .walked : .walkedCarriers
+    /// Of two equal findings the earlier is kept, whose carrier is the smaller.
+    private func merging(_ running: CheckResult, _ next: CheckResult) -> CheckResult {
+        let takesNext = weight(of: next) > weight(of: running)
+        var merged = takesNext ? next : running
+        merged.trials = running.trials + next.trials
+        merged.applications = total(running.applications, next.applications, by: +)
+        merged.pairedDraws = totalPairs(running, next)
+        // A report prints only the first few, so those of the carrier it is about lead.
+        merged.nearMisses = takesNext
+            ? total(next.nearMisses, running.nearMisses, by: +)
+            : total(running.nearMisses, next.nearMisses, by: +)
+        merged.coverageHints = total(running.coverageHints, next.coverageHints) {
+            CoverageHints(
+                inputClasses: $0.inputClasses.merging($1.inputClasses, uniquingKeysWith: +),
+                boundaryHits: $0.boundaryHits.merging($1.boundaryHits, uniquingKeysWith: +)
+            )
+        }
+        return merged
+    }
+
+    /// `applications` counts among the pairs when draws are pooled and among the
+    /// trials when they are not. A suite can pool for one carrier and walk
+    /// another, and then each unpooled trial counts as a pair; left out, a law
+    /// could apply more often than the pairs it is reported to have compared.
+    private func totalPairs(_ running: CheckResult, _ next: CheckResult) -> PairedDraws? {
+        guard running.pairedDraws != nil || next.pairedDraws != nil else { return nil }
+        let runningPairs = running.pairedDraws ?? PairedDraws(draws: running.trials, pairs: running.trials)
+        let nextPairs = next.pairedDraws ?? PairedDraws(draws: next.trials, pairs: next.trials)
+        return PairedDraws(draws: runningPairs.draws + nextPairs.draws, pairs: runningPairs.pairs + nextPairs.pairs)
+    }
+
+    /// `nil` means a law doesn't track the thing, so it adds nothing to a total.
+    private func total<Count>(_ running: Count?, _ next: Count?, by add: (Count, Count) -> Count) -> Count? {
+        guard let running, let next else { return running ?? next }
+        return add(running, next)
+    }
+
+    /// Which of two findings the merged result reports. The tiers matter when a
+    /// suite returns two failures of one law for the same carrier, having caught
+    /// a violation or built its own results: the walk stops there, so a Strict
+    /// failure hidden behind a warning would never be thrown.
+    private func weight(of result: CheckResult) -> Int {
+        switch (result.outcome, result.tier) {
+        case (.failed, .strict): 4
+        case (.failed, .conventional): 3
+        case (.failed, .heuristic): 2
+        case (.expectedViolation, _): 1
+        case (.passed, _), (.suppressed, _): 0
+        }
     }
 
     /// Name the carrier in the counterexample. The address is what makes the
     /// case reproducible; the law's own text is what explains it.
+    ///
+    /// The merged coverage counts carriers, which are always walked. Whether the
+    /// inputs drawn for each were random is a separate question, and decides
+    /// whether the merged result has a seed worth printing.
     private func attributing(_ result: CheckResult, to carrier: String) -> CheckResult {
-        guard case .failed(let counterexample) = result.outcome else { return result }
         var attributed = result
-        attributed.outcome = .failed(counterexample: "\(carrier) — \(counterexample)")
+        attributed.caseSelection = result.isDeterministicWalk ? .walked : .walkedCarriers
+        attributed.nearMisses = result.nearMisses?.map { "\(carrier) — \($0)" }
+        switch result.outcome {
+        case .failed(let counterexample):
+            attributed.outcome = .failed(counterexample: "\(carrier) — \(counterexample)")
+
+        case let .expectedViolation(reason, counterexample):
+            attributed.outcome = .expectedViolation(
+                reason: reason, counterexample: "\(carrier) — \(counterexample)"
+            )
+
+        case .passed, .suppressed:
+            break
+        }
         return attributed
     }
 

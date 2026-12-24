@@ -31,9 +31,11 @@ import Testing
 ///
 /// ## What it reports
 ///
-/// One `CheckResult` per law, merged across carriers, with `trials` summing the
-/// inputs actually drawn for that law and `coverage` describing the **carrier**
-/// space rather than the law's input space — the walk this call performed.
+/// One `CheckResult` per law, merged across carriers. `trials`, `applications`
+/// and the other counts add up over every carrier checked, and `coverage`
+/// describes the **carrier** space rather than the law's input space — the walk
+/// this call performed. A failure, or an expected violation, is reported with
+/// the tier, seed and shrinking of the carrier it was found on.
 ///
 /// The walk stops at the first carrier that fails any law, so the reported
 /// carrier is the smallest one exhibiting the failure, and the counterexample
