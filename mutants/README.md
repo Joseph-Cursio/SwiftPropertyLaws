@@ -123,6 +123,7 @@ Requires a clean working tree.
 | `single-threaded-still-splits-at-hops` | virtual-time | killed | `onlySplittingLetsAnotherTaskInAtAHop` |
 | `every-diverted-job-runs-next` | virtual-time | killed | `singleThreadedStillChoosesBetweenTasks` |
 | `defaulted-variable-not-recorded` | derivation | killed | `initializedConstantsAreSkipped` |
+| `radix-law-name-cut-short` | law-vocabulary | killed | `exportedVocabularyCoversLawNamesWithADigit` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -350,3 +351,8 @@ to the scanner reruns it.
   and not kept: a stale `--verbose` line fails `theOptionsListIsExactlyTheFlags`,
   and a `--dry-run` added to `ToolFlag` alone fails `everyFlagIsDocumented` and
   the plugin's parity test.
+
+**`law-vocabulary` guards the names a user suppresses by.** A law's name is
+written twice, where its suite emits it and as a case of its law enum. When the
+two differ, a suppression that uses the case matches nothing and says nothing.
+The mutant brings back one of the two names that were cut short until issue #190.

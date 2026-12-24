@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Model/LawIdentifier+LaterSuites.swift
++++ b/Sources/PropertyLawKit/Model/LawIdentifier+LaterSuites.swift
+@@ -15,7 +15,7 @@
+ }
+ 
+ public enum BinaryFloatingPointLaw: String, Sendable, Hashable, CaseIterable {
+-    case binadeMembership, convertingFromIntegerExactness, radix2Constraint
++    case binadeMembership, convertingFromIntegerExactness, radix2Constraint = "radix"
+     case significandExponentReconstruction
+ 
+     /// The name this case had while it was cut short, when suppressing it did nothing.

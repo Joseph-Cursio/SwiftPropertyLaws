@@ -15,8 +15,12 @@ public enum AdditiveArithmeticLaw: String, Sendable, Hashable, CaseIterable {
 }
 
 public enum BinaryFloatingPointLaw: String, Sendable, Hashable, CaseIterable {
-    case binadeMembership, convertingFromIntegerExactness, radix
+    case binadeMembership, convertingFromIntegerExactness, radix2Constraint
     case significandExponentReconstruction
+
+    /// The name this case had while it was cut short, when suppressing it did nothing.
+    @available(*, deprecated, renamed: "radix2Constraint")
+    public static let radix = Self.radix2Constraint
 }
 
 public enum CaseIterableLaw: String, Sendable, Hashable, CaseIterable {
@@ -108,7 +112,11 @@ public enum StrideableLaw: String, Sendable, Hashable, CaseIterable {
 
 public enum StringProtocolLaw: String, Sendable, Hashable, CaseIterable {
     case countMatchesStringInit, hasPrefixEmpty, hasSuffixEmpty, isEmptyMatchesCountZero
-    case lowercasedIdempotent, stringInitRoundTrip, uppercasedIdempotent, utf
+    case lowercasedIdempotent, stringInitRoundTrip, uppercasedIdempotent, utf8ViewInvariance
+
+    /// The name this case had while it was cut short, when suppressing it did nothing.
+    @available(*, deprecated, renamed: "utf8ViewInvariance")
+    public static let utf = Self.utf8ViewInvariance
 }
 
 public enum UnsignedIntegerLaw: String, Sendable, Hashable, CaseIterable {

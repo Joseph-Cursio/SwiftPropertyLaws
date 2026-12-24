@@ -50,10 +50,6 @@ Feature: What the laws of numbers catch
 
   Rule: A suppression can name every law
 
-    # The kit's names for two laws are cut short, `.binaryFloatingPoint(.radix)` and `.stringProtocol(.utf)`, so a
-    # suppression that uses one matches nothing and the law still runs.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/190
-    @wip
     Scenario: Each BinaryFloatingPoint law can be suppressed by its name
       Given the value:
         """swift
@@ -62,9 +58,6 @@ Feature: What the laws of numbers catch
       When the BinaryFloatingPoint laws are checked on the elements of measuredWeights
       Then a suppression can name every law that ran
 
-    # The other of the two.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/190
-    @wip
     Scenario: Each StringProtocol law can be suppressed by its name
       Given the value:
         """swift

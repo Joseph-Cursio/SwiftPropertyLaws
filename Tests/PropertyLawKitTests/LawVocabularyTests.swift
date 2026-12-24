@@ -75,6 +75,29 @@ struct LawVocabularyTests {
         )
     }
 
+    /// Each of these suites has a law with a digit in its name, and the kit's own
+    /// name for it was cut short there: `radix` for `radix2Constraint` and `utf`
+    /// for `utf8ViewInvariance` (issue #190).
+    @Test func exportedVocabularyCoversLawNamesWithADigit() async throws {
+        var emitted: Set<String> = []
+
+        emitted.formUnion(try await checkBinaryFloatingPointPropertyLaws(
+            for: Double.self,
+            using: Gen<Double>.double(in: -20...20),
+            options: LawCheckOptions(budget: .sanity)
+        ).map(\.protocolLaw))
+
+        emitted.formUnion(try await checkStringProtocolPropertyLaws(
+            for: String.self,
+            using: TestGen.smallString(),
+            options: LawCheckOptions(budget: .sanity)
+        ).map(\.protocolLaw))
+
+        #expect(emitted.isSuperset(of: ["BinaryFloatingPoint.radix2Constraint", "StringProtocol.utf8ViewInvariance"]))
+        let unknown = emitted.filter { !LawIdentifier.isKnownLawName($0) }
+        #expect(unknown.isEmpty)
+    }
+
     /// The bracketed-backend case, which is the reason `allLawNames` holds base
     /// names and `isKnownLawName` exists at all. `CodableLaw` has one case and
     /// the runner emits `Codable.roundTripFidelity[<codec>]`, so a plain set

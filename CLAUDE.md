@@ -4,6 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`.binaryFloatingPoint(.radix2Constraint)` and `.stringProtocol(.utf8ViewInvariance)` name their laws (2026-12-24, issue #190, unreleased).** The two enum cases were cut short at the digit, `radix` and `utf`, so a suppression that used one matched nothing and the law still ran, and `isKnownLawName` said `false` for both real names. The short names remain as deprecated static members. They compile and now suppress the law, but the raw values `"radix"` and `"utf"` are gone.
+
+What a later change must not undo:
+- **A law enum's raw value is the law name its suite emits.** The two are written by hand in different files, and nothing but a test compares them. A comparison of every law name in `Sources/PropertyLawKit` with the exported ones now finds no difference either way.
+
+Tests: `exportedVocabularyCoversLawNamesWithADigit`, two in `SuppressionTests` that skip every case of each enum, and `theShortenedNamesNameTheRealLaws`. One mutant, in a new `law-vocabulary` shape. 1,522 tests in all.
+
 **A `let` that already has a value is no longer passed to the memberwise initializer (2026-12-24, unreleased).** Swift's initializer has no parameter for `let version: Int = 1`, and that `let` does not narrow its access. `MemberBlockInspector.storedMembers`, which the macro and the discovery tool share, recorded it anyway. So the derived call was `Versioned(version:count:)`, which does not compile, and a `private` one made the type decline a generator. A type whose only members are such `let`s is now built as `T()`.
 
 What a later change must not undo:
