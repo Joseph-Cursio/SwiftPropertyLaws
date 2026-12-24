@@ -124,6 +124,7 @@ Requires a clean working tree.
 | `every-diverted-job-runs-next` | virtual-time | killed | `singleThreadedStillChoosesBetweenTasks` |
 | `defaulted-variable-not-recorded` | derivation | killed | `initializedConstantsAreSkipped` |
 | `radix-law-name-cut-short` | law-vocabulary | killed | `exportedVocabularyCoversLawNamesWithADigit` |
+| `value-does-not-end-the-shared-type` | derivation | killed | `valueEndsTheSharedType` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection

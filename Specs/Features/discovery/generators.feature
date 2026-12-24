@@ -39,10 +39,6 @@ Feature: What a generated test draws its values from
         Gen.always(AllOrders())
         """
 
-    # Only `y` gets a value, because only `y` has the type written after it. The test doesn't compile:
-    # "missing argument for parameter 'x' in call".
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/137
-    @wip
     Scenario: Two properties that share one written type
       Given the source file:
         """swift

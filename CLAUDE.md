@@ -4,6 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`let x, y: Int` records both properties (2026-12-24, issue #137, unreleased).** The syntax tree puts the shared annotation on the last binding only, so `MemberBlockInspector.storedMembers` dropped the others, and the macro and the discovery plugin both derived `Point(y:)`, which does not compile. `writtenTypes(of:)` now gives a binding with no annotation and no value the next written type.
+
+What a later change must not undo:
+- **A binding with its own value ends the run.** In `var title = "", count: Int`, `title` is a `String`, not an `Int`. It still has no written type, so it is still not recorded (issue #138).
+
+Tests: `EndToEndSharedType.swift` (compiling it is the proof) and two in `StoredMemberRecognitionTests`. One mutant, killed. The one that records only the last property is not in `mutants/`: it stops `EndToEndSharedType.swift` compiling, and the runner scores a build failure as `error`. 1,525 tests in all.
+
 **`.binaryFloatingPoint(.radix2Constraint)` and `.stringProtocol(.utf8ViewInvariance)` name their laws (2026-12-24, issue #190, unreleased).** The two enum cases were cut short at the digit, `radix` and `utf`, so a suppression that used one matched nothing and the law still ran, and `isKnownLawName` said `false` for both real names. The short names remain as deprecated static members. They compile and now suppress the law, but the raw values `"radix"` and `"utf"` are gone.
 
 What a later change must not undo:

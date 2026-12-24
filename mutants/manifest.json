@@ -825,6 +825,14 @@
       "expected": "killed",
       "test": "exportedVocabularyCoversLawNamesWithADigit",
       "label": "`BinaryFloatingPointLaw.radix2Constraint` has the raw value `radix`, so a suppression that uses the case matches no law and the law still runs."
+    },
+    {
+      "id": "value-does-not-end-the-shared-type",
+      "patch": "patches/value-does-not-end-the-shared-type.patch",
+      "shape": "derivation",
+      "expected": "killed",
+      "test": "valueEndsTheSharedType",
+      "label": "`MemberBlockInspector.writtenTypes` gives a property with its own value the type written after it, so `title` in `var title = \"\", count: Int` is recorded as an `Int`."
     }
   ]
 }

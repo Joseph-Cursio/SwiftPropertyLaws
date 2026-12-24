@@ -1,13 +1,14 @@
 diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 --- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 +++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
-@@ -41,8 +41,7 @@
+@@ -42,9 +42,8 @@
          for member in memberBlock.members {
              guard let varDecl = member.decl.as(VariableDeclSyntax.self) else { continue }
              guard !isStaticOrClass(varDecl) else { continue }
 -            let isConstant = varDecl.bindingSpecifier.tokenKind == .keyword(.let)
--            for binding in varDecl.bindings where !(isConstant && binding.initializer != nil) {
-+            for binding in varDecl.bindings where binding.initializer == nil {
+             for (binding, type) in zip(varDecl.bindings, writtenTypes(of: varDecl.bindings))
+-            where !(isConstant && binding.initializer != nil) {
++            where binding.initializer == nil {
                  if let accessorBlock = binding.accessorBlock, !isObserversOnly(accessorBlock) {
                      continue
                  }
