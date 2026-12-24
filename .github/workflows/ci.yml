@@ -1,8 +1,8 @@
 name: CI
 
-# Every job runs on a standard GitHub-hosted runner (macos-15), which is
+# The job runs on a standard GitHub-hosted runner (macos-15), which is
 # free because this repository is public. Minutes become billable if the
-# repository goes private or a job moves to a larger runner (for example
+# repository goes private or the job moves to a larger runner (for example
 # macos-15-xlarge).
 
 on:
@@ -17,12 +17,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Each job takes about 4 minutes, cold build included. Without a timeout a
-  # hung run holds the runner for GitHub's 6-hour default.
+  # One job, not five: macOS runners are scarce, and the four platform builds
+  # each held one of their own. In sequence that should be about 17 minutes,
+  # the sum of the five jobs' times. Without a timeout a hung run holds the
+  # runner for GitHub's 6-hour default.
   test-macos:
-    name: Test (macOS)
+    name: Test and build (macOS)
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: maxim-lobanov/setup-xcode@v1
@@ -34,41 +36,17 @@ jobs:
           swift --version
       - name: Run tests
         run: swift test --disable-experimental-prebuilts
-
-  build-apple:
-    name: Build (${{ matrix.platform }})
-    runs-on: macos-15
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: iOS
-            destination: generic/platform=iOS
-          - platform: tvOS
-            destination: generic/platform=tvOS
-          - platform: watchOS
-            destination: generic/platform=watchOS
-          - platform: visionOS
-            destination: generic/platform=visionOS
-    steps:
-      - uses: actions/checkout@v6
-      - uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
-      - name: Build PropertyLawKit
-        run: |
-          xcodebuild build \
-            -scheme PropertyLawKit \
-            -destination '${{ matrix.destination }}' \
-            -skipMacroValidation \
-            -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO
-      - name: Build PropertyLawMacro
-        run: |
-          xcodebuild build \
-            -scheme PropertyLawMacro \
-            -destination '${{ matrix.destination }}' \
-            -skipMacroValidation \
-            -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO
+      # `!cancelled()` runs every build even when the tests or another platform
+      # failed, so one run still reports every platform.
+      - name: Build (iOS)
+        if: ${{ !cancelled() }}
+        run: .github/scripts/build-platform.sh iOS
+      - name: Build (tvOS)
+        if: ${{ !cancelled() }}
+        run: .github/scripts/build-platform.sh tvOS
+      - name: Build (watchOS)
+        if: ${{ !cancelled() }}
+        run: .github/scripts/build-platform.sh watchOS
+      - name: Build (visionOS)
+        if: ${{ !cancelled() }}
+        run: .github/scripts/build-platform.sh visionOS
