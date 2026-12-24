@@ -849,6 +849,38 @@
       "expected": "killed",
       "test": "aCarrierWalkPrintsTheFailingCarriersSeed",
       "label": "A failure on a later carrier keeps the first carrier's seed, so the report gives a seed that finds nothing."
+    },
+    {
+      "id": "carrier-failure-keeps-the-first-tier",
+      "patch": "patches/carrier-failure-keeps-the-first-tier.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aLaterFailureIsReportedWhole",
+      "label": "A failure on a later carrier keeps the first carrier's tier, so one that should only warn throws."
+    },
+    {
+      "id": "carrier-expected-violation-lost",
+      "patch": "patches/carrier-expected-violation-lost.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "anExpectedViolationIsKept",
+      "label": "An expected violation on a later carrier does not replace an earlier pass, so the result says passed and the suppression leaves no trace."
+    },
+    {
+      "id": "carrier-warning-hides-a-strict-failure",
+      "patch": "patches/carrier-warning-hides-a-strict-failure.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "theStrictestFailureWins",
+      "label": "The first failure of a law wins whatever its tier. When a suite returns two failures of one law for a carrier, a warning hides the Strict failure that follows it, and nothing is thrown."
+    },
+    {
+      "id": "carrier-applications-not-added-up",
+      "patch": "patches/carrier-applications-not-added-up.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "applicationsAddUp",
+      "label": "The merged result adds up trials but not applications, so it understates how often a conditional law applied."
     }
   ]
 }

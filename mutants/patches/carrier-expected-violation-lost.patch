@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+--- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
++++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+@@ -80,7 +80,7 @@
+         case (.failed, .strict): 4
+         case (.failed, .conventional): 3
+         case (.failed, .heuristic): 2
+-        case (.expectedViolation, _): 1
++        case (.expectedViolation, _): 0
+         case (.passed, _), (.suppressed, _): 0
+         }
+     }

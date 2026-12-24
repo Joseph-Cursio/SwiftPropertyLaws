@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+--- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
++++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+@@ -39,7 +39,6 @@
+         let takesNext = weight(of: next) > weight(of: running)
+         var merged = takesNext ? next : running
+         merged.trials = running.trials + next.trials
+-        merged.applications = total(running.applications, next.applications, by: +)
+         merged.pairedDraws = totalPairs(running, next)
+         // A report prints only the first few, so those of the carrier it is about lead.
+         merged.nearMisses = takesNext
