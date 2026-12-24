@@ -61,10 +61,15 @@ public struct CheckResult: Sendable, Hashable {
     public internal(set) var shrinkSteps: Int
 
     /// How much of a bounded input space this check walked (Slice 1 of the
-    /// enumeration work). `nil` — the case for every sampled law — means the
-    /// check does not know its input space, which is distinct from knowing it
-    /// and having covered none of it. See ``SpaceCoverage``.
+    /// enumeration work). `nil` — the case for every law that draws from a
+    /// generator — means the check does not know its input space, which is
+    /// distinct from knowing it and having covered none of it. See
+    /// ``SpaceCoverage``.
     public internal(set) var coverage: SpaceCoverage?
+
+    /// How the cases `coverage` counts were chosen, which `coverage` alone does
+    /// not say. Means nothing when `coverage` is `nil`. See ``CaseSelection``.
+    var caseSelection = CaseSelection.walked
 
     /// How many times a **conditional** law's antecedent fired.
     ///

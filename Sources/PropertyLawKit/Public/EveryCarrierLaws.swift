@@ -37,7 +37,8 @@ import Testing
 ///
 /// The walk stops at the first carrier that fails any law, so the reported
 /// carrier is the smallest one exhibiting the failure, and the counterexample
-/// names it: `deque=[0, 1, 2] — <the law's own explanation>`.
+/// names it: `deque=[0, 1, 2] — <the law's own explanation>`. When the suite
+/// drew its inputs at random, the report gives that carrier's seed.
 ///
 /// A suite that throws anything other than a `PropertyLawViolation` tested
 /// nothing for that carrier, so the walk stops there and throws

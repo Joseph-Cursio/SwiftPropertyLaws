@@ -4,6 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A failure found by drawing from a space prints its seed (2026-12-24, issue #172, unreleased).** The formatter took any result with a `coverage` for a walk, so `checkSampledCases`, every `sampling:` entry and `checkEveryCarrier` reported a random failure as a "Deterministic walk", with no seed. `CheckResult.caseSelection` (internal) now says how the cases were chosen: `.walked`, `.drawn` or `.walkedCarriers`. A drawn result's header reads `1 trials, 1 of 1000000 cases drawn`.
+
+What a later change must not undo:
+- **`coverage` does not mean a walk.** Ask `isDeterministicWalk`.
+- **A merged carrier failure takes the failing carrier's seed.** With no seed in the options each carrier draws its own. The rest of the merge (tier, applications, expected violations) is still the first carrier's, which is issue #173.
+- **Draws that reached every case still settle a vacuous pass.** The report blames the carrier, as after a walk, but says "draws", not "walked".
+
+Tests: `RandomCaseReportingTests`, two of which replay the seed the report prints. Two mutants, killed; three patches regenerated. 1,532 tests in all.
+
 **`let x, y: Int` records both properties (2026-12-24, issue #137, unreleased).** The syntax tree puts the shared annotation on the last binding only, so `MemberBlockInspector.storedMembers` dropped the others, and the macro and the discovery plugin both derived `Point(y:)`, which does not compile. `writtenTypes(of:)` now gives a binding with no annotation and no value the next written type.
 
 What a later change must not undo:

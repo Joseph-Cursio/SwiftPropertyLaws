@@ -43,10 +43,11 @@ internal enum ViolationFormatter {
         }
         // A walk consumes no randomness, so printing a seed for one would offer
         // a replay handle that means nothing. It replays from its own space.
-        if result.coverage == nil {
-            lines.append(replayLine(result, deterministicHashing: deterministicHashing))
-        } else {
+        // Coverage alone does not make a walk: cases drawn from a space have it too.
+        if result.isDeterministicWalk {
             lines.append("  Deterministic walk — replays from the space, not a seed.")
+        } else {
+            lines.append(replayLine(result, deterministicHashing: deterministicHashing))
         }
         lines.append("  (Empirical evidence, not a proof.)")
         return lines.joined(separator: "\n")
@@ -89,14 +90,18 @@ internal enum ViolationFormatter {
             + "[\(result.tier.rawValue.capitalized), \(extentDescription(result))]"
     }
 
-    /// What the run actually covered. A sampled law can only report how many
-    /// draws it made; a walk over an `Enumeration` knows its denominator and
-    /// says so, which is the distinction `SpaceCoverage` exists to preserve.
+    /// What the run actually covered. A law sampled from a generator can only
+    /// report how many draws it made. One sampled from a space adds how many
+    /// different cases they reached, and a walk gives its position, since its
+    /// cases have an order.
     private static func extentDescription(_ result: CheckResult) -> String {
         if let pooled = result.pairedDraws {
             return "\(pooled.draws) draws, \(pooled.pairs) pairs compared"
         }
         guard let coverage = result.coverage else { return "\(result.trials) trials" }
+        if result.caseSelection == .drawn {
+            return "\(result.trials) trials, \(coverage.casesRun) of \(coverage.spaceSize) cases drawn"
+        }
         if result.isViolation {
             return "failed at case \(coverage.casesRun) of \(coverage.spaceSize)"
         }

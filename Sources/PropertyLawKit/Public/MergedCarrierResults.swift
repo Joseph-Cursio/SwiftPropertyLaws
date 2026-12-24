@@ -19,7 +19,9 @@ struct MergedCarrierResults {
         for result in results {
             guard var running = byLaw[result.protocolLaw] else {
                 order.append(result.protocolLaw)
-                byLaw[result.protocolLaw] = attributing(result, to: carrier)
+                var first = attributing(result, to: carrier)
+                first.caseSelection = selection(for: result)
+                byLaw[result.protocolLaw] = first
                 sawViolation = sawViolation || result.isViolation
                 continue
             }
@@ -32,10 +34,21 @@ struct MergedCarrierResults {
             if result.isViolation {
                 let attributed = attributing(result, to: carrier)
                 running.outcome = attributed.outcome
+                // Without a seed in the options each carrier draws its own, and
+                // only this one's finds the failure again.
+                running.seed = result.seed
+                running.caseSelection = selection(for: result)
             }
             byLaw[result.protocolLaw] = running
             sawViolation = sawViolation || result.isViolation
         }
+    }
+
+    /// The merged coverage counts carriers, which are always walked. Whether the
+    /// inputs drawn for each were random is a separate question, and decides
+    /// whether the merged result has a seed worth printing.
+    private func selection(for result: CheckResult) -> CaseSelection {
+        result.isDeterministicWalk ? .walked : .walkedCarriers
     }
 
     /// Name the carrier in the counterexample. The address is what makes the

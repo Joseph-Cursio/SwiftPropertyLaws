@@ -13,15 +13,17 @@
 /// the answer you were looking for. Walking the carrier does close it, by
 /// applying the law to every case rather than hoping the sample was telling.
 ///
-/// **The two causes of never-applying are not the same finding, and only a
-/// complete walk can tell them apart.** Sampled, a zero-application run means "the draws never produced
+/// **The two causes of never-applying are not the same finding, and only a run
+/// that tried every case can tell them apart.** Sampled, a zero-application run means "the draws never produced
 /// a qualifying case", which might be a narrow generator or might be a case that
 /// cannot exist — the count is zero either way and the harness cannot see which.
 /// Over a walk that covered its whole space the second reading is the only one
 /// left, so the report stops being advice about the generator and becomes a fact
 /// about the carrier. A *truncated* walk is back in the ambiguous case and is
 /// treated as sampled, because the cases it did not reach are exactly the ones
-/// that would have decided the question.
+/// that would have decided the question. Draws from a space that happened to
+/// reach every case settle it as a walk does, and the report says that they were
+/// draws.
 func requiringApplicableCases(
     _ result: CheckResult,
     _ applications: Applications,
@@ -30,32 +32,33 @@ func requiringApplicableCases(
     guard case .passed = result.outcome, applications.recorded == 0 else {
         return result.reporting(applications: applications.recorded)
     }
-    let complete = result.coverage?.isComplete ?? false
-    let counterexample = complete
-        ? """
-            vacuous: none of the \(result.trials) cases walked contains \(description), so this \
-            law was never applied and its pass means nothing. The walk was complete, so this is a \
-            property of the carrier rather than of sampling — widen the carrier; no budget will help.
-            """
-        : """
+    var vacuous = result.reporting(applications: 0)
+    vacuous.tier = .conventional
+    vacuous.outcome = .failed(counterexample: vacuousCounterexample(for: result, needing: description))
+    return vacuous
+}
+
+private func vacuousCounterexample(for result: CheckResult, needing description: String) -> String {
+    guard let coverage = result.coverage, coverage.isComplete else {
+        return """
             vacuous: across \(result.trials) trials the generator never produced \
             \(description), so this law was never applied and its pass means nothing. \
             Widen the generator, or narrow the domain so the case is reachable.
             """
-    return CheckResult(
-        protocolLaw: result.protocolLaw,
-        tier: .conventional,
-        trials: result.trials,
-        seed: result.seed,
-        environment: result.environment,
-        outcome: .failed(counterexample: counterexample),
-        nearMisses: result.nearMisses,
-        coverageHints: result.coverageHints,
-        shrunkFrom: result.shrunkFrom,
-        shrinkSteps: result.shrinkSteps,
-        coverage: result.coverage,
-        applications: 0
-    )
+    }
+    guard result.isDeterministicWalk else {
+        return """
+            vacuous: none of the \(coverage.spaceSize) cases contains \(description), so this \
+            law was never applied and its pass means nothing. The \(result.trials) draws reached all \
+            of them, so this is a property of the carrier rather than of sampling — widen the \
+            carrier; no budget will help.
+            """
+    }
+    return """
+        vacuous: none of the \(result.trials) cases walked contains \(description), so this \
+        law was never applied and its pass means nothing. The walk was complete, so this is a \
+        property of the carrier rather than of sampling — widen the carrier; no budget will help.
+        """
 }
 
 /// Attach a conditional law's application count without touching its verdict.
