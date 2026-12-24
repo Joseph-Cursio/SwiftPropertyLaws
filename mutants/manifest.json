@@ -817,6 +817,14 @@
       "expected": "killed",
       "test": "initializedConstantsAreSkipped",
       "label": "`MemberBlockInspector.storedMembers` skips a `var` with a default value too, so the derived memberwise call never varies it."
+    },
+    {
+      "id": "radix-law-name-cut-short",
+      "patch": "patches/radix-law-name-cut-short.patch",
+      "shape": "law-vocabulary",
+      "expected": "killed",
+      "test": "exportedVocabularyCoversLawNamesWithADigit",
+      "label": "`BinaryFloatingPointLaw.radix2Constraint` has the raw value `radix`, so a suppression that uses the case matches no law and the law still runs."
     }
   ]
 }

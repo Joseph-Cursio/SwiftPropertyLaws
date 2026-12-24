@@ -165,6 +165,38 @@ struct SuppressionTests {
         }
     }
 
+    // MARK: - Each law can be skipped by the kit's own name for it (issue #190)
+
+    @Test func skippingEachBinaryFloatingPointCaseSkipsEveryLaw() async throws {
+        let results = try await checkBinaryFloatingPointPropertyLaws(
+            for: Double.self,
+            using: Gen<Double>.double(in: -20...20),
+            options: LawCheckOptions(
+                budget: .sanity,
+                suppressions: BinaryFloatingPointLaw.allCases.map { .skip(.binaryFloatingPoint($0), reason: "test") }
+            ),
+            laws: .ownOnly
+        )
+        #expect(results.count == BinaryFloatingPointLaw.allCases.count)
+        let stillRunning = results.filter { $0.outcome != .suppressed(reason: "test") }.map(\.protocolLaw)
+        #expect(stillRunning.isEmpty)
+    }
+
+    @Test func skippingEachStringProtocolCaseSkipsEveryLaw() async throws {
+        let results = try await checkStringProtocolPropertyLaws(
+            for: String.self,
+            using: TestGen.smallString(),
+            options: LawCheckOptions(
+                budget: .sanity,
+                suppressions: StringProtocolLaw.allCases.map { .skip(.stringProtocol($0), reason: "test") }
+            ),
+            laws: .ownOnly
+        )
+        #expect(results.count == StringProtocolLaw.allCases.count)
+        let stillRunning = results.filter { $0.outcome != .suppressed(reason: "test") }.map(\.protocolLaw)
+        #expect(stillRunning.isEmpty)
+    }
+
     // MARK: - ViolationFormatter renders new outcomes
 
     @Test func formatterRendersSuppressedOutcome() {

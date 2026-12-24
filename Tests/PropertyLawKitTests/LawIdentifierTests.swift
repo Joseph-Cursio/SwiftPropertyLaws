@@ -30,6 +30,13 @@ struct LawIdentifierTests {
         }
     }
 
+    /// The two names that were cut short still compile, and now name the real laws (issue #190).
+    @available(*, deprecated, message: "exercises the deprecated names on purpose")
+    @Test func theShortenedNamesNameTheRealLaws() {
+        #expect(LawIdentifier.binaryFloatingPoint(.radix).qualifiedName == "BinaryFloatingPoint.radix2Constraint")
+        #expect(LawIdentifier.stringProtocol(.utf).qualifiedName == "StringProtocol.utf8ViewInvariance")
+    }
+
     @Test func hashableFactoryProducesCorrectQualifiedNames() {
         for law in HashableLaw.allCases {
             let id = LawIdentifier.hashable(law)
