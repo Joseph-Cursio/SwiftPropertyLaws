@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -121,7 +121,7 @@
+     private func superEncoder(under key: any CodingKey) -> BoxedEncoder {
+         let nested = EncodedBox()
+         store(nested, for: key)
+-        return BoxedEncoder(codingPath: codingPath + [key], box: nested)
++        return BoxedEncoder(codingPath: codingPath + [key])
+     }
+ 
+     mutating func encodeNil(forKey key: Key) throws { store(EncodedBox(.value(.null)), for: key) }
