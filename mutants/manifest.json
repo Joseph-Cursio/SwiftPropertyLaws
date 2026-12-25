@@ -1121,6 +1121,46 @@
       "expected": "killed",
       "test": "dictionaryGrowsInPlace",
       "label": "The same copying for a dictionary."
+    },
+    {
+      "id": "violation-lists-only-the-failures",
+      "patch": "patches/violation-lists-only-the-failures.patch",
+      "shape": "enforcement-reporting",
+      "expected": "killed",
+      "test": "everyLawIsThere",
+      "label": "A violation's full list holds only what threw, so a caller can't tell a law that passed from one that never ran."
+    },
+    {
+      "id": "carrier-violation-claims-the-passes",
+      "patch": "patches/carrier-violation-claims-the-passes.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aWalkThatStoppedAtTheEnd",
+      "label": "A walk that stopped early lists the laws that had passed, though they were not checked for every carrier."
+    },
+    {
+      "id": "carrier-walk-drops-passes-beside-a-failure",
+      "patch": "patches/carrier-walk-drops-passes-beside-a-failure.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aWalkThatGoesOn",
+      "label": "When a suite's check throws and the walk goes on, the laws that passed beside the failure don't count for that carrier."
+    },
+    {
+      "id": "carrier-refusal-hides-a-refutation",
+      "patch": "patches/carrier-refusal-hides-a-refutation.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aRefusalBeforeAFailure",
+      "label": "A law refused on one carrier for a budget of no trials is reported as never run, though a later carrier refuted it."
+    },
+    {
+      "id": "violation-trusts-an-incomplete-list",
+      "patch": "patches/violation-trusts-an-incomplete-list.patch",
+      "shape": "enforcement-reporting",
+      "expected": "killed",
+      "test": "anIncompleteList",
+      "label": "A violation made by hand can leave its own failure out of the full list, and a carrier walk then passes."
     }
   ]
 }

@@ -161,6 +161,11 @@ Requires a clean working tree.
 | `minimal-codec-accepts-a-wrong-count` | minimal-codec | killed | `damagedBytes` |
 | `minimal-array-copied-for-each-item` | minimal-codec | killed | `arrayGrowsInPlace` |
 | `minimal-dictionary-copied-for-each-entry` | minimal-codec | killed | `dictionaryGrowsInPlace` |
+| `violation-lists-only-the-failures` | enforcement-reporting | killed | `everyLawIsThere` |
+| `carrier-violation-claims-the-passes` | carrier-walk | killed | `aWalkThatStoppedAtTheEnd` |
+| `carrier-walk-drops-passes-beside-a-failure` | carrier-walk | killed | `aWalkThatGoesOn` |
+| `carrier-refusal-hides-a-refutation` | carrier-walk | killed | `aRefusalBeforeAFailure` |
+| `violation-trusts-an-incomplete-list` | enforcement-reporting | killed | `anIncompleteList` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -288,6 +293,13 @@ the test and a failed `#require` is recorded twice.
 in a suite record their own, and the walk must neither repeat them nor leave the
 carrier out. `carrier-suite-loses-strict-enforcement` is the one that passes a
 broken type: the suite is the caller's code and may not return the failure.
+
+**Two guard what a walk's violation says about the laws that passed (2026-12-25).**
+`carrier-violation-claims-the-passes` lists laws that some carrier was never
+checked for, and a caller that trusts the list would forget a real failure.
+`carrier-walk-drops-passes-beside-a-failure` is the opposite loss. Two more keep a real
+failure from being hidden: by a carrier that refused to check the law, and by a
+full list that leaves it out.
 
 **`budget-naming` guards a migration, which is a different risk again.**
 `deprecated-exhaustive-loses-its-argument` is the one worth reading: the
