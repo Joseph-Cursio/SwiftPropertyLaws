@@ -1065,6 +1065,14 @@
       "expected": "killed",
       "test": "writingNothing",
       "label": "A value or a superclass that writes nothing is encoded as null, which its decoder can't read as a container."
+    },
+    {
+      "id": "minimal-codec-refuses-infinity",
+      "patch": "patches/minimal-codec-refuses-infinity.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "numbersOutsideJSON",
+      "label": "The codec's JSON transport refuses infinity and NaN, which the tree holds, so a correct type that holds infinity fails its round trip (issue #184)."
     }
   ]
 }

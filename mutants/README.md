@@ -154,6 +154,7 @@ Requires a clean working tree.
 | `minimal-super-decoder-reads-the-subclass` | minimal-codec | killed | `superclass` |
 | `minimal-first-write-for-a-key-wins` | minimal-codec | killed | `keyWrittenTwice` |
 | `minimal-nothing-written-is-null` | minimal-codec | killed | `writingNothing` |
+| `minimal-codec-refuses-infinity` | minimal-codec | killed | `numbersOutsideJSON` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -405,7 +406,7 @@ written twice, where its suite emits it and as a case of its law enum. When the
 two differ, a suppression that uses the case matches nothing and says nothing.
 The mutant brings back one of the two names that were cut short until issue #190.
 
-**`minimal-codec` guards what `MinimalEncoder` keeps.** Each mutant drops part of
-what a type wrote, or reads it from the wrong place. No law of the kit notices:
+**`minimal-codec` guards what the `.minimal` codec keeps.** Each mutant drops part
+of what a type wrote, reads it from the wrong place, or refuses to carry it. No law of the kit notices:
 the codec is what a law compares with, so a correct type is reported instead
-(issue #183).
+(issues #183 and #184).

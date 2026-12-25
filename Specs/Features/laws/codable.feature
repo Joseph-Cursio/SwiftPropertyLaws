@@ -277,9 +277,6 @@ Feature: What the round-trip laws catch
       When the Codable round trip is checked
       Then no law is broken
 
-    # The codec keeps infinity, then sends it through JSON, which refuses it.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/184
-    @wip
     Scenario: Infinity comes back the same
       Given the type:
         """swift

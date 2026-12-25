@@ -12,16 +12,25 @@ public extension CodableCodec {
     /// a decode failure naming the case it actually found.
     ///
     /// `Data` here is transport only: the value tree is the encoding, and it is serialised so the
-    /// codec fits the `(T) -> Data` shape the law suite already uses.
+    /// codec fits the `(T) -> Data` shape the law suite already uses. JSON carries it, so the numbers
+    /// JSON has no token for, infinity and NaN, travel as strings.
     static var minimal: Self {
         Self(
             identifier: "MinimalEncoder",
             encode: { value in
                 let tree = try MinimalEncoder.encode(value)
-                return try JSONEncoder().encode(tree)
+                let encoder = JSONEncoder()
+                encoder.nonConformingFloatEncodingStrategy = .convertToString(
+                    positiveInfinity: "inf", negativeInfinity: "-inf", nan: "nan"
+                )
+                return try encoder.encode(tree)
             },
             decode: { data in
-                let tree = try JSONDecoder().decode(MinimalCodableValue.self, from: data)
+                let decoder = JSONDecoder()
+                decoder.nonConformingFloatDecodingStrategy = .convertFromString(
+                    positiveInfinity: "inf", negativeInfinity: "-inf", nan: "nan"
+                )
+                let tree = try decoder.decode(MinimalCodableValue.self, from: data)
                 return try MinimalDecoder.decode(T.self, from: tree)
             }
         )

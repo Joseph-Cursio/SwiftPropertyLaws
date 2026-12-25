@@ -4,6 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `.minimal` codec carries infinity and NaN (2026-12-25, issue #184, unreleased).** Its tree held them, but its bytes are JSON, and a default `JSONEncoder` refuses them. So a correct type that holds infinity failed its round trip under a codec meant to show what JSON hides. They now travel as strings, inside the tree's own `double` or `float` case, so text such as `"inf"` is not mistaken for a number.
+
+What a later change must not undo:
+- **`.json` still refuses them.** That is a fact about JSON that a caller of `.json` wants to know.
+- **A NaN still fails `.strict`,** because it is not equal to itself. `.semantic` can accept it.
+
+Tests: `numbersOutsideJSON` and `nanRoundTrips` in `MinimalCodableTests`, and a scenario in `codable.feature`. One mutant, killed. 1,596 tests in all.
+
 **The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, unreleased).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
 
 What a later change must not undo:
