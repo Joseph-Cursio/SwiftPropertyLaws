@@ -66,6 +66,31 @@ Feature: Running a failure again
       And the Equatable laws are checked again with the seed the error gives
       Then the law "Equatable.reflexivity" fails as it did before, in the same trial
 
+    Scenario: A seed of zeros finds a failure like any other
+      Zeros are an easy seed to type, but the generator can't start from them. The check starts from a fixed seed of its
+      own, and the error gives that one.
+
+      Given the type:
+        """swift
+        struct StockCount: Equatable {
+            let units: Int
+
+            static func == (left: Self, right: Self) -> Bool {
+                left.units == right.units && left.units < 1_000
+            }
+        }
+        """
+      And values made from random numbers from 0 to 2047
+      And the seed is all zeros
+      When the Equatable laws are checked
+      Then the report on "Equatable.reflexivity" reads:
+        """
+        ✗ Equatable.reflexivity  [Strict, 1 trials]
+          Counterexample: x = StockCount(units: 1231); x == x evaluated to false
+          Replay with seed: r80dezmoIOL0Zbmhap54bk9FCYAYXcQG7IFMcqi4i/g=
+          (Empirical evidence, not a proof.)
+        """
+
   Rule: A seed recorded somewhere else can be refused
 
     A result also records the backend and the Swift version its seed was used with. Give them back with the seed, and

@@ -145,6 +145,7 @@ These need `Given discovery has run` first.
 | `Given the law {string} is skipped because {string}` | The options hold `.skip` for that law, with that reason. The name is the one results give, `<protocol>.<law>`; it needn't be a law the kit has. | `LawSteps.defineSuppressionSteps` |
 | `Given the law {string} is an intentional violation because {string}` | The options hold `.intentionalViolation` for it. | The same. |
 | `Given no seed is chosen` | The options hold no seed, so each run draws other values. Every other scenario starts from `KitWorld.seed`. | `LawSteps.defineRecordedSetup` |
+| `Given the seed is all zeros` | The options hold a seed whose four numbers are all 0. | The same. |
 | `Given the seed was recorded with another backend` | `expectedReplayEnvironment` is this environment, but for the backend. | The same. |
 | `Given the seed was recorded with another Swift version` | The same, but for the Swift version. | The same. |
 | `Given the replay accepts any backend` | `replayRelaxation` is `.matchSwiftVersionOnly`. | The same. |

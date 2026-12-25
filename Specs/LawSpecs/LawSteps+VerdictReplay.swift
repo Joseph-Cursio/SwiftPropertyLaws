@@ -52,6 +52,9 @@ extension LawSteps {
         try registry.define("no seed is chosen") { world, _ in
             world.kit.options.seed = nil
         }
+        try registry.define("the seed is all zeros") { world, _ in
+            world.kit.options.seed = Seed(stateA: 0, stateB: 0, stateC: 0, stateD: 0)
+        }
         try registry.define("the seed was recorded with another backend") { world, _ in
             world.kit.options.expectedReplayEnvironment = recorded(backend: "another-backend")
         }

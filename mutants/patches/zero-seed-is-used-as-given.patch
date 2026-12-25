@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Model/Seed.swift b/Sources/PropertyLawKit/Model/Seed.swift
+--- a/Sources/PropertyLawKit/Model/Seed.swift
++++ b/Sources/PropertyLawKit/Model/Seed.swift
+@@ -43,7 +43,7 @@
+     /// one state is replaced. Any other is used as it is, because stored seeds
+     /// must go on replaying the same draws.
+     func makeXoshiro() -> Xoshiro {
+-        let start = self == Self.zeros ? Self.replacementForZeros : self
++        let start = self
+         return Xoshiro(seed: (start.stateA, start.stateB, start.stateC, start.stateD))
+     }
+ 

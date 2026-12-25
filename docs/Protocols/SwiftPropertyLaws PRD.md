@@ -706,7 +706,7 @@ The backend owns the trial loop and the random stream. The sampling closure draw
 
 - **Calls that pass the sampling closure unlabeled.** Swift drops the label of a first trailing closure, so `backend.check(trials: n, seed: s) { rng in … } property: { … }` matches both requirements. The `drawing:` declarations are `@_disfavoredOverload`, so such a call resolves to `sample:` as it did before 4.13.0 instead of failing as ambiguous. A third-party type that implements both requirements should mark its `drawing:` method the same way for calls on the concrete type.
 
-`Seed` is still four `UInt64`s, the `Xoshiro` state. An engine with another generator maps it to its own state and reports a `Seed` back.
+`Seed` is still four `UInt64`s, the `Xoshiro` state. `Xoshiro` can't start from four zeros, so the kit's own backend and drivers start from a fixed other state instead, and the result reports that one. Another backend is handed the seed as the caller gave it, because zeros can be a good seed for another generator. An engine with another generator maps it to its own state and reports a `Seed` back.
 
 **Single-backend by design.** The kit ships only `SwiftPropertyBasedBackend`, the default for `LawCheckOptions.backend`, and deliberately does not chase a second implementation. It implements both requirements over one loop. The surface was shaped against `swift-property-based`, with SwiftQC's documented shrinking and async semantics as the design check that it generalizes. A second backend (e.g., a SwiftQC adapter) can drop in without changing law definitions, the moment one becomes a useful addition rather than a parity exercise.
 
