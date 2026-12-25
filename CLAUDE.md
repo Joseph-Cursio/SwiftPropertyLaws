@@ -4,6 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `.minimal` codec encodes a long array or a large dictionary in time in line with its length (2026-12-25, unreleased).** Each write took the container out of its `EncodedBox` while the box still held it, so it copied everything written before. In a debug build 40,000 numbers took 4 to 5 seconds and 40,000 keys took 9 to 18, longer keys more; they now take about 0.02 and 0.08. What is encoded is the same.
+
+What a later change must not undo:
+- **`EncodedBox.append` and `store` empty the box before they change the container.** The line looks useless, and without it every write copies again.
+
+Tests: `WideContainerTests`, which count how often the storage moves and don't measure time. Two new mutants and two regenerated, all killed. 1,605 tests in all.
+
 **The `.minimal` codec goes about as deep into a nested value as `.json` does (2026-12-25, unreleased).** A value that held some 30 to 55 levels of its own type ran out of stack and ended the test run, where `.json` was fine at 100. Two steps of the kit's own called themselves for each level: the codec's bytes were the JSON of the tree's nested `Codable`, and `EncodedBox.value` built the tree. The boxes now become a flat list, `MinimalTreeToken`, which is both what the codec sends and what the tree is built from.
 
 About how many levels pass on a 512 KB stack, the size a task gets, in a Swift 6.4 debug build:
@@ -37,7 +44,7 @@ Tests: `numbersOutsideJSON` and `nanRoundTrips` in `MinimalCodableTests`, and a 
 **The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, unreleased).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
 
 What a later change must not undo:
-- **The containers share one tree of `EncodedBox`es,** and `value` is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
+- **The containers share one tree of `EncodedBox`es,** and the encoded tree is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
 - **`JSONEncoder` decides what is allowed.** Each rule below is what it does, and a stricter one fails a correct type.
 - **The same container asked for twice is the same container,** also over a value that was encoded before, so `PrimitiveEncoding` returns boxes and not a finished tree. A nested container over something of another kind stops the test run.
 - **A later `encode` for a key replaces an earlier one.** A subclass may write over its superclass's key. A type that writes two fields under one key is still reported, because it doesn't come back equal.

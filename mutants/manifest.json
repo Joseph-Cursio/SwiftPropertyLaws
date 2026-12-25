@@ -1105,6 +1105,22 @@
       "expected": "killed",
       "test": "damagedBytes",
       "label": "A container's count is cut down to the values that are there, so bytes with a missing value decode as a shorter array instead of throwing."
+    },
+    {
+      "id": "minimal-array-copied-for-each-item",
+      "patch": "patches/minimal-array-copied-for-each-item.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "arrayGrowsInPlace",
+      "label": "The box still holds its array while an item is added, so each item copies the ones before it. The result is the same, but 40,000 numbers take seconds."
+    },
+    {
+      "id": "minimal-dictionary-copied-for-each-entry",
+      "patch": "patches/minimal-dictionary-copied-for-each-entry.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "dictionaryGrowsInPlace",
+      "label": "The same copying for a dictionary."
     }
   ]
 }

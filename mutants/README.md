@@ -159,6 +159,8 @@ Requires a clean working tree.
 | `minimal-codec-reverses-arrays` | minimal-codec | killed | `containersKeepTheirContents` |
 | `minimal-codec-accepts-damaged-bytes` | minimal-codec | killed | `damagedBytes` |
 | `minimal-codec-accepts-a-wrong-count` | minimal-codec | killed | `damagedBytes` |
+| `minimal-array-copied-for-each-item` | minimal-codec | killed | `arrayGrowsInPlace` |
+| `minimal-dictionary-copied-for-each-entry` | minimal-codec | killed | `dictionaryGrowsInPlace` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -414,4 +416,6 @@ The mutant brings back one of the two names that were cut short until issue #190
 of what a type wrote, reads it from the wrong place, or fails to carry it. No law
 of the kit notices: the codec is what a law compares with, so a correct type is
 reported instead (issues #183 and #184). `minimal-codec-bytes-nest` ends the test
-run on a deep value, so its test compares how deeply the bytes nest instead.
+run on a deep value, so its test compares how deeply the bytes nest instead. The two
+`copied-for-each` mutants lose nothing. They bring back a cost that grew with the
+square of the length, and their tests count how often the storage moves.

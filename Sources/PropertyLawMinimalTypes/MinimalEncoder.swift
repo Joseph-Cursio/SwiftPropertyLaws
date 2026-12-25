@@ -37,6 +37,29 @@ final class EncodedBox {
         if case .unwritten = content { return true }
         return false
     }
+
+    /// Adds an item to the array this is.
+    ///
+    /// Here and in `store`, the box lets go of its container while it changes. Two holders would
+    /// make each write copy everything written before it.
+    func append(_ item: EncodedBox) {
+        guard case var .array(items) = content else {
+            preconditionFailure("MinimalEncoder: unkeyed container over a non-array")
+        }
+        content = .unwritten
+        items.append(item)
+        content = .array(items)
+    }
+
+    /// Sets the entry for `key` in the dictionary this is.
+    func store(_ entry: EncodedBox, for key: String) {
+        guard case var .dictionary(entries) = content else {
+            preconditionFailure("MinimalEncoder: keyed container over a non-dictionary")
+        }
+        content = .unwritten
+        entries[key] = entry
+        content = .dictionary(entries)
+    }
 }
 
 /// The key a superclass is encoded under when the type doesn't name one.
@@ -95,9 +118,7 @@ struct KeyedContainer<Key: CodingKey>: KeyedEncodingContainerProtocol {
     /// A later write for a key replaces an earlier one, as in `JSONEncoder`: a subclass may
     /// write over what its superclass wrote.
     private func store(_ encoded: EncodedBox, for key: any CodingKey) {
-        var entries = entries
-        entries[key.stringValue] = encoded
-        box.content = .dictionary(entries)
+        box.store(encoded, for: key.stringValue)
     }
 
     /// The box for a nested container: the one `key` already has, or a new one.
@@ -154,12 +175,8 @@ struct UnkeyedContainer: UnkeyedEncodingContainer {
     /// Adds an item, and returns its box for a nested container to write to.
     @discardableResult
     private func append(_ content: EncodedBox.Content) -> EncodedBox {
-        guard case var .array(items) = box.content else {
-            preconditionFailure("MinimalEncoder: unkeyed container over a non-array")
-        }
         let item = EncodedBox(content)
-        items.append(item)
-        box.content = .array(items)
+        box.append(item)
         return item
     }
 
