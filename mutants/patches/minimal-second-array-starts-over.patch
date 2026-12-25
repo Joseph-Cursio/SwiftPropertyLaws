@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -42,7 +42,6 @@
+     /// Makes this an array, in the same way.
+     @discardableResult
+     func becomeArray() -> Bool {
+-        if case .array = content { return true }
+         defer { content = .array([]) }
+         if case .unwritten = content { return true }
+         return false

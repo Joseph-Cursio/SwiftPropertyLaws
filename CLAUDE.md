@@ -4,6 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, unreleased).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
+
+What a later change must not undo:
+- **The containers share one tree of `EncodedBox`es,** and `value` is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
+- **`JSONEncoder` decides what is allowed.** Each rule below is what it does, and a stricter one fails a correct type.
+- **The same container asked for twice is the same container,** also over a value that was encoded before, so `PrimitiveEncoding` returns boxes and not a finished tree. A nested container over something of another kind stops the test run.
+- **A later `encode` for a key replaces an earlier one.** A subclass may write over its superclass's key. A type that writes two fields under one key is still reported, because it doesn't come back equal.
+- **What writes nothing is an empty dictionary** (`EncodedBox.Content.unwritten`), not a null.
+- **`superEncoder()` writes under `super`,** the key the standard library documents. `superDecoder()` doesn't throw for a missing key: a type may leave out a superclass that has nothing to read.
+
+Tests: `NestedContainerTests` and `SuperclassEncodingTests`, whose types also go through JSON to show that they are correct, and a scenario in `codable.feature`. Nine mutants in a new `minimal-codec` shape, all killed. 1,594 tests in all.
+
 **The report on a law that never ran no longer calls it a pass or offers a seed (2026-12-24, issue #165, unreleased).** With a budget of 0 trials the failure said "this pass tested nothing" and "Replay with seed: AAAA…=", a seed nobody chose. A skipped law's report did the same. `ViolationFormatter` now leaves both lines out for a law that never ran.
 
 What a later change must not undo:

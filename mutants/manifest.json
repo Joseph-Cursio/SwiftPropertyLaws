@@ -993,6 +993,78 @@
       "expected": "killed",
       "test": "refusedOnOneCarrier",
       "label": "The report takes a law with 0 trials for one that never ran. checkEveryCarrier adds up every carrier's trials, so a law refused on one carrier is reported as if it ran, and a failure a backend reports with 0 trials loses its seed (issue #165)."
+    },
+    {
+      "id": "minimal-keyed-nested-writes-lost",
+      "patch": "patches/minimal-keyed-nested-writes-lost.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "enumCaseValues",
+      "label": "A nested container writes to a box its parent doesn't hold, so the values of an enum case are dropped and a correct type fails its round trip (issue #183)."
+    },
+    {
+      "id": "minimal-unkeyed-nested-writes-lost",
+      "patch": "patches/minimal-unkeyed-nested-writes-lost.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "everyNesting",
+      "label": "The same loss for a container nested in an array."
+    },
+    {
+      "id": "minimal-superclass-writes-lost",
+      "patch": "patches/minimal-superclass-writes-lost.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "superclass",
+      "label": "`superEncoder()` and `superEncoder(forKey:)` return an encoder attached to nothing, so a superclass's fields are dropped."
+    },
+    {
+      "id": "minimal-second-container-starts-over",
+      "patch": "patches/minimal-second-container-starts-over.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "superclass",
+      "label": "Asking an encoder for its keyed container again empties it, so a subclass that calls `super.encode(to: encoder)` first loses the superclass's fields."
+    },
+    {
+      "id": "minimal-second-array-starts-over",
+      "patch": "patches/minimal-second-array-starts-over.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "nestedTwice",
+      "label": "The same loss for an array."
+    },
+    {
+      "id": "minimal-encoded-value-cannot-be-added-to",
+      "patch": "patches/minimal-encoded-value-cannot-be-added-to.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "addingToAnEncodedValue",
+      "label": "What a value wrote is stored as a finished tree, so a container over it loses the value's fields."
+    },
+    {
+      "id": "minimal-super-decoder-reads-the-subclass",
+      "patch": "patches/minimal-super-decoder-reads-the-subclass.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "superclass",
+      "label": "`superDecoder()` hands the superclass the subclass's own fields instead of what `superEncoder()` wrote under `super`."
+    },
+    {
+      "id": "minimal-first-write-for-a-key-wins",
+      "patch": "patches/minimal-first-write-for-a-key-wins.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "keyWrittenTwice",
+      "label": "A key keeps its first value, so a subclass that writes over its superclass's key fails a round trip that JSON passes."
+    },
+    {
+      "id": "minimal-nothing-written-is-null",
+      "patch": "patches/minimal-nothing-written-is-null.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "writingNothing",
+      "label": "A value or a superclass that writes nothing is encoded as null, which its decoder can't read as a container."
     }
   ]
 }

@@ -263,9 +263,6 @@ Feature: What the round-trip laws catch
 
   Rule: The .minimal codec gives back what it was given
 
-    # Swift encodes a case's values in a nested container, and the encoder drops what is written there.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/183
-    @wip
     Scenario: An enum whose case holds a value comes back the same
       Given the type:
         """swift

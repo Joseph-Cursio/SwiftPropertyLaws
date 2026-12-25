@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalDecoder.swift b/Sources/PropertyLawMinimalTypes/MinimalDecoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalDecoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalDecoder.swift
+@@ -95,7 +95,7 @@
+         return UnkeyedDecoding(items: items, codingPath: codingPath + [key])
+     }
+ 
+-    func superDecoder() throws -> any Decoder { superDecoder(under: SuperclassKey.superclass) }
++    func superDecoder() throws -> any Decoder { BoxedDecoder(value: .dictionary(entries), codingPath: codingPath) }
+     func superDecoder(forKey key: Key) throws -> any Decoder { superDecoder(under: key) }
+ 
+     /// A missing key is not an error yet, as in `JSONDecoder`: a type may leave out a superclass

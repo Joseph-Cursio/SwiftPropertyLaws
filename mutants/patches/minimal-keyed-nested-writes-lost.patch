@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -115,7 +115,7 @@
+         if let existing = entries[key.stringValue] { return existing }
+         let nested = EncodedBox()
+         store(nested, for: key)
+-        return nested
++        return EncodedBox()
+     }
+ 
+     private func superEncoder(under key: any CodingKey) -> BoxedEncoder {

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -87,7 +87,7 @@
+         if let leaf = value as? any MinimalLeaf { return .value(leaf.minimalValue) }
+         let nested = BoxedEncoder(codingPath: codingPath)
+         try value.encode(to: nested)
+-        return nested.box.content
++        return .value(nested.box.value)
+     }
+ }
+ 

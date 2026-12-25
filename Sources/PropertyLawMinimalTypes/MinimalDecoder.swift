@@ -95,9 +95,13 @@ struct KeyedDecoding<Key: CodingKey>: KeyedDecodingContainerProtocol {
         return UnkeyedDecoding(items: items, codingPath: codingPath + [key])
     }
 
-    func superDecoder() throws -> any Decoder { BoxedDecoder(value: .dictionary(entries), codingPath: codingPath) }
-    func superDecoder(forKey key: Key) throws -> any Decoder {
-        BoxedDecoder(value: try require(key), codingPath: codingPath + [key])
+    func superDecoder() throws -> any Decoder { superDecoder(under: SuperclassKey.superclass) }
+    func superDecoder(forKey key: Key) throws -> any Decoder { superDecoder(under: key) }
+
+    /// A missing key is not an error yet, as in `JSONDecoder`: a type may leave out a superclass
+    /// that has nothing to read. One that has asks for a container, which throws.
+    private func superDecoder(under key: any CodingKey) -> BoxedDecoder {
+        BoxedDecoder(value: entries[key.stringValue] ?? .null, codingPath: codingPath + [key])
     }
 }
 
