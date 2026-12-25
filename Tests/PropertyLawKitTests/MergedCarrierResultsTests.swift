@@ -79,9 +79,9 @@ struct MergedCarrierResultsTests {
         #expect(!report.contains("Deterministic walk"), "\(report)")
     }
 
-    /// A suite that catches a violation and returns its results can hand over two
-    /// failures of one law. The walk stops after this carrier, so a Strict failure
-    /// hidden here would never be thrown.
+    /// The walk goes on past a warning, and a suite that catches a violation can
+    /// hand over two failures of one law for the same carrier. Hidden either way,
+    /// a Strict failure would never be thrown.
     @Test(
         "a milder failure doesn't hide a stricter one of the same law",
         arguments: [(StrictnessTier.strict, StrictnessTier.conventional), (.conventional, .heuristic)], [true, false]

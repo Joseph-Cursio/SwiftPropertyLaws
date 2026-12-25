@@ -131,6 +131,9 @@ Requires a clean working tree.
 | `carrier-expected-violation-lost` | carrier-walk | killed | `anExpectedViolationIsKept` |
 | `carrier-warning-hides-a-strict-failure` | carrier-walk | killed | `theStrictestFailureWins` |
 | `carrier-applications-not-added-up` | carrier-walk | killed | `applicationsAddUp` |
+| `carrier-walk-stops-at-a-warning` | carrier-walk | killed | `aWarningDoesNotHideALaterFailure` |
+| `carrier-walk-ignores-strict-enforcement` | carrier-walk | killed | `strictEnforcementStopsAtAnyFailure` |
+| `carrier-warning-loses-its-position` | carrier-walk | killed | `aWalkThatOnlyWarnsGoesOn` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection

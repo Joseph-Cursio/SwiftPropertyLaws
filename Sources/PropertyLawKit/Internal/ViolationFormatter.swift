@@ -102,13 +102,13 @@ internal enum ViolationFormatter {
         if result.caseSelection == .drawn {
             return "\(result.trials) trials, \(coverage.casesRun) of \(coverage.spaceSize) cases drawn"
         }
-        if result.isViolation {
-            return "failed at case \(coverage.casesRun) of \(coverage.spaceSize)"
-        }
-        if coverage.isComplete {
-            return "walked all \(coverage.spaceSize) cases"
-        }
-        return "walked \(coverage.casesRun) of \(coverage.spaceSize) cases"
+        let walked = coverage.isComplete
+            ? "walked all \(coverage.spaceSize) cases"
+            : "walked \(coverage.casesRun) of \(coverage.spaceSize) cases"
+        guard result.isViolation else { return walked }
+        let position = result.failurePosition ?? coverage.casesRun
+        let failed = "failed at case \(position) of \(coverage.spaceSize)"
+        return position < coverage.casesRun ? "\(failed), \(walked)" : failed
     }
 
     private static func outcomeBodyLines(_ outcome: CheckResult.Outcome) -> [String]? {

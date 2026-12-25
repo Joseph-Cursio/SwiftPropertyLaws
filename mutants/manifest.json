@@ -872,7 +872,7 @@
       "shape": "carrier-walk",
       "expected": "killed",
       "test": "theStrictestFailureWins",
-      "label": "The first failure of a law wins whatever its tier. When a suite returns two failures of one law for a carrier, a warning hides the Strict failure that follows it, and nothing is thrown."
+      "label": "The first failure of a law wins whatever its tier, so a warning on an early carrier hides the Strict failure that follows it, and nothing is thrown."
     },
     {
       "id": "carrier-applications-not-added-up",
@@ -881,6 +881,30 @@
       "expected": "killed",
       "test": "applicationsAddUp",
       "label": "The merged result adds up trials but not applications, so it understates how often a conditional law applied."
+    },
+    {
+      "id": "carrier-walk-stops-at-a-warning",
+      "patch": "patches/carrier-walk-stops-at-a-warning.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aWarningDoesNotHideALaterFailure",
+      "label": "A failure that only warns ends the carrier walk, so a Strict failure on a later carrier is never reached and the check passes."
+    },
+    {
+      "id": "carrier-walk-ignores-strict-enforcement",
+      "patch": "patches/carrier-walk-ignores-strict-enforcement.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "strictEnforcementStopsAtAnyFailure",
+      "label": "The carrier walk judges failures as if enforcement were .default, so with .strict it goes on past one that is going to throw."
+    },
+    {
+      "id": "carrier-warning-loses-its-position",
+      "patch": "patches/carrier-warning-loses-its-position.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aWalkThatOnlyWarnsGoesOn",
+      "label": "A warning the walk went on past is reported at the last carrier walked, not at the one that failed."
     }
   ]
 }

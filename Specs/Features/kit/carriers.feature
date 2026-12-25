@@ -3,7 +3,7 @@ Feature: Checking a set of laws once for each value in a list
   has seven tracks. `checkEveryCarrier` runs a set of laws once for each value in a list, in order. The
   kit calls each of those values a carrier.
 
-  Rule: The laws run on each carrier in turn, until one fails
+  Rule: The laws run on each carrier in turn, until a failure throws
 
     Scenario: The first carrier that breaks a law is named
       Given the type:
@@ -62,10 +62,7 @@ Feature: Checking a set of laws once for each value in a list
         | Collection.nonMutation      | passes | 25     | 5 of 5  |
 
     # Hashable.distribution fails when it sees a single value, but it is Heuristic, so it only warns.
-    # Ben and Cy are never checked, and only the result says so. Should a law that only warns stop the walk?
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/176
-    @undecided
-    Scenario: A law that only warns stops the check too
+    Scenario: A failure that only warns doesn't stop the check
       When this check runs:
         """swift
         let customers = Every.elements("customer", in: ["Ana", "Ben", "Cy"])
@@ -76,9 +73,32 @@ Feature: Checking a set of laws once for each value in a list
       Then the check throws nothing
       And each law's result is:
         | law                             | tier         | result | covered |
-        | Hashable.equalityConsistency    | Strict       | passes | 1 of 3  |
-        | Hashable.stabilityWithinProcess | Conventional | passes | 1 of 3  |
-        | Hashable.distribution           | Heuristic    | fails  | 1 of 3  |
+        | Hashable.equalityConsistency    | Strict       | passes | 3 of 3  |
+        | Hashable.stabilityWithinProcess | Conventional | passes | 3 of 3  |
+        | Hashable.distribution           | Heuristic    | fails  | 3 of 3  |
+      And the counterexample to "Hashable.distribution" mentions "customer=Ana — "
+
+    # Two places can't show three in a row, so transitivity only warns there. With three, this order is a loop: the last
+    # place comes before the first.
+    Scenario: A failure that throws is found past one that only warns
+      When this check runs:
+        """swift
+        try await checkEveryCarrier(of: Every.elements("queue length", in: [2, 3, 4])) { length, options in
+            let places = Every.elements("place", in: 0 ..< length)
+            return try await checkStrictWeakOrderingLaws(
+                overEvery: places,
+                by: { ($1 - $0 + 3) % 3 == 1 },
+                options: options
+            )
+        }
+        """
+      Then the check throws, naming these laws:
+        | law                             | tier   |
+        | StrictWeakOrdering.transitivity | Strict |
+      And each law's result is:
+        | law                             | result | covered |
+        | StrictWeakOrdering.transitivity | fails  | 2 of 3  |
+      And the counterexample to "StrictWeakOrdering.transitivity" mentions "queue length=3 — "
 
   Rule: A set of laws that can't run is an error, not a pass
 

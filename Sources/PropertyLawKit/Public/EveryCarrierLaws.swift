@@ -37,8 +37,17 @@ import Testing
 /// this call performed. A failure, or an expected violation, is reported with
 /// the tier, seed and shrinking of the carrier it was found on.
 ///
-/// The walk stops at the first carrier that fails any law, so the reported
-/// carrier is the smallest one exhibiting the failure, and the counterexample
+/// The walk stops at the first carrier with a failure that throws under
+/// `options.enforcement`. A failure that only warns doesn't stop it, because a
+/// later carrier may have one that throws. The suite records a warning for each
+/// carrier that has one, and the merged result, which names the carrier, adds
+/// one more unless a suite stops the walk with an error.
+///
+/// `coverage` counts the carriers walked, the same for every law. When a check in
+/// the suite throws, the laws it leaves out have no result for that carrier.
+///
+/// Of a law's failures the strictest is reported, and of equally strict ones the
+/// first, so its carrier is the smallest one showing it. The counterexample
 /// names it: `deque=[0, 1, 2] — <the law's own explanation>`. When the suite
 /// drew its inputs at random, the report gives that carrier's seed.
 ///
@@ -67,7 +76,7 @@ public func checkEveryCarrier<Carrier: Sendable>(
     suite: @Sendable (Carrier, LawCheckOptions) async throws -> [CheckResult]
 ) async throws -> [CheckResult] {
     try await runPropertyLawSuite(options: options) {
-        var merged = MergedCarrierResults(spaceSize: carriers.fullCount)
+        var merged = MergedCarrierResults(spaceSize: carriers.fullCount, enforcement: options.enforcement)
         var perCarrierOptions = options
         perCarrierOptions.budget = perCarrier
         for index in carriers.indices {
@@ -82,7 +91,7 @@ public func checkEveryCarrier<Carrier: Sendable>(
                 throw CarrierSuiteError(carrier: carriers.address(of: index), underlying: error)
             }
             merged.absorb(results, carrier: carriers.address(of: index))
-            if merged.sawViolation { break }
+            if merged.willThrow { break }
         }
         return merged.assembled()
     }

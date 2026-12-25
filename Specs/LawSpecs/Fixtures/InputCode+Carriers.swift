@@ -29,6 +29,16 @@ extension InputCode {
             }
         },
         ShownCode {
+            try await checkEveryCarrier(of: Every.elements("queue length", in: [2, 3, 4])) { length, options in
+                let places = Every.elements("place", in: 0 ..< length)
+                return try await checkStrictWeakOrderingLaws(
+                    overEvery: places,
+                    by: { ($1 - $0 + 3) % 3 == 1 },
+                    options: options
+                )
+            }
+        },
+        ShownCode {
             try await checkEveryCarrier(of: Every.elements("queue length", in: [3, 2])) { length, options in
                 let places = Every.elements("place", in: 0 ..< length)
                 return try await checkStrictWeakOrderingLaws(overEvery: places, by: <, options: options)

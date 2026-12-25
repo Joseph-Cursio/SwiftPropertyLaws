@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+--- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
++++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+@@ -97,7 +97,6 @@
+     /// whether the merged result has a seed worth printing.
+     private func attributing(_ result: CheckResult, to carrier: String) -> CheckResult {
+         var attributed = result
+-        attributed.failurePosition = result.isViolation ? carriersVisited : nil
+         attributed.caseSelection = result.isDeterministicWalk ? .walked : .walkedCarriers
+         attributed.nearMisses = result.nearMisses?.map { "\(carrier) — \($0)" }
+         switch result.outcome {
