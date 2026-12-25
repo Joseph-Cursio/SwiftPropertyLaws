@@ -196,9 +196,34 @@ public enum Every {
         }
         return Enumeration(
             buckets: buckets,
+            fullCount: sequenceCount(over: alphabet.fullCount, upTo: maxLength),
             build: decode
         ) { "\(label)=\(decode($0))" }
     }
+}
+
+/// How many sequences of length `0 ... maxLength` there are over `width` items,
+/// or `Int.max` when they don't fit in an `Int`.
+func sequenceCount(over width: Int, upTo maxLength: Int) -> Int {
+    var total = 0
+    var atLength = 1
+    for _ in 0 ... maxLength {
+        let advanced = total.addingReportingOverflow(atLength)
+        if advanced.overflow { return .max }
+        total = advanced.partialValue
+        atLength = cappedProduct(atLength, width)
+        if atLength == 0 { break }
+    }
+    return total
+}
+
+/// The product of two sizes, or `Int.max` when it doesn't fit in an `Int`.
+///
+/// For the full size of a shortened space, which only has to say that something
+/// was left out. The cases kept are counted exactly, or trap.
+func cappedProduct(_ lhs: Int, _ rhs: Int) -> Int {
+    let product = lhs.multipliedReportingOverflow(by: rhs)
+    return product.overflow ? .max : product.partialValue
 }
 
 /// `n` choose `k`, trapping on overflow rather than wrapping — a silently

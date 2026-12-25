@@ -4,6 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A space built from a shortened one no longer claims to be whole (2026-12-24, issue #171, unreleased).** `Every.sequences` over a list cut with `prefix` counted only the items kept, so the check reported 7 of 7 cases where there are 13. `Every.product` with a factor cut to nothing reported 0 of 0. Both now carry the full size.
+
+What a later change must not undo:
+- **A new combinator passes `fullCount`,** worked out from its parts' `fullCount`. The default is the number of cases kept.
+- **A full size too large for an `Int` is `Int.max`; it doesn't trap.** Two items kept from a million, up to length 4, is a walk of 31 cases, and it worked before. That holds for `Every.product` too, which used to trap. The count of the cases kept still traps. A report says `of at least 9223372036854775807`, and a sampled check gives no size.
+
+Tests: `ShortenedSpaceTests`, and a scenario in `bounded_spaces.feature`. Two new mutants and one regenerated, all killed. 1,578 tests in all.
+
 **A seed of four zeros no longer hangs a check (2026-12-24, issue #170, unreleased).** `Xoshiro` never leaves an all-zero state, so every draw was 0, and the standard library retries a 0 for ever unless the range's size is a power of two. `Seed.makeXoshiro()` now starts from a fixed other state instead, and the result reports the seed that was used.
 
 What a later change must not undo:

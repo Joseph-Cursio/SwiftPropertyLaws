@@ -24,6 +24,7 @@ public struct SpaceCoverage: Sendable, Hashable {
 
     /// Size of the space before any `Enumeration.prefix(_:)` truncation, so a
     /// capped walk reports the shortfall rather than claiming completeness.
+    /// `Int.max` when that is too large to count.
     public let spaceSize: Int
 
     public init(casesRun: Int, spaceSize: Int) {

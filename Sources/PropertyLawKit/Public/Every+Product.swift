@@ -126,7 +126,7 @@ public extension Every {
         guard !first.buckets.isEmpty, !second.buckets.isEmpty else {
             return Enumeration(
                 buckets: [],
-                fullCount: 0,
+                fullCount: cappedProduct(first.fullCount, second.fullCount),
                 build: { _ in preconditionFailure("Every.product: empty space") },
                 describe: { _ in preconditionFailure("Every.product: empty space") }
             )
@@ -146,8 +146,6 @@ public extension Every {
                 )
             }
         }
-        let scaledFull = first.fullCount.multipliedReportingOverflow(by: second.fullCount)
-        precondition(!scaledFull.overflow, "Every.product: the product space does not fit in an Int")
         let locate: @Sendable (Int) -> (Int, Int) = { index in
             let owner = rectangle(holding: index, in: rectangles)
             let local = index - owner.offset
@@ -158,7 +156,7 @@ public extension Every {
         }
         return Enumeration(
             buckets: buckets,
-            fullCount: scaledFull.partialValue,
+            fullCount: cappedProduct(first.fullCount, second.fullCount),
             build: { index in
                 let (left, right) = locate(index)
                 return (first[left], second[right])

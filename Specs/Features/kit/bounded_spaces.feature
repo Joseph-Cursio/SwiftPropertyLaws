@@ -102,10 +102,7 @@ Feature: Checking a law on every case of a small space
         | law             | result | covered  |
         | Order.hasAPrice | passes | 64 of 64 |
 
-    # Two of the three moves are kept, and there are 13 sequences of up to two of the three. It says "7 of 7".
-    # `prefix` promises that a shortened space never claims to be whole, and Every.product keeps that promise.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/171
-    @wip
+    # Two of the three moves are kept, and there are 13 sequences of up to two of the three.
     Scenario: Sequences of items from a shortened list are not reported as the whole space
       When this check runs:
         """swift

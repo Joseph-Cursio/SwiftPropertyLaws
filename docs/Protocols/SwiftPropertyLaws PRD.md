@@ -616,7 +616,7 @@ A `Generator` is an unbounded stream of random draws. An `Enumeration<Element>` 
 - `Every.sequences(_:of:upTo:)` — every sequence over an alphabet up to a length.
 - `Every.product(_:_:)` and `Every.triples(of:)` — combinations, ordered by summed size.
 
-Every constructor is closed-form, so no space is materialised. `Enumeration.prefix(_:)` caps a space and remembers its full size; `map(_:)` keeps order and addresses.
+Every constructor is closed-form, so no space is materialised. `Enumeration.prefix(_:)` caps a space and remembers its full size, and so does a space built from a capped one; `map(_:)` keeps order and addresses.
 
 A space is consumed three ways:
 

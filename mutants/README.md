@@ -141,6 +141,8 @@ Requires a clean working tree.
 | `carrier-suite-loses-strict-enforcement` | carrier-walk | killed | `aDroppedFailureThatThrows` |
 | `carrier-walk-merges-before-it-warns` | carrier-walk | killed | `anUnreportedFailureIsNotLost` |
 | `zero-seed-is-used-as-given` | backend-seam | killed | `aPerTrialLawVariesItsInputs` |
+| `sequences-forget-the-full-count` | enumeration-machinery | killed | `sequencesRememberTheFullSpace` |
+| `emptied-product-claims-the-whole-space` | enumeration-machinery | killed | `anEmptiedFactorIsNotTheWholeSpace` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -168,6 +170,10 @@ other two, `product-orders-row-major` and
 found stops being the smallest failure that exists — which is the property the
 whole design turns on and which no assertion about pass/fail would notice.
 All six verified killed.
+
+Two later ones (issue #171) are of the first kind, for a space built from a
+shortened one. `sequences-forget-the-full-count` counts only the sequences it
+kept, and `emptied-product-claims-the-whole-space` calls 0 of 0 cases complete.
 
 **`algebraic-walk` is a third shape, and it targets the chain rather than a
 law.** Each of the six algebraic suites now has a sampled and a walked entry

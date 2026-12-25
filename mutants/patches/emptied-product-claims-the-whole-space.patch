@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/Every+Product.swift b/Sources/PropertyLawKit/Public/Every+Product.swift
+--- a/Sources/PropertyLawKit/Public/Every+Product.swift
++++ b/Sources/PropertyLawKit/Public/Every+Product.swift
+@@ -126,7 +126,7 @@
+         guard !first.buckets.isEmpty, !second.buckets.isEmpty else {
+             return Enumeration(
+                 buckets: [],
+-                fullCount: cappedProduct(first.fullCount, second.fullCount),
++                fullCount: 0,
+                 build: { _ in preconditionFailure("Every.product: empty space") },
+                 describe: { _ in preconditionFailure("Every.product: empty space") }
+             )

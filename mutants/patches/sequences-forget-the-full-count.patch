@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/Every+Combinators.swift b/Sources/PropertyLawKit/Public/Every+Combinators.swift
+--- a/Sources/PropertyLawKit/Public/Every+Combinators.swift
++++ b/Sources/PropertyLawKit/Public/Every+Combinators.swift
+@@ -196,7 +196,6 @@
+         }
+         return Enumeration(
+             buckets: buckets,
+-            fullCount: sequenceCount(over: alphabet.fullCount, upTo: maxLength),
+             build: decode
+         ) { "\(label)=\(decode($0))" }
+     }
