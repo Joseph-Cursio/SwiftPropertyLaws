@@ -44,19 +44,33 @@ public struct PropertyLawViolation: Error, Sendable, CustomStringConvertible {
     /// `.suppressed` and `.expectedViolation` are deliberately *not* reported. They are explicit
     /// policy — someone wrote down that this law does not hold and why — and re-surfacing them would
     /// make the suppression mechanism useless (PRD §4.7). Only `.failed` outcomes speak here.
-    static func throwIfViolations(in results: [CheckResult], enforcement: EnforcementMode) throws {
-        var escalating: [CheckResult] = []
-
-        for result in results where result.isViolation {
-            if enforcement.shouldThrow(for: result.tier) {
-                escalating.append(result)
-            } else {
-                recordNonFatal(result)
-            }
+    ///
+    /// Returns the results. Inside a `checkEveryCarrier` suite, those it warned about are marked.
+    @discardableResult
+    static func throwIfViolations(in results: [CheckResult], enforcement: EnforcementMode) throws -> [CheckResult] {
+        var reported = warning(about: results, enforcement: enforcement, carrier: CarrierWalk.carrier)
+        // The mark is for a walk around this check. Without one it would only make equal results differ.
+        if CarrierWalk.carrier == nil {
+            for index in reported.indices { reported[index].isWarnedAbout = false }
         }
+        let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }
+        guard escalating.isEmpty else { throw Self(results: escalating) }
+        return reported
+    }
 
-        guard !escalating.isEmpty else { return }
-        throw Self(results: escalating)
+    /// Records a warning for each violation that won't throw and has none yet, and marks it.
+    static func warning(
+        about results: [CheckResult], enforcement: EnforcementMode, carrier: String?
+    ) -> [CheckResult] {
+        results.map { result in
+            guard result.isViolation, !result.isWarnedAbout, !enforcement.shouldThrow(for: result.tier) else {
+                return result
+            }
+            recordNonFatal(carrier.map(result.naming) ?? result)
+            var marked = result
+            marked.isWarnedAbout = true
+            return marked
+        }
     }
 
     /// A violation the enforcement mode has decided not to fail the test over — surfaced rather than

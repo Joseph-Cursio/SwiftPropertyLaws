@@ -1,21 +1,17 @@
-/// Runs an inherited protocol's `check…PropertyLaws` suite and folds its
-/// outcome into a `[CheckResult]`. A thrown `PropertyLawViolation` becomes its
-/// results; anything else is rethrown.
+/// Runs an inherited protocol's `check…PropertyLaws` suite and returns all its
+/// results, failed ones included, without reporting any: the check that inherits
+/// the laws reports them once, with its own.
 ///
-/// Every `check<Protocol>PropertyLaws` that chains its parent under
-/// `laws: .all` previously hand-rolled an identical private
-/// `collectInherited<Parent>` function: rebuild `LawCheckOptions` with
-/// `enforcement: .default` (so the parent's violations are *collected*, not
-/// thrown — the child decides enforcement once, over the merged results),
-/// invoke the parent check, and convert a thrown `PropertyLawViolation` back
-/// into its `.results`. This helper hosts that shared body once; call sites
-/// pass the single varying piece — the parent invocation — as `check`, which
-/// receives the rebuilt options.
+/// Every `check<Protocol>PropertyLaws` that chains its parent under `laws: .all`
+/// goes through here. Call sites pass the single varying piece — the parent
+/// invocation — as `check`, which receives the options to run it with.
 ///
-/// The closure form also covers the two non-uniform cases the old per-file
-/// functions handled: collection suites that thread `sequenceOptions:` into
-/// the parent call (captured by the closure) and `SignedInteger`'s two
-/// independent parent chains (two separate calls).
+/// The closure form also covers the two non-uniform cases: collection suites
+/// that thread `sequenceOptions:` into the parent call (captured by the closure)
+/// and `SignedInteger`'s two independent parent chains (two separate calls).
+///
+/// **An error is rethrown.** A catch-all here once returned `[]`, so a check that
+/// threw tested nothing and looked like a pass.
 func collectingInheritedLaws(
     rebasing options: LawCheckOptions,
     _ check: (LawCheckOptions) async throws -> [CheckResult]
@@ -26,16 +22,8 @@ func collectingInheritedLaws(
     // ignored on the parent protocol's laws. The initialiser's parameters have defaults, so the
     // omission compiled and nothing went red.
     //
-    // Only `enforcement` is meant to change here; that is what "rebasing" means.
+    // Only who reports the failures is meant to change here; that is what "rebasing" means.
     var inheritedOptions = options
-    inheritedOptions.enforcement = .default
-    do {
-        return try await check(inheritedOptions)
-    } catch let violation as PropertyLawViolation {
-        return violation.results
-    }
-    // **Anything else is rethrown.** A catch-all here once returned `[]`, so a check that threw
-    // tested nothing and looked like a pass: through `checkEveryCarrier`, a suite that threw for
-    // every carrier returned no results and its test passed. A parent protocol's check throws
-    // only a violation, or a replay mismatch its child has already ruled out with the same options.
+    inheritedOptions.leavesReportingToCaller = true
+    return try await check(inheritedOptions)
 }

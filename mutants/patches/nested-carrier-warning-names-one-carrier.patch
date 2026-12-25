@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Internal/CarrierWalk.swift b/Sources/PropertyLawKit/Internal/CarrierWalk.swift
+--- a/Sources/PropertyLawKit/Internal/CarrierWalk.swift
++++ b/Sources/PropertyLawKit/Internal/CarrierWalk.swift
+@@ -9,6 +9,6 @@
+     @TaskLocal static var carrier: String?
+ 
+     static func path(to carrier: String) -> String {
+-        Self.carrier.map { "\($0) — \(carrier)" } ?? carrier
++        carrier
+     }
+ }

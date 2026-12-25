@@ -81,6 +81,11 @@ public struct LawCheckOptions: Sendable {
     /// `Environment.current(options:)`, so they cannot disagree.
     package var schedulingIsInEffect: Bool = false
 
+    /// Whether the check returns its failures without reporting them, because
+    /// the check that inherits its laws reports them with its own. Only
+    /// `collectingInheritedLaws` sets it.
+    var leavesReportingToCaller = false
+
     public init(
         budget: TrialBudget = .standard,
         enforcement: EnforcementMode = .default,

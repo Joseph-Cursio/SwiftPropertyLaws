@@ -87,10 +87,13 @@ struct CarrierWalkWarningTests {
             ) { carrier, options in
                 await visits.add(carrier)
                 let space = Every.elements("value", in: [0])
+                // The suite's own enforcement, or the failing check would throw and end the suite.
+                var lenient = options
+                lenient.enforcement = .default
                 var results: [CheckResult] = []
-                _ = try await recordedWarnings {
+                _ = try await recordedWarnings { [lenient] in
                     results = try await checkEveryCase(
-                        of: space, law: "Spike.fails", tier: .heuristic, options: options
+                        of: space, law: "Spike.fails", tier: .heuristic, options: lenient
                     ) { _ in false }
                 }
                 return try await results + checkEveryCase(of: space, law: "Spike.holds", options: options) { _ in true }

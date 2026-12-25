@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+--- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
++++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+@@ -79,6 +79,7 @@
+         var merged = MergedCarrierResults(spaceSize: carriers.fullCount, enforcement: options.enforcement)
+         var perCarrierOptions = options
+         perCarrierOptions.budget = perCarrier
++        perCarrierOptions.enforcement = .default
+         for index in carriers.indices {
+             let carrier = carriers.address(of: index)
+             let path = CarrierWalk.path(to: carrier)

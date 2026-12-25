@@ -227,7 +227,7 @@ A type that shows a `static let samples` is checked on those values: every one, 
 
 ### Then
 
-A law is broken if the check threw for it or warned of it. The kit warns of an inherited law more than once; these steps count it once.
+A law is broken if the check threw for it or warned of it. Each law is reported once, so a law that is warned of twice fails these steps.
 
 | Phrase | Means | Step definition |
 |---|---|---|

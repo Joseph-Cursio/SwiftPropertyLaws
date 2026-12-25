@@ -1,0 +1,16 @@
+diff --git a/Sources/PropertyLawKit/Internal/InheritedLawCollector.swift b/Sources/PropertyLawKit/Internal/InheritedLawCollector.swift
+--- a/Sources/PropertyLawKit/Internal/InheritedLawCollector.swift
++++ b/Sources/PropertyLawKit/Internal/InheritedLawCollector.swift
+@@ -24,6 +24,10 @@
+     //
+     // Only who reports the failures is meant to change here; that is what "rebasing" means.
+     var inheritedOptions = options
+-    inheritedOptions.leavesReportingToCaller = true
+-    return try await check(inheritedOptions)
++    inheritedOptions.enforcement = .default
++    do {
++        return try await check(inheritedOptions)
++    } catch let violation as PropertyLawViolation {
++        return violation.results
++    }
+ }

@@ -61,7 +61,8 @@ Feature: Checking a set of laws once for each value in a list
         | Collection.indexValidity    | passes | 25     | 5 of 5  |
         | Collection.nonMutation      | passes | 25     | 5 of 5  |
 
-    # Hashable.distribution fails when it sees a single value, but it is Heuristic, so it only warns.
+    # Hashable.distribution fails for all three customers, because it sees a single value each time. It is Heuristic, so
+    # it only warns, once for each.
     Scenario: A failure that only warns doesn't stop the check
       When this check runs:
         """swift
@@ -70,7 +71,11 @@ Feature: Checking a set of laws once for each value in a list
             try await checkHashablePropertyLaws(using: Gen.always(customer), options: options, laws: .ownOnly)
         }
         """
-      Then the check throws nothing
+      Then the check only warns about these laws:
+        | law                   | tier      |
+        | Hashable.distribution | Heuristic |
+        | Hashable.distribution | Heuristic |
+        | Hashable.distribution | Heuristic |
       And each law's result is:
         | law                             | tier         | result | covered |
         | Hashable.equalityConsistency    | Strict       | passes | 3 of 3  |

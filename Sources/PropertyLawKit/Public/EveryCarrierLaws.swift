@@ -39,9 +39,8 @@ import Testing
 ///
 /// The walk stops at the first carrier with a failure that throws under
 /// `options.enforcement`. A failure that only warns doesn't stop it, because a
-/// later carrier may have one that throws. The suite records a warning for each
-/// carrier that has one, and the merged result, which names the carrier, adds
-/// one more unless a suite stops the walk with an error.
+/// later carrier may have one that throws. It is warned about once for each
+/// carrier that has it, by name, as soon as the check finds it.
 ///
 /// `coverage` counts the carriers walked, the same for every law. When a check in
 /// the suite throws, the laws it leaves out have no result for that carrier.
@@ -65,7 +64,8 @@ import Testing
 ///     ignored; use `perCarrier`.
 ///   - perCarrier: trial budget for each individual suite run.
 ///   - suite: runs the laws for one carrier. It is handed the rebased options
-///     and should pass them through.
+///     and should pass them through. They keep `options.enforcement`, so under
+///     `.strict` the suite's first check with any failure throws.
 /// - Throws: `PropertyLawViolation` per `options.enforcement`, or
 ///   `CarrierSuiteError` when the suite throws anything else for a carrier.
 @discardableResult
@@ -80,17 +80,23 @@ public func checkEveryCarrier<Carrier: Sendable>(
         var perCarrierOptions = options
         perCarrierOptions.budget = perCarrier
         for index in carriers.indices {
-            let results: [CheckResult]
+            let carrier = carriers.address(of: index)
+            let path = CarrierWalk.path(to: carrier)
+            var results: [CheckResult]
             do {
-                results = try await collectingInheritedLaws(rebasing: perCarrierOptions) {
-                    try await suite(carriers[index], $0)
+                results = try await CarrierWalk.$carrier.withValue(path) {
+                    try await suite(carriers[index], perCarrierOptions)
                 }
+            } catch let violation as PropertyLawViolation {
+                results = violation.results
             } catch where passesThroughUnwrapped(error) {
                 throw error
             } catch {
-                throw CarrierSuiteError(carrier: carriers.address(of: index), underlying: error)
+                throw CarrierSuiteError(carrier: carrier, underlying: error)
             }
-            merged.absorb(results, carrier: carriers.address(of: index))
+            // Failures no check warned about. Merged first, one could be dropped for another carrier's.
+            results = PropertyLawViolation.warning(about: results, enforcement: options.enforcement, carrier: path)
+            merged.absorb(results, carrier: carrier)
             if merged.willThrow { break }
         }
         return merged.assembled()

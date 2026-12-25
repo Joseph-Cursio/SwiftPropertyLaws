@@ -96,22 +96,9 @@ struct MergedCarrierResults {
     /// inputs drawn for each were random is a separate question, and decides
     /// whether the merged result has a seed worth printing.
     private func attributing(_ result: CheckResult, to carrier: String) -> CheckResult {
-        var attributed = result
+        var attributed = result.naming(carrier: carrier)
         attributed.failurePosition = result.isViolation ? carriersVisited : nil
         attributed.caseSelection = result.isDeterministicWalk ? .walked : .walkedCarriers
-        attributed.nearMisses = result.nearMisses?.map { "\(carrier) — \($0)" }
-        switch result.outcome {
-        case .failed(let counterexample):
-            attributed.outcome = .failed(counterexample: "\(carrier) — \(counterexample)")
-
-        case let .expectedViolation(reason, counterexample):
-            attributed.outcome = .expectedViolation(
-                reason: reason, counterexample: "\(carrier) — \(counterexample)"
-            )
-
-        case .passed, .suppressed:
-            break
-        }
         return attributed
     }
 
