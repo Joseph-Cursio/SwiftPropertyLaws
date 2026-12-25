@@ -4,6 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A seed of four zeros no longer hangs a check (2026-12-24, issue #170, unreleased).** `Xoshiro` never leaves an all-zero state, so every draw was 0, and the standard library retries a 0 for ever unless the range's size is a power of two. `Seed.makeXoshiro()` now starts from a fixed other state instead, and the result reports the seed that was used.
+
+What a later change must not undo:
+- **Only the all-zero state is replaced.** Any other seed must go on replaying the draws it always has.
+- **A `Seed` keeps the zeros it was given,** in `==` and in its text. Only the generator made from it differs.
+- **A custom backend gets the zeros as they are,** and must deal with them if it builds a `Xoshiro`. Another generator may start from zeros without trouble, and has stored seeds of its own to replay.
+
+Tests: `AllZeroSeedTests`, and a scenario in `replay.feature`. They use ranges of a power of two, so they fail without the fix instead of hanging. One mutant, killed. 1,573 tests in all.
+
 **Each failure is reported once, as the caller's enforcement says (2026-12-24, issue #164, unreleased).** An inherited check reported its own failures as if enforcement were `.default`, and the check that inherits it reported them again: `checkRandomAccessCollectionPropertyLaws` warned five times. A `.strict` call also warned, and its error left out a Conventional failure beside an inherited Strict one. `checkEveryCarrier` did the same.
 
 What a later change must not undo:

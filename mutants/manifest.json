@@ -953,6 +953,14 @@
       "expected": "killed",
       "test": "anUnreportedFailureIsNotLost",
       "label": "The walk leaves a failure no check warned about to the merged result, which keeps one failure for each law, so another carrier's failure of the same law hides it."
+    },
+    {
+      "id": "zero-seed-is-used-as-given",
+      "patch": "patches/zero-seed-is-used-as-given.patch",
+      "shape": "backend-seam",
+      "expected": "killed",
+      "test": "aPerTrialLawVariesItsInputs",
+      "label": "A seed of four zeros goes to Xoshiro as it is, which then draws 0 for ever: a law sees one value, and a range whose size isn't a power of two never finishes (issue #170)."
     }
   ]
 }

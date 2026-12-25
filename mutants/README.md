@@ -140,6 +140,7 @@ Requires a clean working tree.
 | `nested-carrier-warning-names-one-carrier` | carrier-walk | killed | `aNestedWalkWarnsOnce` |
 | `carrier-suite-loses-strict-enforcement` | carrier-walk | killed | `aDroppedFailureThatThrows` |
 | `carrier-walk-merges-before-it-warns` | carrier-walk | killed | `anUnreportedFailureIsNotLost` |
+| `zero-seed-is-used-as-given` | backend-seam | killed | `aPerTrialLawVariesItsInputs` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -212,7 +213,9 @@ A further fault, a
 `DrawingPropertyBackend` that implements neither requirement with the trap
 removed, is not kept: the async defaults then recurse on the heap, never
 overflow the stack, and hang the runner. `implementingNeitherRequirementTraps`
-covers the trap instead.
+covers the trap instead. `zero-seed-is-used-as-given` hands `Xoshiro` a seed
+of zeros, which it can never leave. Its killers draw from ranges of a power of
+two, since any other range hangs.
 
 **`replay-fingerprint` guards `LawCheckOptions.scheduling` in the replay
 fingerprint (M3).** `Environment.scheduling` records the strategy only in a

@@ -124,6 +124,10 @@ public protocol PropertyBackend: Sendable {
     /// `seed: nil` means "draw a fresh seed and report it back" — the returned
     /// `initialSeed` is always replayable.
     ///
+    /// The seed arrives as the caller gave it. `Xoshiro` can't start from four
+    /// zeros, so a backend that builds one from the seed must start from another
+    /// state then, and report that as the initial seed.
+    ///
     /// The original requirement. A ``DrawingPropertyBackend`` gets a default
     /// that runs `sample` on the engine's own generator: directly when that
     /// generator is a `Xoshiro`, and otherwise on a `Xoshiro` seeded from four
