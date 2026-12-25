@@ -155,6 +155,10 @@ Requires a clean working tree.
 | `minimal-first-write-for-a-key-wins` | minimal-codec | killed | `keyWrittenTwice` |
 | `minimal-nothing-written-is-null` | minimal-codec | killed | `writingNothing` |
 | `minimal-codec-refuses-infinity` | minimal-codec | killed | `numbersOutsideJSON` |
+| `minimal-codec-bytes-nest` | minimal-codec | killed | `bytesDoNotNest` |
+| `minimal-codec-reverses-arrays` | minimal-codec | killed | `containersKeepTheirContents` |
+| `minimal-codec-accepts-damaged-bytes` | minimal-codec | killed | `damagedBytes` |
+| `minimal-codec-accepts-a-wrong-count` | minimal-codec | killed | `damagedBytes` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -407,6 +411,7 @@ two differ, a suppression that uses the case matches nothing and says nothing.
 The mutant brings back one of the two names that were cut short until issue #190.
 
 **`minimal-codec` guards what the `.minimal` codec keeps.** Each mutant drops part
-of what a type wrote, reads it from the wrong place, or refuses to carry it. No law of the kit notices:
-the codec is what a law compares with, so a correct type is reported instead
-(issues #183 and #184).
+of what a type wrote, reads it from the wrong place, or fails to carry it. No law
+of the kit notices: the codec is what a law compares with, so a correct type is
+reported instead (issues #183 and #184). `minimal-codec-bytes-nest` ends the test
+run on a deep value, so its test compares how deeply the bytes nest instead.

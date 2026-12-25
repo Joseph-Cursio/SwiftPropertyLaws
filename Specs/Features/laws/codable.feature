@@ -295,6 +295,19 @@ Feature: What the round-trip laws catch
       When the Codable round trip is checked
       Then no law is broken
 
+    Scenario: A value 100 levels deep comes back the same
+      Given the type:
+        """swift
+        struct GiftBox: Codable, Equatable, Sampled {
+            static let samples = [(1 ... 100).reduce(Self(inside: [])) { box, _ in Self(inside: [box]) }]
+
+            let inside: [Self]
+        }
+        """
+      And the codec ".minimal"
+      When the Codable round trip is checked
+      Then no law is broken
+
   Rule: Raw values and descriptions must turn back into the value they came from
 
     Scenario: A raw value its own type can't read

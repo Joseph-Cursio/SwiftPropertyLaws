@@ -66,6 +66,12 @@ enum TeaPayment: Codable, Equatable, Sampled {
     static let samples = [Self.cash, .card(number: "4242")]
 }
 
+struct GiftBox: Codable, Equatable, Sampled {
+    static let samples = [(1 ... 100).reduce(Self(inside: [])) { box, _ in Self(inside: [box]) }]
+
+    let inside: [Self]
+}
+
 struct PercentDiscount: RawRepresentable, Equatable, Sampled {
     static let samples = [Self(percent: 20)]
 
@@ -144,6 +150,7 @@ extension KitFixtures {
         LibraryRoundTrip(SpeedLimit.self, isSame: SpeedLimit.isSame),
         LibraryRoundTrip(ShelfStock.self),
         LibraryRoundTrip(TeaPayment.self),
+        LibraryRoundTrip(GiftBox.self),
     ]
 
     static let forRoundTrips = roundTrips.map { KitFixture($0.typeName, checks: [:]) } + [

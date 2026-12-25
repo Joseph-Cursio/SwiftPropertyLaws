@@ -4,6 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `.minimal` codec goes about as deep into a nested value as `.json` does (2026-12-25, unreleased).** A value that held some 30 to 55 levels of its own type ran out of stack and ended the test run, where `.json` was fine at 100. Two steps of the kit's own called themselves for each level: the codec's bytes were the JSON of the tree's nested `Codable`, and `EncodedBox.value` built the tree. The boxes now become a flat list, `MinimalTreeToken`, which is both what the codec sends and what the tree is built from.
+
+About how many levels pass on a 512 KB stack, the size a task gets, in a Swift 6.4 debug build:
+
+| type | before | now | `.json` |
+|---|---|---|---|
+| struct with an array of itself | 50 | 200 | 170 |
+| indirect enum | 50 | 270 | 250, then it throws |
+| indirect enum with a dictionary of itself | 35 | 145 | 155 |
+| struct with an array of enums that hold it | 25 | 115 | 110 |
+
+What is left is the type's own `init(from:)` and `encode(to:)`, with the kit's containers between the calls.
+
+What a later change must not undo:
+- **Neither direction of `MinimalTreeToken` calls itself,** and the list never nests.
+- **`MinimalCodableValue`'s own `Codable` still nests.** It is public, and a stored tree may use that form, so only the codec changed.
+- **Damaged bytes throw.** A container's count is checked against the values that are there. Not everything odd is refused: of two equal keys the last wins.
+
+The bytes of `.minimal` have a new form, so bytes written by an earlier version don't decode.
+
+Tests: `DeepValueTests`, two of them in a process of their own because the fault ends the process, and a scenario in `codable.feature`. Four new mutants and three regenerated, all killed. A recursive `EncodedBox.value` is not in `mutants/`; put back by hand, it fails `deepEnumComesBack`. Under a thread or address sanitizer the two tests fail whatever the depth, and the address sanitizer needs so much stack that the scenario ends the spec run. 1,601 tests in all.
+
 **The `.minimal` codec carries infinity and NaN (2026-12-25, issue #184, unreleased).** Its tree held them, but its bytes are JSON, and a default `JSONEncoder` refuses them. So a correct type that holds infinity failed its round trip under a codec meant to show what JSON hides. They now travel as strings, inside the tree's own `double` or `float` case, so text such as `"inf"` is not mistaken for a number.
 
 What a later change must not undo:

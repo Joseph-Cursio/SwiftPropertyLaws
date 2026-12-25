@@ -13,16 +13,6 @@ final class EncodedBox {
 
     var content: Content
 
-    /// The tree as written so far.
-    var value: MinimalCodableValue {
-        switch content {
-        case .unwritten: .dictionary([:])
-        case let .value(value): value
-        case let .array(items): .array(items.map(\.value))
-        case let .dictionary(entries): .dictionary(entries.mapValues(\.value))
-        }
-    }
-
     init(_ content: Content = .unwritten) {
         self.content = content
     }
@@ -219,8 +209,13 @@ public final class MinimalEncoder {
 
     /// Encodes `value` to a typed tree.
     public static func encode(_ value: some Encodable) throws -> MinimalCodableValue {
+        try MinimalTreeToken.tree(from: tokens(for: value))
+    }
+
+    /// Encodes `value` to the same tree, as a flat list.
+    static func tokens(for value: some Encodable) throws -> [MinimalTreeToken] {
         let encoder = BoxedEncoder(codingPath: [])
         try value.encode(to: encoder)
-        return encoder.box.value
+        return MinimalTreeToken.list(for: encoder.box)
     }
 }

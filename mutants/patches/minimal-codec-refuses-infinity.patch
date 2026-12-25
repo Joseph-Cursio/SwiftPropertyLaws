@@ -2,12 +2,12 @@ diff --git a/Sources/PropertyLawMinimalTypes/CodableCodec+Minimal.swift b/Source
 --- a/Sources/PropertyLawMinimalTypes/CodableCodec+Minimal.swift
 +++ b/Sources/PropertyLawMinimalTypes/CodableCodec+Minimal.swift
 @@ -20,9 +20,6 @@
+             identifier: "MinimalEncoder",
              encode: { value in
-                 let tree = try MinimalEncoder.encode(value)
                  let encoder = JSONEncoder()
 -                encoder.nonConformingFloatEncodingStrategy = .convertToString(
 -                    positiveInfinity: "inf", negativeInfinity: "-inf", nan: "nan"
 -                )
-                 return try encoder.encode(tree)
+                 return try encoder.encode(MinimalEncoder.tokens(for: value))
              },
              decode: { data in

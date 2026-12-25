@@ -1073,6 +1073,38 @@
       "expected": "killed",
       "test": "numbersOutsideJSON",
       "label": "The codec's JSON transport refuses infinity and NaN, which the tree holds, so a correct type that holds infinity fails its round trip (issue #184)."
+    },
+    {
+      "id": "minimal-codec-bytes-nest",
+      "patch": "patches/minimal-codec-bytes-nest.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "bytesDoNotNest",
+      "label": "The codec sends the tree's own nested JSON again, so a value some 30 to 55 levels deep runs out of stack and ends the test run."
+    },
+    {
+      "id": "minimal-codec-reverses-arrays",
+      "patch": "patches/minimal-codec-reverses-arrays.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "containersKeepTheirContents",
+      "label": "The items of an array are listed backwards, so a correct type fails its round trip."
+    },
+    {
+      "id": "minimal-codec-accepts-damaged-bytes",
+      "patch": "patches/minimal-codec-accepts-damaged-bytes.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "damagedBytes",
+      "label": "Bytes that hold two values decode as the last of them, instead of throwing."
+    },
+    {
+      "id": "minimal-codec-accepts-a-wrong-count",
+      "patch": "patches/minimal-codec-accepts-a-wrong-count.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "damagedBytes",
+      "label": "A container's count is cut down to the values that are there, so bytes with a missing value decode as a shorter array instead of throwing."
     }
   ]
 }
