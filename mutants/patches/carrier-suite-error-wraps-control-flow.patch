@@ -1,10 +1,10 @@
 diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
 --- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
 +++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
-@@ -89,7 +89,7 @@
+@@ -93,7 +93,7 @@
                  }
              } catch let violation as PropertyLawViolation {
-                 results = violation.results
+                 results = violation.allResults
 -            } catch where passesThroughUnwrapped(error) {
 +            } catch where false && passesThroughUnwrapped(error) {
                  throw error

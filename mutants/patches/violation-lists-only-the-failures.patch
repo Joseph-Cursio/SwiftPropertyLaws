@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
+--- a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
++++ b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
+@@ -73,7 +73,7 @@
+             for index in reported.indices { reported[index].isWarnedAbout = false }
+         }
+         let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }
+-        guard escalating.isEmpty else { throw Self(results: escalating, allResults: reported) }
++        guard escalating.isEmpty else { throw Self(results: escalating, allResults: escalating) }
+         return reported
+     }
+ 

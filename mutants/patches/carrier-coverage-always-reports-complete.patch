@@ -1,11 +1,10 @@
 diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
-index 55b9415..6a70bbe 100644
 --- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
 +++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
-@@ -50,7 +50,7 @@ struct MergedCarrierResults {
+@@ -108,7 +108,7 @@
      func assembled() -> [CheckResult] {
          order.compactMap { name in
-             guard var result = byLaw[name] else { return nil }
+             guard var result = byLaw[name], !(willThrow && result.outcome == .passed) else { return nil }
 -            result.coverage = SpaceCoverage(casesRun: carriersVisited, spaceSize: spaceSize)
 +            result.coverage = SpaceCoverage(casesRun: carriersVisited, spaceSize: carriersVisited)
              return result

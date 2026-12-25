@@ -1,10 +1,32 @@
 import Testing
 
 public struct PropertyLawViolation: Error, Sendable, CustomStringConvertible {
+    /// The failures that made the check throw. `description` reports these.
     public let results: [CheckResult]
 
+    /// What the check found for each of its laws: `results`, and the laws that
+    /// passed, only warned, or were suppressed.
+    ///
+    /// **A law that isn't here has no verdict.** Don't read it as a pass. One that
+    /// is here may not have been checked either: ``CheckResult/neverRan`` marks a law
+    /// that was skipped or refused, and a pass over an empty space has 0 `trials`.
+    ///
+    /// ``checkEveryCarrier(of:options:perCarrier:suite:)`` leaves out the laws that
+    /// passed. It stops at the first carrier with a failure that throws, so they
+    /// were not checked for every carrier.
+    ///
+    /// The same as `results` when the violation was made without a full list.
+    public let allResults: [CheckResult]
+
     public init(results: [CheckResult]) {
+        self.init(results: results, allResults: results)
+    }
+
+    /// Any of `results` missing from `allResults` is added to it, because
+    /// `checkEveryCarrier` finds the failures of what its suite throws there.
+    public init(results: [CheckResult], allResults: [CheckResult]) {
         self.results = results
+        self.allResults = allResults + results.filter { !allResults.contains($0) }
     }
 
     public var description: String {
@@ -54,7 +76,7 @@ public struct PropertyLawViolation: Error, Sendable, CustomStringConvertible {
             for index in reported.indices { reported[index].isWarnedAbout = false }
         }
         let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }
-        guard escalating.isEmpty else { throw Self(results: escalating) }
+        guard escalating.isEmpty else { throw Self(results: escalating, allResults: reported) }
         return reported
     }
 

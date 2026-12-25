@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
+--- a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
++++ b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
+@@ -26,7 +26,7 @@
+     /// `checkEveryCarrier` finds the failures of what its suite throws there.
+     public init(results: [CheckResult], allResults: [CheckResult]) {
+         self.results = results
+-        self.allResults = allResults + results.filter { !allResults.contains($0) }
++        self.allResults = allResults
+     }
+ 
+     public var description: String {

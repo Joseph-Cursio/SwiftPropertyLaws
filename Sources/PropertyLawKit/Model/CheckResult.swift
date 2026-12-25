@@ -71,9 +71,11 @@ public struct CheckResult: Sendable, Hashable {
     /// not say. Means nothing when `coverage` is `nil`. See ``CaseSelection``.
     var caseSelection = CaseSelection.walked
 
-    /// Whether the law was skipped, or refused for its budget. `trials` can't
-    /// tell: `checkEveryCarrier` adds up every carrier's.
-    var neverRan = false
+    /// Whether the law was skipped, or refused for a budget of no trials. A
+    /// refused law is a failure, and nothing refuted it. `trials` can't tell:
+    /// `checkEveryCarrier` adds up every carrier's. There, this is about the
+    /// carrier that `outcome` comes from.
+    public internal(set) var neverRan = false
 
     /// The case that failed, when the walk went on past it: `checkEveryCarrier`
     /// does for a failure that only warns, and `coverage` then counts further

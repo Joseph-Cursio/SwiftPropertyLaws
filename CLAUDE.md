@@ -4,6 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A violation says what became of every law, not only the ones that threw (2026-12-25, unreleased).** `PropertyLawViolation.allResults` holds the whole check's results. `results` and the report are unchanged, except in a `.strict` walk whose suite is laxer: they now also name the failures that the suite only warned about. A caller could not tell a law that passed from one that never ran, so SwiftInferProperties kept a fixed failure on record until the whole check passed. `CheckResult.neverRan` is public now, because a law refused for a budget of no trials is a failure that refutes nothing.
+
+What a later change must not undo:
+- **A violation from `checkEveryCarrier` leaves out the laws that had passed.** The walk stops at the first carrier that throws. `coverage` can't show what was missed: a check that throws on the last carrier keeps later checks from running, and the coverage still says every carrier.
+- **A law that is missing has no verdict.** `init(results:)` sets `allResults` to the failures, so a violation made by hand claims nothing about the rest. `init(results:allResults:)` adds a failure that the full list leaves out: the walk reads only that list, and would pass.
+- **The walk reads `allResults` of what its suite throws.** So when the suite is stricter than the walk and the walk goes on, the laws that passed beside the failure count for that carrier. Before, they were lost.
+
 **The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, unreleased).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
 
 What a later change must not undo:
@@ -19,7 +26,7 @@ Tests: `NestedContainerTests` and `SuperclassEncodingTests`, whose types also go
 **The report on a law that never ran no longer calls it a pass or offers a seed (2026-12-24, issue #165, unreleased).** With a budget of 0 trials the failure said "this pass tested nothing" and "Replay with seed: AAAA…=", a seed nobody chose. A skipped law's report did the same. `ViolationFormatter` now leaves both lines out for a law that never ran.
 
 What a later change must not undo:
-- **`CheckResult.neverRan` (internal) says it, not `trials == 0`.** `checkEveryCarrier` adds up every carrier's trials, so a law refused on one carrier only has some. A backend may report a failure in the first trial as 0 trials, and that failure needs its seed. A walk over an empty space has 0 trials too, and its pass did test nothing.
+- **`CheckResult.neverRan` says it, not `trials == 0`.** `checkEveryCarrier` adds up every carrier's trials, so a law refused on one carrier only has some. A backend may report a failure in the first trial as 0 trials, and that failure needs its seed. A walk over an empty space has 0 trials too, and its pass did test nothing.
 - **`CheckResult.seed` and `applications` still hold the zeros.** Only the text changed.
 
 Tests: `UnrunLawReportTests`, and a scenario in `tiers_and_enforcement.feature`. Two new mutants and one regenerated, all killed. 1,583 tests in all.

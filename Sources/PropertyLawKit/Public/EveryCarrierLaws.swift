@@ -43,7 +43,11 @@ import Testing
 /// carrier that has it, by name, as soon as the check finds it.
 ///
 /// `coverage` counts the carriers walked, the same for every law. When a check in
-/// the suite throws, the laws it leaves out have no result for that carrier.
+/// the suite throws, the checks after it don't run, so their laws have no result
+/// for that carrier.
+///
+/// Because the walk stops early, the violation it throws leaves out the laws that
+/// had passed: ``PropertyLawViolation/allResults`` has only the others.
 ///
 /// Of a law's failures the strictest is reported, and of equally strict ones the
 /// first, so its carrier is the smallest one showing it. The counterexample
@@ -88,7 +92,7 @@ public func checkEveryCarrier<Carrier: Sendable>(
                     try await suite(carriers[index], perCarrierOptions)
                 }
             } catch let violation as PropertyLawViolation {
-                results = violation.results
+                results = violation.allResults
             } catch where passesThroughUnwrapped(error) {
                 throw error
             } catch {
