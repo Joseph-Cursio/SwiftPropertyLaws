@@ -977,6 +977,22 @@
       "expected": "killed",
       "test": "anEmptiedFactorIsNotTheWholeSpace",
       "label": "Every.product with a factor cut to nothing gives a full size of 0, so 0 cases of 0 reads as complete."
+    },
+    {
+      "id": "unrun-law-reported-as-if-it-ran",
+      "patch": "patches/unrun-law-reported-as-if-it-ran.patch",
+      "shape": "enforcement-reporting",
+      "expected": "killed",
+      "test": "aRefusedBudget",
+      "label": "The report on a law that ran no trials says that this pass tested nothing, though it failed, and offers a seed no trial used (issue #165)."
+    },
+    {
+      "id": "unrun-law-judged-by-its-trials",
+      "patch": "patches/unrun-law-judged-by-its-trials.patch",
+      "shape": "enforcement-reporting",
+      "expected": "killed",
+      "test": "refusedOnOneCarrier",
+      "label": "The report takes a law with 0 trials for one that never ran. checkEveryCarrier adds up every carrier's trials, so a law refused on one carrier is reported as if it ran, and a failure a backend reports with 0 trials loses its seed (issue #165)."
     }
   ]
 }

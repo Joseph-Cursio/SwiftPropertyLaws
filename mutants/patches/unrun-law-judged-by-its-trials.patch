@@ -1,0 +1,21 @@
+diff --git a/Sources/PropertyLawKit/Internal/ViolationFormatter.swift b/Sources/PropertyLawKit/Internal/ViolationFormatter.swift
+--- a/Sources/PropertyLawKit/Internal/ViolationFormatter.swift
++++ b/Sources/PropertyLawKit/Internal/ViolationFormatter.swift
+@@ -39,7 +39,7 @@
+             lines.append(contentsOf: coverageBody)
+         }
+         // A law that never ran had no chance to apply, and used no seed.
+-        if !result.neverRan, let applicationLine = applicationLine(result) {
++        if result.trials > 0, let applicationLine = applicationLine(result) {
+             lines.append(applicationLine)
+         }
+         // A walk consumes no randomness, so printing a seed for one would offer
+@@ -47,7 +47,7 @@
+         // Coverage alone does not make a walk: cases drawn from a space have it too.
+         if result.isDeterministicWalk {
+             lines.append("  Deterministic walk — replays from the space, not a seed.")
+-        } else if !result.neverRan {
++        } else if result.trials > 0 {
+             lines.append(replayLine(result, deterministicHashing: deterministicHashing))
+         }
+         lines.append("  (Empirical evidence, not a proof.)")

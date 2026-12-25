@@ -37,7 +37,7 @@ enum CheckPreflight {
     ) -> CheckResult? {
         let trials = options.budget.trialCount
         guard trials < 1 else { return nil }
-        return CheckResult(
+        var refused = CheckResult(
             protocolLaw: protocolLaw,
             tier: tier,
             trials: 0,
@@ -46,5 +46,7 @@ enum CheckPreflight {
             outcome: .failed(counterexample: "the budget asks for \(trials) trials, so this law was not "
                 + "checked; a budget needs at least one trial")
         )
+        refused.neverRan = true
+        return refused
     }
 }

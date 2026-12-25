@@ -38,7 +38,8 @@ internal enum ViolationFormatter {
         if let coverageBody = coverageLines(result.coverageHints) {
             lines.append(contentsOf: coverageBody)
         }
-        if let applicationLine = applicationLine(result) {
+        // A law that never ran had no chance to apply, and used no seed.
+        if !result.neverRan, let applicationLine = applicationLine(result) {
             lines.append(applicationLine)
         }
         // A walk consumes no randomness, so printing a seed for one would offer
@@ -46,7 +47,7 @@ internal enum ViolationFormatter {
         // Coverage alone does not make a walk: cases drawn from a space have it too.
         if result.isDeterministicWalk {
             lines.append("  Deterministic walk — replays from the space, not a seed.")
-        } else {
+        } else if !result.neverRan {
             lines.append(replayLine(result, deterministicHashing: deterministicHashing))
         }
         lines.append("  (Empirical evidence, not a proof.)")

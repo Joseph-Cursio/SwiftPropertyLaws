@@ -143,6 +143,8 @@ Requires a clean working tree.
 | `zero-seed-is-used-as-given` | backend-seam | killed | `aPerTrialLawVariesItsInputs` |
 | `sequences-forget-the-full-count` | enumeration-machinery | killed | `sequencesRememberTheFullSpace` |
 | `emptied-product-claims-the-whole-space` | enumeration-machinery | killed | `anEmptiedFactorIsNotTheWholeSpace` |
+| `unrun-law-reported-as-if-it-ran` | enforcement-reporting | killed | `aRefusedBudget` |
+| `unrun-law-judged-by-its-trials` | enforcement-reporting | killed | `refusedOnOneCarrier` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -351,9 +353,14 @@ the suite then, because every test wrapped the violation in a bare
 now collect warnings through `recordedWarnings`, which lets errors and thrown
 errors through. `default-enforcement-escalates-every-tier` is the sharpest:
 against the original suite, all six tests whose purpose is "does not throw by
-default" passed it, each absorbing the throw as a known issue. The last two
-would survive a severity change made without its tests: a warning does not
-fail a test, so "nothing is recorded" has to be asserted rather than assumed.
+default" passed it, each absorbing the throw as a known issue.
+`suppressed-violation-is-reported` and `strict-violation-is-also-recorded` would
+survive a severity change made without its tests: a warning does not fail a
+test, so "nothing is recorded" has to be asserted rather than assumed.
+`unrun-law-reported-as-if-it-ran` (issue #165) is about the text of a report: a
+law that ran no trials is called a pass and given a seed. So is
+`unrun-law-judged-by-its-trials`, which is right for a single check and wrong
+for a law refused on one carrier of a walk.
 
 **`discovery-sendable`, `discovery-namesakes`, `discovery-summary` and
 `discovery-usage` guard the discovery tool rather than the kit.** A law mutant leaves a planted violator
