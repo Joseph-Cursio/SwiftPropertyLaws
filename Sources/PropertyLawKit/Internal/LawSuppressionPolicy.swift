@@ -23,7 +23,7 @@ internal enum LawSuppressionPolicy {
         // No RNG was consumed; preserve any caller-provided seed so re-runs
         // of the same options stay deterministic.
         let resolvedSeed = seed ?? Seed(stateA: 0, stateB: 0, stateC: 0, stateD: 0)
-        return CheckResult(
+        var skipped = CheckResult(
             protocolLaw: protocolLaw,
             tier: tier,
             trials: 0,
@@ -31,6 +31,8 @@ internal enum LawSuppressionPolicy {
             environment: environment,
             outcome: .suppressed(reason: reason)
         )
+        skipped.neverRan = true
+        return skipped
     }
 
     static func rewriteIfIntentional(

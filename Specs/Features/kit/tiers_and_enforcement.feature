@@ -173,10 +173,6 @@ Feature: A law's tier decides what its failure does to your test
         | 0      |
         | -1     |
 
-    # The report on this failure says "this pass tested nothing". It also says to replay with a seed of zeros, which
-    # nobody chose and no trial used.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/165
-    @wip
     Scenario: The report on a law that never ran doesn't call it a pass or offer a seed
       Given the type:
         """swift

@@ -4,6 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The report on a law that never ran no longer calls it a pass or offers a seed (2026-12-24, issue #165, unreleased).** With a budget of 0 trials the failure said "this pass tested nothing" and "Replay with seed: AAAA…=", a seed nobody chose. A skipped law's report did the same. `ViolationFormatter` now leaves both lines out for a law that never ran.
+
+What a later change must not undo:
+- **`CheckResult.neverRan` (internal) says it, not `trials == 0`.** `checkEveryCarrier` adds up every carrier's trials, so a law refused on one carrier only has some. A backend may report a failure in the first trial as 0 trials, and that failure needs its seed. A walk over an empty space has 0 trials too, and its pass did test nothing.
+- **`CheckResult.seed` and `applications` still hold the zeros.** Only the text changed.
+
+Tests: `UnrunLawReportTests`, and a scenario in `tiers_and_enforcement.feature`. Two new mutants and one regenerated, all killed. 1,583 tests in all.
+
 **A space built from a shortened one no longer claims to be whole (2026-12-24, issue #171, unreleased).** `Every.sequences` over a list cut with `prefix` counted only the items kept, so the check reported 7 of 7 cases where there are 13. `Every.product` with a factor cut to nothing reported 0 of 0. Both now carry the full size.
 
 What a later change must not undo:
