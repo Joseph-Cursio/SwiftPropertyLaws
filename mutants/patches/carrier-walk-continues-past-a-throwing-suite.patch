@@ -1,23 +1,25 @@
 diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
 --- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
 +++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
-@@ -75,6 +75,7 @@
+@@ -79,6 +79,7 @@
          var merged = MergedCarrierResults(spaceSize: carriers.fullCount, enforcement: options.enforcement)
          var perCarrierOptions = options
          perCarrierOptions.budget = perCarrier
 +        var firstError: CarrierSuiteError?
          for index in carriers.indices {
-             let results: [CheckResult]
-             do {
-@@ -84,11 +85,13 @@
+             let carrier = carriers.address(of: index)
+             let path = CarrierWalk.path(to: carrier)
+@@ -92,13 +93,15 @@
              } catch where passesThroughUnwrapped(error) {
                  throw error
              } catch {
--                throw CarrierSuiteError(carrier: carriers.address(of: index), underlying: error)
-+                if firstError == nil { firstError = CarrierSuiteError(carrier: carriers.address(of: index), underlying: error) }
+-                throw CarrierSuiteError(carrier: carrier, underlying: error)
++                if firstError == nil { firstError = CarrierSuiteError(carrier: carrier, underlying: error) }
 +                continue
              }
-             merged.absorb(results, carrier: carriers.address(of: index))
+             // Failures no check warned about. Merged first, one could be dropped for another carrier's.
+             results = PropertyLawViolation.warning(about: results, enforcement: options.enforcement, carrier: path)
+             merged.absorb(results, carrier: carrier)
              if merged.willThrow { break }
          }
 +        if let firstError { throw firstError }

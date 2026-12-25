@@ -4,13 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**Each failure is reported once, as the caller's enforcement says (2026-12-24, issue #164, unreleased).** An inherited check reported its own failures as if enforcement were `.default`, and the check that inherits it reported them again: `checkRandomAccessCollectionPropertyLaws` warned five times. A `.strict` call also warned, and its error left out a Conventional failure beside an inherited Strict one. `checkEveryCarrier` did the same.
+
+What a later change must not undo:
+- **An inherited check returns every result and neither throws nor warns** (`LawCheckOptions.leavesReportingToCaller`). A check nested in another goes through `collectingInheritedLaws`.
+- **A `checkEveryCarrier` suite is the caller's code, so its checks report for themselves, at once.** It may drop a result, throw, or accept a failure with `withKnownIssue`. Held back until the end of the walk, a warning was lost to that `withKnownIssue`. Its warnings name the carrier (`CarrierWalk.carrier`, a task-local, so a check given options of the suite's own names it too).
+- **The walk warns only about what `CheckResult.isWarnedAbout` doesn't mark, and before it merges:** a failure from a detached task or made by hand. The mark is cleared on results that leave the outermost check, so it never makes two equal results differ.
+- **The suite gets the caller's enforcement.** It got `.default`, so a `.strict` walk passed when the suite dropped a Conventional failure.
+
+The cost: under `.strict` a suite's first check with any failure throws, so the suite's later checks don't run for that carrier.
+
+Tests: `InheritedFailureReportTests`, `CarrierFailureReportTests`, and three scenarios in `inherited_laws.feature`. Six new mutants and 14 regenerated, all killed. 1,568 tests in all.
+
 **`checkEveryCarrier` goes on past a failure that only warns (2026-12-24, issue #176, unreleased).** It stopped at any failure, so a Heuristic or Conventional one on an early carrier hid a Strict one on a later carrier, and the check passed. It now stops only at a failure that throws under `options.enforcement`. The owner decided this.
 
 What a later change must not undo:
-- **The stop asks the caller's enforcement** (`MergedCarrierResults.willThrow`), not the `.default` the suites run under. With `.strict` any failure stops the walk.
-- **`coverage` counts the carriers walked, and `CheckResult.failurePosition` (internal) says which one failed.** A warning the walk went on past reads `failed at case 1 of 3, walked all 3 cases`.
+- **The stop asks the caller's enforcement** (`MergedCarrierResults.willThrow`), not a fixed `.default`. With `.strict` any failure stops the walk.
+- **`coverage` counts the carriers walked, and `CheckResult.failurePosition` (internal) says which one failed.** A merged failure the walk went on past reads `failed at case 1 of 3, walked all 3 cases`.
 
-The cost: a suite that warns for every carrier now runs on all of them, and warns once for each, plus once for the merged result (issue #164).
+The cost: a suite that warns for every carrier now runs on all of them.
 
 Tests: `CarrierWalkWarningTests`, and two scenarios in `carriers.feature`. Three new mutants and the affected patches regenerated, all killed. 1,552 tests in all.
 
@@ -21,7 +33,7 @@ What a later change must not undo:
 - **The strictest failure of a law wins, then the earliest.** The walk goes on past a warning, so a Strict failure behind one would never be thrown.
 - **A real failure outranks an expected violation, which outranks a pass.** An expected violation still does not stop the walk.
 
-Not changed: a law skipped for one carrier only is reported as the first carrier had it. The same warning is still recorded once by the suite and once by the walk (issue #164).
+Not changed: a law skipped for one carrier only is reported as the first carrier had it.
 
 Tests: `MergedCarrierResultsTests`. Four new mutants and one regenerated, all killed. 1,546 tests in all.
 

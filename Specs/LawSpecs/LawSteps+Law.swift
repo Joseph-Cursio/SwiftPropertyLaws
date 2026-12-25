@@ -116,10 +116,10 @@ extension LawSteps {
         }
     }
 
-    /// Every law that failed, sorted by name, each once: the kit warns of an inherited law more than once.
+    /// Every law that failed, sorted by name. A law reported twice is listed twice.
     private static func brokenLaws(of run: KitRun) throws -> [BrokenLaw] {
         try expect(run.otherError == nil, "The check threw \(run.thrown ?? "nothing").")
         let thrown = run.violations.map(BrokenLaw.init(thrown:))
-        return Set(try thrown + run.warnings.map(BrokenLaw.init(warning:))).sorted { $0.name < $1.name }
+        return try (thrown + run.warnings.map(BrokenLaw.init(warning:))).sorted { $0.name < $1.name }
     }
 }

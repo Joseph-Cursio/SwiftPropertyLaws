@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+--- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
++++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+@@ -95,7 +95,6 @@
+                 throw CarrierSuiteError(carrier: carrier, underlying: error)
+             }
+             // Failures no check warned about. Merged first, one could be dropped for another carrier's.
+-            results = PropertyLawViolation.warning(about: results, enforcement: options.enforcement, carrier: path)
+             merged.absorb(results, carrier: carrier)
+             if merged.willThrow { break }
+         }

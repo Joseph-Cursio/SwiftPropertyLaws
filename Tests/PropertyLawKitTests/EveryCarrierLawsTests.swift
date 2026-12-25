@@ -243,31 +243,40 @@ struct EveryCarrierLawsTests {
         #expect(await thrown.seen == [1], "the #require's error should arrive as ExpectationFailedError")
     }
 
-    /// The protocol chains go through the same collector. A parent check
-    /// throws only a violation, which is folded into results; anything else
-    /// now reaches the caller instead of becoming an empty result.
-    @Test("the inherited-law collector rethrows anything but a violation")
+    /// The protocol chains go through a collector of their own. An error there
+    /// reaches the caller instead of becoming an empty result.
+    @Test("the inherited-law collector rethrows an error")
     func inheritedCollectorRethrowsNonViolations() async {
         await #expect(throws: SetupError.self) {
             _ = try await collectingInheritedLaws(rebasing: LawCheckOptions()) { _ in throw SetupError() }
         }
     }
 
-    /// The other half: a parent's violation is still folded into results, so the
-    /// child decides enforcement once over the merged set.
-    @Test("the inherited-law collector folds a violation into its results")
-    func inheritedCollectorFoldsAViolation() async throws {
-        let folded = CheckResult(
-            protocolLaw: "Folded.law",
-            tier: .strict,
-            trials: 0,
-            seed: Seed(stateA: 0, stateB: 0, stateC: 0, stateD: 0),
-            environment: .current,
-            outcome: .suppressed(reason: "folded")
-        )
-        let results = try await collectingInheritedLaws(rebasing: LawCheckOptions()) { _ in
-            throw PropertyLawViolation(results: [folded])
+    /// The other half: a parent's check returns its failures, so the child
+    /// decides enforcement once over the merged set.
+    @Test("an inherited check returns every result, and neither throws nor warns", arguments: [
+        EnforcementMode.default, .strict,
+    ])
+    func inheritedChecksReturnTheirFailures(enforcement: EnforcementMode) async throws {
+        var results: [CheckResult] = []
+        let warnings = try await recordedWarnings {
+            results = try await collectingInheritedLaws(rebasing: LawCheckOptions(enforcement: enforcement)) {
+                try await checkComparablePropertyLaws(
+                    overEvery: Every.elements("number", in: 1 ... 3).map(BackwardsNumber.init),
+                    options: $0,
+                    laws: .ownOnly
+                )
+            }
         }
-        #expect(results.map(\.protocolLaw) == ["Folded.law"])
+        #expect(warnings.isEmpty)
+        #expect(results.contains { $0.isViolation && $0.tier == .strict })
+        #expect(results.contains { !$0.isViolation }, "the laws that pass are returned too")
+    }
+
+    /// Its `<` is written as `<=`.
+    private struct BackwardsNumber: Comparable {
+        let number: Int
+
+        static func < (left: Self, right: Self) -> Bool { left.number <= right.number }
     }
 }

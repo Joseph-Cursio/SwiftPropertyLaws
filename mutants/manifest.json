@@ -712,7 +712,7 @@
       "shape": "inherited-options",
       "expected": "killed",
       "test": "inheritedCollectorRethrowsNonViolations",
-      "label": "collectingInheritedLaws ends in `catch { return [] }` again, so a check that throws anything but a violation tested nothing and looks like a pass."
+      "label": "collectingInheritedLaws ends in `catch { return [] }` again, so an inherited check that throws an error tested nothing and looks like a pass."
     },
     {
       "id": "drawing-default-loses-xoshiro-state",
@@ -905,6 +905,54 @@
       "expected": "killed",
       "test": "aWalkThatOnlyWarnsGoesOn",
       "label": "A warning the walk went on past is reported at the last carrier walked, not at the one that failed."
+    },
+    {
+      "id": "inherited-check-reports-too",
+      "patch": "patches/inherited-check-reports-too.patch",
+      "shape": "inherited-options",
+      "expected": "killed",
+      "test": "aStrictCheckNamesInheritedFailures",
+      "label": "An inherited check reports its own failures again, as if enforcement were .default, so a .strict check warns about an inherited Conventional failure and leaves it out of its error (issue #164)."
+    },
+    {
+      "id": "carrier-walk-repeats-a-warning",
+      "patch": "patches/carrier-walk-repeats-a-warning.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aWalkWarnsOncePerCarrier",
+      "label": "A failure a check has warned about isn't marked, so checkEveryCarrier warns about it again in its merged result (issue #164)."
+    },
+    {
+      "id": "carrier-warning-does-not-name-the-carrier",
+      "patch": "patches/carrier-warning-does-not-name-the-carrier.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aWalkWarnsOncePerCarrier",
+      "label": "A warning recorded inside a checkEveryCarrier suite doesn't say which carrier it is about, and the walk no longer adds one that does."
+    },
+    {
+      "id": "nested-carrier-warning-names-one-carrier",
+      "patch": "patches/nested-carrier-warning-names-one-carrier.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aNestedWalkWarnsOnce",
+      "label": "A warning from a walk inside a walk names the inner carrier only."
+    },
+    {
+      "id": "carrier-suite-loses-strict-enforcement",
+      "patch": "patches/carrier-suite-loses-strict-enforcement.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aDroppedFailureThatThrows",
+      "label": "The suite runs under .default whatever the caller asked for, so with .strict a Conventional failure the suite doesn't return is only warned about and the walk passes."
+    },
+    {
+      "id": "carrier-walk-merges-before-it-warns",
+      "patch": "patches/carrier-walk-merges-before-it-warns.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "anUnreportedFailureIsNotLost",
+      "label": "The walk leaves a failure no check warned about to the merged result, which keeps one failure for each law, so another carrier's failure of the same law hides it."
     }
   ]
 }

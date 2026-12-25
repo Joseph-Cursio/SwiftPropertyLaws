@@ -43,8 +43,7 @@ struct MergedCarrierResultsTests {
                 )
             }
         }
-        // A set: the suite warns once itself, and the walk once more.
-        #expect(Set(lawsReported(in: warnings)) == ["StrictWeakOrdering.transitivity"])
+        #expect(lawsReported(in: warnings) == ["StrictWeakOrdering.transitivity"])
         let transitivity = try #require(results.first { $0.protocolLaw == "StrictWeakOrdering.transitivity" })
         #expect(transitivity.tier == .conventional)
         #expect(transitivity.counterexample?.hasPrefix("length=2 — vacuous") == true)

@@ -76,6 +76,10 @@ public struct CheckResult: Sendable, Hashable {
     /// than the failure. `nil` when the walk stopped where it failed.
     var failurePosition: Int?
 
+    /// Whether a warning for this failure has already been recorded. Set only
+    /// inside a `checkEveryCarrier` suite, so that the walk doesn't repeat it.
+    var isWarnedAbout = false
+
     /// How many times a **conditional** law's antecedent fired.
     ///
     /// `nil` — the case for every unconditional law — means the question does
@@ -129,6 +133,23 @@ public struct CheckResult: Sendable, Hashable {
         self.coverage = coverage
         self.applications = applications
         self.pairedDraws = pairedDraws
+    }
+
+    /// The same finding with the carrier it was made on in front of its counterexample.
+    func naming(carrier: String) -> Self {
+        var named = self
+        switch outcome {
+        case .failed(let counterexample):
+            named.outcome = .failed(counterexample: "\(carrier) — \(counterexample)")
+
+        case let .expectedViolation(reason, counterexample):
+            named.outcome = .expectedViolation(reason: reason, counterexample: "\(carrier) — \(counterexample)")
+
+        case .passed, .suppressed:
+            break
+        }
+        named.nearMisses = nearMisses?.map { "\(carrier) — \($0)" }
+        return named
     }
 
     public var isViolation: Bool {

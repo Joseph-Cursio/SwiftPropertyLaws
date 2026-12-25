@@ -134,6 +134,12 @@ Requires a clean working tree.
 | `carrier-walk-stops-at-a-warning` | carrier-walk | killed | `aWarningDoesNotHideALaterFailure` |
 | `carrier-walk-ignores-strict-enforcement` | carrier-walk | killed | `strictEnforcementStopsAtAnyFailure` |
 | `carrier-warning-loses-its-position` | carrier-walk | killed | `aWalkThatOnlyWarnsGoesOn` |
+| `inherited-check-reports-too` | inherited-options | killed | `aStrictCheckNamesInheritedFailures` |
+| `carrier-walk-repeats-a-warning` | carrier-walk | killed | `aWalkWarnsOncePerCarrier` |
+| `carrier-warning-does-not-name-the-carrier` | carrier-walk | killed | `aWalkWarnsOncePerCarrier` |
+| `nested-carrier-warning-names-one-carrier` | carrier-walk | killed | `aNestedWalkWarnsOnce` |
+| `carrier-suite-loses-strict-enforcement` | carrier-walk | killed | `aDroppedFailureThatThrows` |
+| `carrier-walk-merges-before-it-warns` | carrier-walk | killed | `anUnreportedFailureIsNotLost` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -251,6 +257,11 @@ records the carriers visited, tells them apart. `carrier-suite-error-wraps-contr
 wraps cancellation and Swift Testing's own errors too, so `Test.cancel()` fails
 the test and a failed `#require` is recorded twice.
 
+**Five more guard the warnings of a walk (2026-12-24, issue #164).** The checks
+in a suite record their own, and the walk must neither repeat them nor leave the
+carrier out. `carrier-suite-loses-strict-enforcement` is the one that passes a
+broken type: the suite is the caller's code and may not return the failure.
+
 **`budget-naming` guards a migration, which is a different risk again.**
 `deprecated-exhaustive-loses-its-argument` is the one worth reading: the
 deprecated `exhaustive(_:)` shim ignores its argument and always yields the
@@ -303,7 +314,9 @@ source, and passes.
 
 **`inherited-options` guards what a parent suite is handed, not what it
 checks.** Under `laws: .all` a suite runs its parent's laws with the caller's
-options rebased: only `enforcement` should change. `collector-drops-allow-nan`
+options rebased: only who reports the failures should change
+(`leavesReportingToCaller`). `inherited-check-reports-too` rebases `enforcement`
+instead, as the collector did until issue #164. `collector-drops-allow-nan`
 resets `allowNaN` in `collectingInheritedLaws`. It *survived* every test until
 `checkBinaryFloatingPointPropertyLaws` stopped rebuilding its own options from
 the outer `allowNaN`, because that rebuild put back the very field the

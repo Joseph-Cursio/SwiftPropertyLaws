@@ -1,13 +1,21 @@
 diff --git a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
-index f2c080f..32dcdcb 100644
 --- a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
 +++ b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
-@@ -48,7 +48,7 @@ public struct PropertyLawViolation: Error, Sendable, CustomStringConvertible {
-         var escalating: [CheckResult] = []
- 
-         for result in results where result.isViolation {
--            if enforcement.shouldThrow(for: result.tier) {
-+            if enforcement.shouldThrow(for: .strict) {
-                 escalating.append(result)
-             } else {
-                 recordNonFatal(result)
+@@ -53,7 +53,7 @@
+         if CarrierWalk.carrier == nil {
+             for index in reported.indices { reported[index].isWarnedAbout = false }
+         }
+-        let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }
++        let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: .strict) }
+         guard escalating.isEmpty else { throw Self(results: escalating) }
+         return reported
+     }
+@@ -63,7 +63,7 @@
+         about results: [CheckResult], enforcement: EnforcementMode, carrier: String?
+     ) -> [CheckResult] {
+         results.map { result in
+-            guard result.isViolation, !result.isWarnedAbout, !enforcement.shouldThrow(for: result.tier) else {
++            guard result.isViolation, !result.isWarnedAbout, !enforcement.shouldThrow(for: .strict) else {
+                 return result
+             }
+             recordNonFatal(carrier.map(result.naming) ?? result)

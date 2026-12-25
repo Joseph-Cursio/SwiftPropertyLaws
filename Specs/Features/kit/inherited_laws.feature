@@ -105,10 +105,6 @@ Feature: A check also runs the laws its protocol inherits
         | law                                   | tier         |
         | IteratorProtocol.terminationStability | Conventional |
 
-    # Each level of inheritance records the same failure again: the Sequence check warns twice, and a
-    # RandomAccessCollection check would warn five times.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/164
-    @wip
     Scenario: The Sequence check warns once too
       Given the type:
         """swift
@@ -134,9 +130,6 @@ Feature: A check also runs the laws its protocol inherits
         | law                                   | tier         |
         | IteratorProtocol.terminationStability | Conventional |
 
-    # The check throws, as asked. It also warns that enforcement is `.default`, and says to pass `.strict`.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/164
-    @wip
     Scenario: With strict enforcement, an inherited law that throws isn't warned about as well
       Given the type:
         """swift
@@ -189,10 +182,6 @@ Feature: A check also runs the laws its protocol inherits
         | Comparable.totality            | Conventional |
         | Comparable.operatorConsistency | Strict       |
 
-    # The error leaves out Comparable.totality, which is only warned about. The README says that every tier throws under
-    # strict enforcement.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/164
-    @wip
     Scenario: A strict Strideable check names the same laws
       Given the type:
         """swift
