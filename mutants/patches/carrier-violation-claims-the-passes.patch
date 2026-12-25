@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+--- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
++++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+@@ -107,7 +107,7 @@
+     /// carriers, and a check that threw on the last one kept later checks from running.
+     func assembled() -> [CheckResult] {
+         order.compactMap { name in
+-            guard var result = byLaw[name], !(willThrow && result.outcome == .passed) else { return nil }
++            guard var result = byLaw[name], !(false && result.outcome == .passed) else { return nil }
+             result.coverage = SpaceCoverage(casesRun: carriersVisited, spaceSize: spaceSize)
+             return result
+         }

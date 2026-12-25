@@ -39,9 +39,12 @@ struct MergedCarrierResults {
         }
     }
 
-    /// Of two equal findings the earlier is kept, whose carrier is the smaller.
+    /// Of two equal findings the earlier is kept, whose carrier is the smaller. But a
+    /// failure that refuted the law replaces one that only refused to check it.
     private func merging(_ running: CheckResult, _ next: CheckResult) -> CheckResult {
-        let takesNext = weight(of: next) > weight(of: running)
+        let refutesAtLast = running.isViolation && running.neverRan && !next.neverRan
+            && weight(of: next) == weight(of: running)
+        let takesNext = weight(of: next) > weight(of: running) || refutesAtLast
         var merged = takesNext ? next : running
         merged.trials = running.trials + next.trials
         merged.applications = total(running.applications, next.applications, by: +)
@@ -102,9 +105,12 @@ struct MergedCarrierResults {
         return attributed
     }
 
+    /// A walk that will throw stopped early, so a law that had passed was not checked
+    /// for every carrier, and is left out. `coverage` can't show it: it counts
+    /// carriers, and a check that threw on the last one kept later checks from running.
     func assembled() -> [CheckResult] {
         order.compactMap { name in
-            guard var result = byLaw[name] else { return nil }
+            guard var result = byLaw[name], !(willThrow && result.outcome == .passed) else { return nil }
             result.coverage = SpaceCoverage(casesRun: carriersVisited, spaceSize: spaceSize)
             return result
         }

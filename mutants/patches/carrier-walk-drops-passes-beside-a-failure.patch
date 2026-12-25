@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+--- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
++++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+@@ -92,7 +92,7 @@
+                     try await suite(carriers[index], perCarrierOptions)
+                 }
+             } catch let violation as PropertyLawViolation {
+-                results = violation.allResults
++                results = violation.results
+             } catch where passesThroughUnwrapped(error) {
+                 throw error
+             } catch {
