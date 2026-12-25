@@ -1,0 +1,16 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift b/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
+@@ -45,11 +45,7 @@
+         var finished: [MinimalCodableValue] = []
+ 
+         func take(_ count: Int) throws -> [MinimalCodableValue] {
+-            guard (0 ... finished.count).contains(count) else {
+-                throw MinimalDecodingError(
+-                    description: "damaged bytes: a container of \(count) has \(finished.count) values after it"
+-                )
+-            }
++            let count = min(max(count, 0), finished.count)
+             defer { finished.removeLast(count) }
+             return finished.suffix(count).reversed()
+         }

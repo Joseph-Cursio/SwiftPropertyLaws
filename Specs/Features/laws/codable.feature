@@ -277,9 +277,6 @@ Feature: What the round-trip laws catch
       When the Codable round trip is checked
       Then no law is broken
 
-    # The codec keeps infinity, then sends it through JSON, which refuses it.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/184
-    @wip
     Scenario: Infinity comes back the same
       Given the type:
         """swift
@@ -292,6 +289,19 @@ Feature: What the round-trip laws catch
             static func isSame(_: Self, _: Self) -> Bool {
                 true
             }
+        }
+        """
+      And the codec ".minimal"
+      When the Codable round trip is checked
+      Then no law is broken
+
+    Scenario: A value 100 levels deep comes back the same
+      Given the type:
+        """swift
+        struct GiftBox: Codable, Equatable, Sampled {
+            static let samples = [(1 ... 100).reduce(Self(inside: [])) { box, _ in Self(inside: [box]) }]
+
+            let inside: [Self]
         }
         """
       And the codec ".minimal"

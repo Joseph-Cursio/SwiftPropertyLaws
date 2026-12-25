@@ -6,7 +6,9 @@
 /// the encoding lost the width or the signedness. Here `.int(5)`, `.int64(5)` and `.uint(5)` are
 /// three different values, so a law comparing encoded trees sees what JSON hides.
 ///
-/// `Codable` itself so it can be used as the transport in a `CodableCodec`.
+/// `Codable` itself so it can be used as the transport in a `CodableCodec`. That form nests as the
+/// tree does and needs a lot of stack, so a value about 30 levels deep can end a test run.
+/// ``PropertyLawKit/CodableCodec/minimal`` sends a flat list instead.
 public indirect enum MinimalCodableValue: Hashable, Codable, Sendable {
     case null
     case bool(Bool)

@@ -4,6 +4,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `.minimal` codec encodes a long array or a large dictionary in time in line with its length (2026-12-25, unreleased).** Each write took the container out of its `EncodedBox` while the box still held it, so it copied everything written before. In a debug build 40,000 numbers took 4 to 5 seconds and 40,000 keys took 9 to 18, longer keys more; they now take about 0.02 and 0.08. What is encoded is the same.
+
+What a later change must not undo:
+- **`EncodedBox.append` and `store` empty the box before they change the container.** The line looks useless, and without it every write copies again.
+
+Tests: `WideContainerTests`, which count how often the storage moves and don't measure time. Two new mutants and two regenerated, all killed. 1,617 tests in all.
+
+**The `.minimal` codec goes about as deep into a nested value as `.json` does (2026-12-25, unreleased).** A value that held some 30 to 55 levels of its own type ran out of stack and ended the test run, where `.json` was fine at 100. Two steps of the kit's own called themselves for each level: the codec's bytes were the JSON of the tree's nested `Codable`, and `EncodedBox.value` built the tree. The boxes now become a flat list, `MinimalTreeToken`, which is both what the codec sends and what the tree is built from.
+
+About how many levels pass on a 512 KB stack, the size a task gets, in a Swift 6.4 debug build:
+
+| type | before | now | `.json` |
+|---|---|---|---|
+| struct with an array of itself | 50 | 200 | 170 |
+| indirect enum | 50 | 270 | 250, then it throws |
+| indirect enum with a dictionary of itself | 35 | 145 | 155 |
+| struct with an array of enums that hold it | 25 | 115 | 110 |
+
+What is left is the type's own `init(from:)` and `encode(to:)`, with the kit's containers between the calls.
+
+What a later change must not undo:
+- **Neither direction of `MinimalTreeToken` calls itself,** and the list never nests.
+- **`MinimalCodableValue`'s own `Codable` still nests.** It is public, and a stored tree may use that form, so only the codec changed.
+- **Damaged bytes throw.** A container's count is checked against the values that are there. Not everything odd is refused: of two equal keys the last wins.
+
+The bytes of `.minimal` have a new form, so bytes written by an earlier version don't decode.
+
+Tests: `DeepValueTests`, two of them in a process of their own because the fault ends the process, and a scenario in `codable.feature`. Four new mutants and three regenerated, all killed. A recursive `EncodedBox.value` is not in `mutants/`; put back by hand, it fails `deepEnumComesBack`. Under a thread or address sanitizer the two tests fail whatever the depth, and the address sanitizer needs so much stack that the scenario ends the spec run. 1,601 tests in all.
+
+**The `.minimal` codec carries infinity and NaN (2026-12-25, issue #184, unreleased).** Its tree held them, but its bytes are JSON, and a default `JSONEncoder` refuses them. So a correct type that holds infinity failed its round trip under a codec meant to show what JSON hides. They now travel as strings, inside the tree's own `double` or `float` case, so text such as `"inf"` is not mistaken for a number.
+
+What a later change must not undo:
+- **`.json` still refuses them.** That is a fact about JSON that a caller of `.json` wants to know.
+- **A NaN still fails `.strict`,** because it is not equal to itself. `.semantic` can accept it.
+
+Tests: `numbersOutsideJSON` and `nanRoundTrips` in `MinimalCodableTests`, and a scenario in `codable.feature`. One mutant, killed. 1,596 tests in all.
+
 **A violation says what became of every law, not only the ones that threw (2026-12-25, unreleased).** `PropertyLawViolation.allResults` holds the whole check's results. `results` and the report are unchanged, except in a `.strict` walk whose suite is laxer: they now also name the failures that the suite only warned about. A caller could not tell a law that passed from one that never ran, so SwiftInferProperties kept a fixed failure on record until the whole check passed. `CheckResult.neverRan` is public now, because a law refused for a budget of no trials is a failure that refutes nothing.
 
 What a later change must not undo:
@@ -14,7 +51,7 @@ What a later change must not undo:
 **The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, unreleased).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
 
 What a later change must not undo:
-- **The containers share one tree of `EncodedBox`es,** and `value` is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
+- **The containers share one tree of `EncodedBox`es,** and the encoded tree is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
 - **`JSONEncoder` decides what is allowed.** Each rule below is what it does, and a stricter one fails a correct type.
 - **The same container asked for twice is the same container,** also over a value that was encoded before, so `PrimitiveEncoding` returns boxes and not a finished tree. A nested container over something of another kind stops the test run.
 - **A later `encode` for a key replaces an earlier one.** A subclass may write over its superclass's key. A type that writes two fields under one key is still reported, because it doesn't come back equal.

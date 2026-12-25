@@ -1,10 +1,10 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -170,7 +170,7 @@
+@@ -177,7 +177,7 @@
+     private func append(_ content: EncodedBox.Content) -> EncodedBox {
          let item = EncodedBox(content)
-         items.append(item)
-         box.content = .array(items)
+         box.append(item)
 -        return item
 +        return EncodedBox(content)
      }

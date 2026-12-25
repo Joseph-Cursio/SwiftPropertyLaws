@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -56,7 +56,6 @@
+         guard case var .dictionary(entries) = content else {
+             preconditionFailure("MinimalEncoder: keyed container over a non-dictionary")
+         }
+-        content = .unwritten
+         entries[key] = entry
+         content = .dictionary(entries)
+     }

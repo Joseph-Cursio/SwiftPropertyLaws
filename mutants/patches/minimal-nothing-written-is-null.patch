@@ -1,12 +1,12 @@
-diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
---- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-+++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -16,7 +16,7 @@
-     /// The tree as written so far.
-     var value: MinimalCodableValue {
-         switch content {
--        case .unwritten: .dictionary([:])
-+        case .unwritten: .null
-         case let .value(value): value
-         case let .array(items): .array(items.map(\.value))
-         case let .dictionary(entries): .dictionary(entries.mapValues(\.value))
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift b/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
+@@ -19,7 +19,7 @@
+         while let next = pending.popLast() {
+             switch next.content {
+             case .unwritten:
+-                tokens.append(.dictionary(keys: []))
++                tokens.append(.leaf(.null))
+ 
+             case let .value(value):
+                 tokens.append(.leaf(value))
