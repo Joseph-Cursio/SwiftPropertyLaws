@@ -18,7 +18,8 @@
 /// does know it, and counts the different cases its draws reached.
 public struct SpaceCoverage: Sendable, Hashable {
     /// Different cases actually examined. On a failure this is where the run
-    /// stopped, not how much of the space was reachable.
+    /// stopped, not how much of the space was reachable. It can be past the case
+    /// that failed: `checkEveryCarrier` goes on after a failure that only warns.
     public let casesRun: Int
 
     /// Size of the space before any `Enumeration.prefix(_:)` truncation, so a
@@ -30,8 +31,8 @@ public struct SpaceCoverage: Sendable, Hashable {
         self.spaceSize = spaceSize
     }
 
-    /// Whether every case in the space was examined. Only meaningful on a
-    /// passing result — a walk that stopped early stopped because it found
-    /// something, not because it ran out.
+    /// Whether every case in the space was examined. When it is `false` on a
+    /// failing result, the walk usually stopped because it found something, not
+    /// because it ran out.
     public var isComplete: Bool { casesRun >= spaceSize }
 }

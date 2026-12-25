@@ -1,12 +1,11 @@
 diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
-index f921d07..8042779 100644
 --- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
 +++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
-@@ -79,7 +79,6 @@ public func checkEveryCarrier<Carrier: Sendable>(
+@@ -87,7 +87,6 @@
                  throw CarrierSuiteError(carrier: carriers.address(of: index), underlying: error)
              }
              merged.absorb(results, carrier: carriers.address(of: index))
--            if merged.sawViolation { break }
+-            if merged.willThrow { break }
          }
          return merged.assembled()
      }

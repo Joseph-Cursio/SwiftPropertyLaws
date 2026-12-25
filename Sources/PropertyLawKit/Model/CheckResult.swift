@@ -71,6 +71,11 @@ public struct CheckResult: Sendable, Hashable {
     /// not say. Means nothing when `coverage` is `nil`. See ``CaseSelection``.
     var caseSelection = CaseSelection.walked
 
+    /// The case that failed, when the walk went on past it: `checkEveryCarrier`
+    /// does for a failure that only warns, and `coverage` then counts further
+    /// than the failure. `nil` when the walk stopped where it failed.
+    var failurePosition: Int?
+
     /// How many times a **conditional** law's antecedent fired.
     ///
     /// `nil` — the case for every unconditional law — means the question does

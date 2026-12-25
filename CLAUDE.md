@@ -4,14 +4,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`checkEveryCarrier` goes on past a failure that only warns (2026-12-24, issue #176, unreleased).** It stopped at any failure, so a Heuristic or Conventional one on an early carrier hid a Strict one on a later carrier, and the check passed. It now stops only at a failure that throws under `options.enforcement`. The owner decided this.
+
+What a later change must not undo:
+- **The stop asks the caller's enforcement** (`MergedCarrierResults.willThrow`), not the `.default` the suites run under. With `.strict` any failure stops the walk.
+- **`coverage` counts the carriers walked, and `CheckResult.failurePosition` (internal) says which one failed.** A warning the walk went on past reads `failed at case 1 of 3, walked all 3 cases`.
+
+The cost: a suite that warns for every carrier now runs on all of them, and warns once for each, plus once for the merged result (issue #164).
+
+Tests: `CarrierWalkWarningTests`, and two scenarios in `carriers.feature`. Three new mutants and the affected patches regenerated, all killed. 1,552 tests in all.
+
 **`checkEveryCarrier` reports a later carrier's failure as that carrier had it (2026-12-24, issue #173, unreleased).** Only the counterexample and the seed came from the carrier that failed. The tier stayed the first carrier's, so a failure that should only warn threw, and an expected violation after a pass was reported as `passed`. `MergedCarrierResults` now takes the whole result from one carrier and adds up what was counted.
 
 What a later change must not undo:
 - **What was found comes from one carrier:** outcome, tier, seed, environment, shrinking. **How much was checked is a total:** trials, applications, pairs, near-misses (each names its carrier, and the failing carrier's come first) and coverage hints, also when a carrier fails. An unpooled trial counts as a pair when another carrier pooled its draws.
-- **The strictest failure of a law wins, then the earliest.** A suite that catches a violation can return two failures of one law, and the walk stops at that carrier, so a Strict failure behind a warning would never be thrown.
+- **The strictest failure of a law wins, then the earliest.** The walk goes on past a warning, so a Strict failure behind one would never be thrown.
 - **A real failure outranks an expected violation, which outranks a pass.** An expected violation still does not stop the walk.
 
-Not changed: a failure that only warns still stops the walk (issue #176), so carriers `[3, 2, 5]` no longer throw for a comparator broken only at 5. They threw by accident, for the warning at 2. A law skipped for one carrier only is reported as the first carrier had it. The same warning is still recorded once by the suite and once by the walk (issue #164).
+Not changed: a law skipped for one carrier only is reported as the first carrier had it. The same warning is still recorded once by the suite and once by the walk (issue #164).
 
 Tests: `MergedCarrierResultsTests`. Four new mutants and one regenerated, all killed. 1,546 tests in all.
 

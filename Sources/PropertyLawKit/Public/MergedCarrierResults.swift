@@ -13,17 +13,22 @@ struct MergedCarrierResults {
     private var byLaw: [String: CheckResult] = [:]
     private var carriersVisited = 0
     private let spaceSize: Int
+    private let enforcement: EnforcementMode
 
-    private(set) var sawViolation = false
+    /// Whether some carrier failed a law in a way that will throw. A failure
+    /// that only warns doesn't end the walk: it would hide a real one on a
+    /// carrier not yet reached, and the check would pass.
+    private(set) var willThrow = false
 
-    init(spaceSize: Int) {
+    init(spaceSize: Int, enforcement: EnforcementMode = .default) {
         self.spaceSize = spaceSize
+        self.enforcement = enforcement
     }
 
     mutating func absorb(_ results: [CheckResult], carrier: String) {
         carriersVisited += 1
         for result in results {
-            sawViolation = sawViolation || result.isViolation
+            willThrow = willThrow || (result.isViolation && enforcement.shouldThrow(for: result.tier))
             let attributed = attributing(result, to: carrier)
             if let running = byLaw[result.protocolLaw] {
                 byLaw[result.protocolLaw] = merging(running, attributed)
@@ -71,10 +76,9 @@ struct MergedCarrierResults {
         return add(running, next)
     }
 
-    /// Which of two findings the merged result reports. The tiers matter when a
-    /// suite returns two failures of one law for the same carrier, having caught
-    /// a violation or built its own results: the walk stops there, so a Strict
-    /// failure hidden behind a warning would never be thrown.
+    /// Which of two findings the merged result reports. A law's tier can differ
+    /// between carriers, and the walk goes on past a warning, so a Strict failure
+    /// has to replace an earlier warning or it would never be thrown.
     private func weight(of result: CheckResult) -> Int {
         switch (result.outcome, result.tier) {
         case (.failed, .strict): 4
@@ -93,6 +97,7 @@ struct MergedCarrierResults {
     /// whether the merged result has a seed worth printing.
     private func attributing(_ result: CheckResult, to carrier: String) -> CheckResult {
         var attributed = result
+        attributed.failurePosition = result.isViolation ? carriersVisited : nil
         attributed.caseSelection = result.isDeterministicWalk ? .walked : .walkedCarriers
         attributed.nearMisses = result.nearMisses?.map { "\(carrier) — \($0)" }
         switch result.outcome {

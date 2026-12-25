@@ -429,8 +429,8 @@ ignored. The default is a claim rather than caution: in a carrier walk the varie
 from the carriers, not the trials.
 
 Results merge one per law with `trials` summing the inputs drawn and `coverage` describing
-the **carrier** space. The walk stops at the first failing carrier, so the one reported is
-the smallest exhibiting the failure.
+the **carrier** space. The walk stops at the first carrier whose failure throws, so the one
+reported is the smallest exhibiting the failure. A failure that only warns does not stop it.
 
 **What it catches that nothing else does.** `LyingCount` is a `Collection` whose `count` is
 correct at every length but seven — a property of the *subject*, not of any input drawn

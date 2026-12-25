@@ -1,11 +1,10 @@
 diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
-index f921d07..7b20604 100644
 --- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
 +++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
-@@ -65,8 +65,7 @@ public func checkEveryCarrier<Carrier: Sendable>(
+@@ -73,8 +73,7 @@
  ) async throws -> [CheckResult] {
      try await runPropertyLawSuite(options: options) {
-         var merged = MergedCarrierResults(spaceSize: carriers.fullCount)
+         var merged = MergedCarrierResults(spaceSize: carriers.fullCount, enforcement: options.enforcement)
 -        var perCarrierOptions = options
 -        perCarrierOptions.budget = perCarrier
 +        let perCarrierOptions = options

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+--- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
++++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
+@@ -28,7 +28,7 @@
+     mutating func absorb(_ results: [CheckResult], carrier: String) {
+         carriersVisited += 1
+         for result in results {
+-            willThrow = willThrow || (result.isViolation && enforcement.shouldThrow(for: result.tier))
++            willThrow = willThrow || result.isViolation
+             let attributed = attributing(result, to: carrier)
+             if let running = byLaw[result.protocolLaw] {
+                 byLaw[result.protocolLaw] = merging(running, attributed)

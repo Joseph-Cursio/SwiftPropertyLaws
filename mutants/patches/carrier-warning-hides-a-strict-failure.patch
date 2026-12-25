@@ -1,8 +1,8 @@
 diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
 --- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
 +++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
-@@ -77,9 +77,7 @@
-     /// failure hidden behind a warning would never be thrown.
+@@ -81,9 +81,7 @@
+     /// has to replace an earlier warning or it would never be thrown.
      private func weight(of result: CheckResult) -> Int {
          switch (result.outcome, result.tier) {
 -        case (.failed, .strict): 4

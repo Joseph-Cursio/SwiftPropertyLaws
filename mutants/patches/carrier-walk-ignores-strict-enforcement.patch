@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+--- a/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
++++ b/Sources/PropertyLawKit/Public/EveryCarrierLaws.swift
+@@ -72,7 +72,7 @@
+     suite: @Sendable (Carrier, LawCheckOptions) async throws -> [CheckResult]
+ ) async throws -> [CheckResult] {
+     try await runPropertyLawSuite(options: options) {
+-        var merged = MergedCarrierResults(spaceSize: carriers.fullCount, enforcement: options.enforcement)
++        var merged = MergedCarrierResults(spaceSize: carriers.fullCount)
+         var perCarrierOptions = options
+         perCarrierOptions.budget = perCarrier
+         for index in carriers.indices {
