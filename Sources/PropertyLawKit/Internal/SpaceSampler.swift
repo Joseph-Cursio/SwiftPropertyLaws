@@ -100,11 +100,13 @@ struct SpaceSampler<Value: Sendable>: Sendable {
     /// The denominator for a law of the given arity: `fullCount ^ arity`, since
     /// the law's input space is the product of the carrier with itself.
     ///
-    /// Returns `nil` when that product overflows `Int` — a space large enough to
-    /// do that has no denominator worth printing, and reporting `nil` says "this
-    /// run does not know its input space", which is true and is the discipline
-    /// `SpaceCoverage` already uses.
+    /// Returns `nil` when that product, or `fullCount` itself, overflows `Int` —
+    /// a space large enough to do that has no denominator worth printing, and
+    /// reporting `nil` says "this run does not know its input space", which is
+    /// true and is the discipline `SpaceCoverage` already uses.
     func coverage(arity: Int) -> SpaceCoverage? {
+        // `Int.max` stands for a size too large to count.
+        guard space.fullCount < .max else { return nil }
         var size = 1
         for _ in 0 ..< arity {
             let scaled = size.multipliedReportingOverflow(by: space.fullCount)

@@ -961,6 +961,22 @@
       "expected": "killed",
       "test": "aPerTrialLawVariesItsInputs",
       "label": "A seed of four zeros goes to Xoshiro as it is, which then draws 0 for ever: a law sees one value, and a range whose size isn't a power of two never finishes (issue #170)."
+    },
+    {
+      "id": "sequences-forget-the-full-count",
+      "patch": "patches/sequences-forget-the-full-count.patch",
+      "shape": "enumeration-machinery",
+      "expected": "killed",
+      "test": "sequencesRememberTheFullSpace",
+      "label": "Every.sequences counts only the items a shortened list kept, so a walk over some of the sequences claims to have covered them all (issue #171)."
+    },
+    {
+      "id": "emptied-product-claims-the-whole-space",
+      "patch": "patches/emptied-product-claims-the-whole-space.patch",
+      "shape": "enumeration-machinery",
+      "expected": "killed",
+      "test": "anEmptiedFactorIsNotTheWholeSpace",
+      "label": "Every.product with a factor cut to nothing gives a full size of 0, so 0 cases of 0 reads as complete."
     }
   ]
 }

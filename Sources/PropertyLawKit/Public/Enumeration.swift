@@ -122,7 +122,8 @@ public struct Enumeration<Element: Sendable>: Sendable {
 
     /// Size of the space this was derived from, before any ``prefix(_:)``.
     /// Equal to ``count`` when nothing was truncated. Carried so a truncated
-    /// walk can report the shortfall rather than claim completeness.
+    /// walk can report the shortfall rather than claim completeness. `Int.max`
+    /// when a space built from a truncated one is too large to count.
     public let fullCount: Int
 
     private let build: @Sendable (Int) -> Element

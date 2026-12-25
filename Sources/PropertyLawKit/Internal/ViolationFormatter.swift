@@ -99,15 +99,16 @@ internal enum ViolationFormatter {
             return "\(pooled.draws) draws, \(pooled.pairs) pairs compared"
         }
         guard let coverage = result.coverage else { return "\(result.trials) trials" }
+        let size = coverage.spaceSize == .max ? "at least \(Int.max)" : "\(coverage.spaceSize)"
         if result.caseSelection == .drawn {
-            return "\(result.trials) trials, \(coverage.casesRun) of \(coverage.spaceSize) cases drawn"
+            return "\(result.trials) trials, \(coverage.casesRun) of \(size) cases drawn"
         }
         let walked = coverage.isComplete
             ? "walked all \(coverage.spaceSize) cases"
-            : "walked \(coverage.casesRun) of \(coverage.spaceSize) cases"
+            : "walked \(coverage.casesRun) of \(size) cases"
         guard result.isViolation else { return walked }
         let position = result.failurePosition ?? coverage.casesRun
-        let failed = "failed at case \(position) of \(coverage.spaceSize)"
+        let failed = "failed at case \(position) of \(size)"
         return position < coverage.casesRun ? "\(failed), \(walked)" : failed
     }
 
