@@ -159,6 +159,20 @@ Requires a clean working tree.
 | `carrier-walk-drops-passes-beside-a-failure` | carrier-walk | killed | `aWalkThatGoesOn` |
 | `carrier-refusal-hides-a-refutation` | carrier-walk | killed | `aRefusalBeforeAFailure` |
 | `violation-trusts-an-incomplete-list` | enforcement-reporting | killed | `anIncompleteList` |
+| `integers-in-a-type-that-adds-are-full` | derived-integer-range | killed | `EndToEndMonoidPropertyLawTests` |
+| `integers-bounded-in-every-type` | derived-integer-range | killed | `everyInteger` |
+| `semilattice-counts-as-adding` | derived-integer-range | killed | `combinations` |
+| `floating-point-counts-as-adding` | derived-integer-range | killed | `combinations` |
+| `strideable-does-not-count-as-adding` | derived-integer-range | killed | `EndToEndDayPropertyLawTests` |
+| `parts-of-a-type-that-adds-are-full` | derived-integer-range | killed | `partsOfTheRoot` |
+| `type-that-adds-is-full-inside-another` | derived-integer-range | killed | `partsOfANestedTypeThatAdds` |
+| `generator-kept-by-name-alone` | derived-integer-range | killed | `nestedInATypeThatAdds` |
+| `recursive-helpers-share-a-name` | derived-integer-range | killed | `recursion` |
+| `collection-initializer-draws-every-integer` | derived-integer-range | killed | `initializers` |
+| `enum-payload-draws-every-integer` | derived-integer-range | killed | `enumPayload` |
+| `macro-does-not-bound-integers` | derived-integer-range | killed | `semigroupConformanceEmitsPeerSuite` |
+| `discovery-does-not-bound-parts` | derived-integer-range | killed | `integersInATypeThatAdds` |
+| `scaffold-does-not-bound-integers` | derived-integer-range | killed | `boundsTheIntegersOfATypeThatAdds` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -421,3 +435,10 @@ The mutant brings back one of the two names that were cut short until issue #190
 what a type wrote, or reads it from the wrong place. No law of the kit notices:
 the codec is what a law compares with, so a correct type is reported instead
 (issue #183).
+
+**`derived-integer-range` guards how large the integers in a derived generator
+are.** Two of its mutants bring the crash of issue #140 back and end their own
+test run, and most of the others leave part of a type unbounded. No law notices
+those until a type with that shape is checked. `integers-bounded-in-every-type`,
+`semilattice-counts-as-adding` and `floating-point-counts-as-adding` err the
+other way: every check still passes, on small values only.

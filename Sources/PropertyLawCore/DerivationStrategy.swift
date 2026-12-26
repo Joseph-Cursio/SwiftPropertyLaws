@@ -12,7 +12,7 @@ public struct MemberSpec: Sendable, Equatable {
     public let rawType: RawType?
     /// The generator expression emitted for this member — the canonical
     /// field for emission. For raw members this equals
-    /// `rawType.generatorExpression`; for composite/known members it composes
+    /// `rawType.generatorExpression(integers:)`; for composite/known members it composes
     /// engine combinators (`.optional`, `.array(of:)`, `.set(ofAtMost:)`,
     /// `zip(...).dictionary(ofAtMost:)`) and curated value-type generators.
     public let generatorExpression: String
@@ -25,10 +25,10 @@ public struct MemberSpec: Sendable, Equatable {
     /// Raw-member init. Keeps `rawType` populated and derives the
     /// expression from it — preserves the pre-Tier-1 construction shape so
     /// existing callers and equality assertions are unaffected.
-    public init(name: String, rawType: RawType) {
+    public init(name: String, rawType: RawType, integers: IntegerRange = .full) {
         self.name = name
         self.rawType = rawType
-        self.generatorExpression = rawType.generatorExpression
+        self.generatorExpression = rawType.generatorExpression(integers: integers)
         self.requiredImports = []
     }
 
@@ -66,11 +66,15 @@ public enum DerivationStrategist {
     ///   strategy describes, which decides whether a `fileprivate` member is
     ///   reachable. Defaults to `.separateFile` — the conservative answer, and
     ///   the correct one for every consumer except the peer macro.
+    /// - Parameter integers: how large the integers may be. A caller that also
+    ///   passes `resolve` gives its `GeneratorResolver` the same value.
     public static func strategy(
         for shape: TypeShape,
         resolve: CustomTypeResolver = { _ in nil },
-        emissionSite: EmissionSite = .separateFile
+        emissionSite: EmissionSite = .separateFile,
+        integers: IntegerRange = .full
     ) -> DerivationStrategy {
+        let range = integers.inside(shape)
         // Priority order from PRD §5.7. Strategy A — explicit user-provided
         // `gen()` — wins unconditionally. Users who want a derived
         // generator simply don't define `gen()`.
@@ -81,12 +85,12 @@ public enum DerivationStrategist {
             return .caseIterable
         }
         if let memberwise = memberwiseStrategy(
-            for: shape, resolve: resolve, emissionSite: emissionSite
+            for: shape, resolve: resolve, emissionSite: emissionSite, integers: range
         ) {
             return memberwise
         }
         if let initBased = initializerBasedStrategy(
-            for: shape, resolve: resolve, emissionSite: emissionSite
+            for: shape, resolve: resolve, emissionSite: emissionSite, integers: range
         ) {
             return initBased
         }
@@ -118,7 +122,7 @@ public enum DerivationStrategist {
         // (`Gen.oneOf(Gen.always(T.a), Gen.always(T.b), …)`) — terminating,
         // uniform, and total over the enum. A raw-valued enum that also declares
         // `CaseIterable` never reaches either arm; it short-circuits above.
-        if let enumStrategy = enumCasesStrategy(for: shape, resolve: resolve) {
+        if let enumStrategy = enumCasesStrategy(for: shape, resolve: resolve, integers: range) {
             return enumStrategy
         }
         if shape.kind == .enum, let rawType = rawType(in: shape.inheritedTypes) {
@@ -172,7 +176,8 @@ public enum DerivationStrategist {
     private static func memberwiseStrategy(
         for shape: TypeShape,
         resolve: CustomTypeResolver,
-        emissionSite: EmissionSite
+        emissionSite: EmissionSite,
+        integers: IntegerRange
     ) -> DerivationStrategy? {
         guard shape.kind == .struct else { return nil }
         guard !shape.storedMembers.isEmpty else { return nil }
@@ -184,8 +189,10 @@ public enum DerivationStrategist {
         for member in shape.storedMembers {
             if let rawType = RawType(typeName: member.typeName) {
                 // Raw member — keep `rawType` populated (back-compat).
-                specs.append(MemberSpec(name: member.name, rawType: rawType))
-            } else if let composed = composedGenerator(forTypeName: member.typeName, resolve: resolve) {
+                specs.append(MemberSpec(name: member.name, rawType: rawType, integers: integers))
+            } else if let composed = composedGenerator(
+                forTypeName: member.typeName, integers: integers, resolve: resolve
+            ) {
                 // Composite (optional/array/set/dictionary), known value type
                 // (Character/Date), or a nested custom type (Tier 3) — carries
                 // any required imports.

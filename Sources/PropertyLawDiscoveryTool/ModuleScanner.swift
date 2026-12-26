@@ -260,7 +260,11 @@ enum ModuleScanner {
         // custom-type members/parameters resolve (Tier 3). Every scanned type
         // is included — even non-conformance-bearing helper types — so a
         // referenced type still resolves when it isn't itself a test target.
-        let resolver = GeneratorResolver(types: Array(shapesByName.values), aliases: aliases)
+        let resolver = GeneratorResolver(
+            types: Array(shapesByName.values),
+            aliases: aliases,
+            integers: .boundedInTypesThatAdd
+        )
         // Skipped types stay in `shapesByName` above — a `private` helper
         // struct is still a fine *member* type for a public type's generator,
         // and dropping it from the resolver universe would cost derivations
@@ -283,7 +287,8 @@ enum ModuleScanner {
                 provenances: aggregate.provenances.sorted(),
                 derivationStrategy: DerivationStrategist.strategy(
                     for: shape,
-                    resolve: resolver.resolve(within: shape.name)
+                    resolve: resolver.resolve(within: shape.name),
+                    integers: .boundedInTypesThatAdd
                 ),
                 declaringModule: aggregate.declaringModule
             )

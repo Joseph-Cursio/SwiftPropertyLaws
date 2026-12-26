@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+index 0a11691..395c908 100644
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -61,7 +61,7 @@ public enum RecursiveGeneratorEmitter {
+     /// a second helper: one file can need both, for a type that adds and for
+     /// one that doesn't.
+     public static func helperName(for typeName: String, integers: IntegerRange = .full) -> String {
+-        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.split(separator: ".").joined()
++        (integers == .bounded ? "__gen" : "__gen") + typeName.split(separator: ".").joined()
+     }
+ 
+     /// Foundation-free `replacingOccurrences`. `PropertyLawCore` imports no

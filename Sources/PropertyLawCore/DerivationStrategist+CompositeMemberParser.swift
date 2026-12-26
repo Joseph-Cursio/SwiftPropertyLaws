@@ -60,8 +60,12 @@ extension DerivationStrategist {
     /// rather than only reaching composite parsing indirectly via
     /// `strategy(for:resolve:)` on a struct's members. Additive: the internal
     /// call sites and default `resolve` are unchanged.
+    ///
+    /// `integers` applies to the integers spelled in `typeName`. A type that
+    /// `resolve` finds is the resolver's to bound.
     public static func composedGenerator(
         forTypeName typeName: String,
+        integers: IntegerRange = .full,
         resolve: CustomTypeResolver = { _ in nil }
     ) -> ComposedGenerator? {
         let text = trimmed(typeName)
@@ -69,10 +73,10 @@ extension DerivationStrategist {
 
         // Optional: `T?` sugar or `Optional<T>`.
         if text.hasSuffix("?") {
-            return wrap(String(text.dropLast()), resolve: resolve) { .optional($0) }
+            return wrap(String(text.dropLast()), integers: integers, resolve: resolve) { .optional($0) }
         }
         if let inner = genericArgument(of: text, named: "Optional") {
-            return wrap(inner, resolve: resolve) { .optional($0) }
+            return wrap(inner, integers: integers, resolve: resolve) { .optional($0) }
         }
 
         // Array / Dictionary sugar: `[ ... ]`.
@@ -82,34 +86,36 @@ extension DerivationStrategist {
                 return dictionaryGenerator(
                     key: String(body[..<colon]),
                     value: String(body[body.index(after: colon)...]),
+                    integers: integers,
                     resolve: resolve
                 )
             }
-            return wrap(body, resolve: resolve) { .array($0) }
+            return wrap(body, integers: integers, resolve: resolve) { .array($0) }
         }
 
         // Generic spellings: Array<T>, Set<T>, Dictionary<K, V>.
         if let inner = genericArgument(of: text, named: "Array") {
-            return wrap(inner, resolve: resolve) { .array($0) }
+            return wrap(inner, integers: integers, resolve: resolve) { .array($0) }
         }
         if let inner = genericArgument(of: text, named: "ArraySlice") {
-            return wrap(inner, resolve: resolve) { .arraySlice($0) }
+            return wrap(inner, integers: integers, resolve: resolve) { .arraySlice($0) }
         }
         if let inner = genericArgument(of: text, named: "Set") {
-            return wrap(inner, resolve: resolve) { .set($0) }
+            return wrap(inner, integers: integers, resolve: resolve) { .set($0) }
         }
         if let inner = genericArgument(of: text, named: "Dictionary"),
            let comma = topLevelSeparatorIndex(in: inner, separator: ",") {
             return dictionaryGenerator(
                 key: String(inner[..<comma]),
                 value: String(inner[inner.index(after: comma)...]),
+                integers: integers,
                 resolve: resolve
             )
         }
 
         // Bare leaf: recognized raw / known value type, else custom-type
         // resolution (Tier 3).
-        return leafGenerator(forTypeName: text, resolve: resolve)
+        return leafGenerator(forTypeName: text, integers: integers, resolve: resolve)
     }
 
     /// The innermost spelling inside `typeName` that resolves to no generator —
@@ -159,10 +165,11 @@ extension DerivationStrategist {
     /// (`.optional` / `.array` / `.set`).
     private static func wrap(
         _ inner: String,
+        integers: IntegerRange,
         resolve: CustomTypeResolver,
         _ node: (GeneratorPlan) -> GeneratorPlan
     ) -> ComposedGenerator? {
-        composedGenerator(forTypeName: inner, resolve: resolve).map {
+        composedGenerator(forTypeName: inner, integers: integers, resolve: resolve).map {
             ComposedGenerator(plan: node($0.plan))
         }
     }
@@ -172,10 +179,12 @@ extension DerivationStrategist {
     private static func dictionaryGenerator(
         key: String,
         value: String,
+        integers: IntegerRange,
         resolve: CustomTypeResolver
     ) -> ComposedGenerator? {
-        guard let keyGen = composedGenerator(forTypeName: key, resolve: resolve),
-              let valueGen = composedGenerator(forTypeName: value, resolve: resolve) else { return nil }
+        guard let keyGen = composedGenerator(forTypeName: key, integers: integers, resolve: resolve),
+              let valueGen = composedGenerator(forTypeName: value, integers: integers, resolve: resolve)
+        else { return nil }
         return ComposedGenerator(plan: .dictionary(key: keyGen.plan, value: valueGen.plan))
     }
 
@@ -184,10 +193,11 @@ extension DerivationStrategist {
     /// type (Tier 3). `nil` when none apply.
     private static func leafGenerator(
         forTypeName text: String,
+        integers: IntegerRange,
         resolve: CustomTypeResolver
     ) -> ComposedGenerator? {
         if let raw = RawType(typeName: text) {
-            return ComposedGenerator(expression: raw.generatorExpression)
+            return ComposedGenerator(expression: raw.generatorExpression(integers: integers))
         }
         if let known = knownValueGenerator(forTypeName: text) {
             return known
@@ -195,13 +205,13 @@ extension DerivationStrategist {
         // Known stdlib/Foundation typealias → derive from the underlying type.
         // Factual resolution (e.g. TimeInterval *is* Double), not a guess.
         if let underlying = knownTypeAlias(text) {
-            return composedGenerator(forTypeName: underlying, resolve: resolve)
+            return composedGenerator(forTypeName: underlying, integers: integers, resolve: resolve)
         }
         // A module-qualified spelling of a leaf this file already generates for.
         // `RawType` handles its own `Swift.`-qualified table; this covers the Foundation
         // half — `Foundation.Date`, `Foundation.UUID` — by the same rule.
         if let unqualified = moduleQualifiedLeaf(text) {
-            return composedGenerator(forTypeName: unqualified, resolve: resolve)
+            return composedGenerator(forTypeName: unqualified, integers: integers, resolve: resolve)
         }
         return resolve(text)
     }

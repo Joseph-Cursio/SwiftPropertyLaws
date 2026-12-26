@@ -13,9 +13,8 @@ import PropertyBased
 /// **Generator caveat for FixedWidthInteger types.** Three-way multiplication
 /// (`x * y * z`) overflows under unbounded random sampling on `Int`/`Int32`.
 /// Pass a bounded generator (≈ ±cube-root of `T.max`) for fixed-width types
-/// at `.standard` budget — e.g. `Gen<Int>.int(in: -1_000...1_000)`. The M2
-/// milestone will ship a `Gen<T: FixedWidthInteger>.boundedForArithmetic()`
-/// convenience helper.
+/// at `.standard` budget — e.g. `Gen<Int>.boundedForArithmetic()`, which the
+/// macro and the discovery plugin use for a type that does arithmetic.
 ///
 /// **Not for IEEE-754 floating-point.** Associativity and distributivity
 /// hold only approximately for `Float` / `Double` because multiplication and

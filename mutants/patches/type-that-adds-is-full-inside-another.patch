@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index a7fdc12..718671b 100644
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -293,7 +293,7 @@ public final class GeneratorResolver {
+             }
+ 
+         case .shape(let shape):
+-            let target = Target(name: shape.name, integers: integers.inside(shape))
++            let target = Target(name: shape.name, integers: integers)
+             return memoized(target, visiting: visiting) {
+                 derive(shape, as: target, visiting: visiting)
+             }

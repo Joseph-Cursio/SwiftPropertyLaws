@@ -266,7 +266,7 @@ struct MacroExpansionTests {
                 @Test func comparable_Foo() async throws {
                     try await checkComparablePropertyLaws(
                         for: Foo.self,
-                        using: Gen<Int>.int().map {
+                        using: Gen<Int>.boundedForArithmetic().map {
                             Foo(value: $0)
                         }
                     )
@@ -417,7 +417,7 @@ struct MacroExpansionTests {
                 @Test func signedNumeric_Quaternion() async throws {
                     try await checkSignedNumericPropertyLaws(
                         for: Quaternion.self,
-                        using: Gen<Int>.int().map {
+                        using: Gen<Int>.boundedForArithmetic().map {
                             Quaternion(integerLiteral: $0)
                         }
                     )
@@ -663,7 +663,7 @@ struct MacroExpansionTests {
                 @Test func semigroup_Counter() async throws {
                     try await checkSemigroupPropertyLaws(
                         for: Counter.self,
-                        using: Gen<Int>.int().map {
+                        using: Gen<Int>.boundedForArithmetic().map {
                             Counter(value: $0)
                         }
                     )

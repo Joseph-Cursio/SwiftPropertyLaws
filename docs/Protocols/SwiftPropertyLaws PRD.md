@@ -375,7 +375,7 @@ The six distributivity, absorption and De Morgan laws relate `union`, `intersect
 | Subtraction inverse | Strict | `(x + y) - y == x` |
 | Self-subtraction is zero | Strict | `x - x == .zero` |
 
-These exact-equality algebraic laws fire on integer-like types (`Int`, `Decimal`, BigInt). Floating-point types satisfy them only approximately due to IEEE-754 rounding — for `Float` / `Double`, use `checkFloatingPointPropertyLaws` instead. For FixedWidthInteger types, callers should pass a magnitude-bounded generator at `.standard` budget to avoid overflow traps.
+These exact-equality algebraic laws fire on integer-like types (`Int`, `Decimal`, BigInt). Floating-point types satisfy them only approximately due to IEEE-754 rounding — for `Float` / `Double`, use `checkFloatingPointPropertyLaws` instead. For FixedWidthInteger types, callers should pass a magnitude-bounded generator at `.standard` budget to avoid overflow traps. A derived generator is bounded already (§5.7).
 
 `checkAdditiveArithmeticPropertyLaws` and `checkNumericPropertyLaws` take a `sameResult:` equivalence (default `==`) used only by the commutativity laws, the ones that hold exactly over floats. `floatSameResult` is the NaN-reflexive choice: `(a.isNaN && b.isNaN) || a == b`, with no tolerance term.
 
@@ -390,7 +390,7 @@ These exact-equality algebraic laws fire on integer-like types (`Int`, `Decimal`
 | Left distributivity | Strict | `x * (y + z) == x*y + x*z` |
 | Right distributivity | Strict | `(x + y) * z == x*z + y*z` |
 
-Three-way multiplication overflows under unbounded random sampling on `Int` / `Int32`; pass a bounded generator for fixed-width types at `.standard` budget. `Gen<T: FixedWidthInteger>.boundedForArithmetic()` does this.
+Three-way multiplication overflows under unbounded random sampling on `Int` / `Int32`; pass a bounded generator for fixed-width types at `.standard` budget. `Gen<T: FixedWidthInteger>.boundedForArithmetic()` does this, and is what a derived generator uses (§5.7).
 
 #### `SignedNumeric` (extends `Numeric` protocol laws)
 
@@ -1026,7 +1026,7 @@ Four more peer macros wire the kit-defined protocols of §4.9, whose harnesses n
 
 Generator derivation is the single highest execution risk in this proposal — a weak generator produces green tests that are not meaningful, defeating the entire premise. Derivation is therefore explicit, prioritized, and visible: the derived expression is written into the generated code, and when nothing derives the output does not compile.
 
-One implementation serves every consumer: `DerivationStrategist.strategy(for:resolve:emissionSite:)` in `PropertyLawCore`, called by the macro, the discovery plugin and downstream tools. It returns a `DerivationStrategy`, which `GeneratorExpressionEmitter` renders as the `using:` expression. The plugin supplies `resolve:` from a `GeneratorResolver` over every type it scanned, so member types declared elsewhere in the module derive too. The macro has no such universe.
+One implementation serves every consumer: `DerivationStrategist.strategy(for:resolve:emissionSite:integers:)` in `PropertyLawCore`, called by the macro, the discovery plugin and downstream tools. It returns a `DerivationStrategy`, which `GeneratorExpressionEmitter` renders as the `using:` expression. The plugin supplies `resolve:` from a `GeneratorResolver` over every type it scanned, so member types declared elsewhere in the module derive too. The macro has no such universe.
 
 #### Derivation Priority Order
 
@@ -1040,6 +1040,24 @@ For type `T`, the strategist tries these in order, falling through to the next o
 6. **Enum case enumeration** — an enum whose cases were captured: `Gen.oneOf` over one generator per case, `Gen.always(T.c)` for payload-free cases and payloads derived like members. It comes before raw-value derivation because that is a filter that, for a `String`-backed enum, effectively never terminates.
 7. **Raw value** — fallback for a raw-value enum whose cases were not captured: the raw-type generator `.compactMap { T(rawValue: $0) }`. Still a filter, so usable only where the raw domain is small and densely covered.
 8. **No generator available** — emit `T.gen()` followed by the comment `` // TODO: no generator derived — supply `static func gen()` (this line will not compile) ``. The missing symbol is a compile error that pins the user's attention; silent fallthrough is more dangerous. The macro raises a `cannotDeriveGenerator` diagnostic carrying the strategist's reason, which names the member, initializer parameter or enum case that failed. `GeneratorResolver.resolutionFailure(forTypeName:within:)` says why a type did not resolve.
+
+#### Integers in Types That Do Arithmetic
+
+`Gen<Int>.int()` draws from every `Int`. Two draws soon add up to more than an `Int` holds, and the trap ends the test process before a law is reported. So the macro and the plugin write `boundedForArithmetic()` (§4.3) for the integers in a type that declares one of these:
+
+- `AdditiveArithmetic`, `Numeric`, `SignedNumeric`, the integer protocols, or `Strideable`, whose default `<` and `==` subtract;
+- `Semigroup`, `Monoid`, `CommutativeMonoid`, `Group` or `Ring`.
+
+Everything such a type is made of is bounded with it, through optionals, collections and nested types, and in all of its checks. When it is a member of another type, it is still bounded there, since its `==` may do arithmetic. Every other integer keeps the full range, because bounding it would hide a bug that only shows in a large value. Two exceptions keep it too: a `Semilattice`, since `+` never is one, and a `FloatingPoint` type, whose arithmetic doesn't trap.
+
+What this does not cover, and needs a `gen()`:
+
+- **A type that multiplies more than three values,** or adds up many products of 8-bit integers. The bound, `2^(bitWidth/4)`, leaves room for three values multiplied. A fraction compared by cross-multiplying still traps, and so does a 2×2 matrix of `Int8`.
+- **A type whose values obey a rule,** such as an integer mod 5 that must be `0...4`. Its laws are reported as broken for values that it never holds.
+- **A type whose operation is `max` or `&+`** and that is not declared a `Semilattice`. It is bounded though it need not be, and a `gen()` gives it large values back.
+- **A conformance in an extension, with the macro.** The macro sees only the declaration it is attached to, and emits no check for that conformance either.
+
+Other callers opt in with `integers: .boundedInTypesThatAdd` on the strategist and on `GeneratorResolver`. The default is the full range, because `boundedForArithmetic()` is in `PropertyLawKit` and generated code need not import that.
 
 #### Recursive Types
 

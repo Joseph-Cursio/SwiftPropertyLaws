@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ScaffoldFileEmitter.swift b/Sources/PropertyLawDiscoveryTool/ScaffoldFileEmitter.swift
+index b740447..a14b3ea 100644
+--- a/Sources/PropertyLawDiscoveryTool/ScaffoldFileEmitter.swift
++++ b/Sources/PropertyLawDiscoveryTool/ScaffoldFileEmitter.swift
+@@ -23,7 +23,7 @@ enum ScaffoldFileEmitter {
+                   let stub = ScaffoldEmitter.stub(
+                       for: shape,
+                       resolve: resolver.resolve(within: shape.name),
+-                      integers: .boundedInTypesThatAdd
++                      integers: .full
+                   )
+             else { continue }
+             stubs.append(stub)

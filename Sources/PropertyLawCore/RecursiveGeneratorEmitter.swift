@@ -57,9 +57,11 @@ public enum RecursiveGeneratorEmitter {
 
     /// The helper name for `typeName`. Double-underscored and type-qualified so
     /// it cannot collide with anything in the stub's scope or with a second
-    /// recursive type in the same stub.
-    public static func helperName(for typeName: String) -> String {
-        "__gen" + typeName.split(separator: ".").joined()
+    /// recursive type in the same stub. A type drawn with bounded integers has
+    /// a second helper: one file can need both, for a type that adds and for
+    /// one that doesn't.
+    public static func helperName(for typeName: String, integers: IntegerRange = .full) -> String {
+        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.split(separator: ".").joined()
     }
 
     /// Foundation-free `replacingOccurrences`. `PropertyLawCore` imports no
@@ -86,8 +88,8 @@ public enum RecursiveGeneratorEmitter {
     }
 
     /// The call this type's recursion points render as, inside the helper body.
-    public static func recursionPoint(for typeName: String) -> String {
-        "\(helperName(for: typeName))(budget - 1)"
+    public static func recursionPoint(for typeName: String, integers: IntegerRange = .full) -> String {
+        "\(helperName(for: typeName, integers: integers))(budget - 1)"
     }
 
     /// Whether `expression` refers back to `typeName` — i.e. the strategy
@@ -99,16 +101,20 @@ public enum RecursiveGeneratorEmitter {
     /// generator the structure has already been rendered. The marker is
     /// double-underscored and type-qualified precisely so this test cannot
     /// match anything a user wrote.
-    public static func isRecursive(expression: String, typeName: String) -> Bool {
-        expression.contains(recursionPoint(for: typeName))
+    public static func isRecursive(
+        expression: String,
+        typeName: String,
+        integers: IntegerRange = .full
+    ) -> Bool {
+        expression.contains(recursionPoint(for: typeName, integers: integers))
     }
 
     /// The base arm: `expression` with every recursion point collapsed to the
     /// empty form its wrapper implies. `nil` when a recursion point survives
     /// the rewrite — a bare self-reference with no wrapper to terminate it,
     /// which stays `.todo` exactly as before.
-    static func baseArm(expression: String, typeName: String) -> String? {
-        let point = recursionPoint(for: typeName)
+    static func baseArm(expression: String, typeName: String, integers: IntegerRange = .full) -> String? {
+        let point = recursionPoint(for: typeName, integers: integers)
         var out = expression
         // Order matters: the longest wrapper suffix must be tried first, or
         // `.array(of: 0...8)` would be left dangling after a shorter match.
@@ -134,15 +140,17 @@ public enum RecursiveGeneratorEmitter {
     ///   - expression: the type's own generator expression, in which its
     ///     recursion points have already been rendered as
     ///     `__genType(budget - 1)`.
+    ///   - integers: the range `expression` draws its integers from.
     public static func declaration(
         typeName: String,
-        expression: String
+        expression: String,
+        integers: IntegerRange = .full
     ) -> String? {
-        guard isRecursive(expression: expression, typeName: typeName),
-              let base = baseArm(expression: expression, typeName: typeName) else {
+        guard isRecursive(expression: expression, typeName: typeName, integers: integers),
+              let base = baseArm(expression: expression, typeName: typeName, integers: integers) else {
             return nil
         }
-        let name = helperName(for: typeName)
+        let name = helperName(for: typeName, integers: integers)
         return """
             /// Depth-budgeted generator for the recursive type `\(typeName)`.
             /// The budget bounds tree depth; at zero the self-referential slots
