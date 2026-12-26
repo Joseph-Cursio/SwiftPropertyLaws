@@ -9,9 +9,8 @@ import Testing // swiftlint:disable:this unused_import - used by the @PropertyLa
 /// continuation line under `using:` (`ExpressionLayout`). The goldens pin that
 /// text; only the compiler can say the layout is still Swift. The emitted
 /// `@Test`s running clean say the laws hold over what the generator draws,
-/// not that it draws both cases: one that drew only `.off` would fail only the
-/// Heuristic `Hashable.distribution`, which records a warning rather than a
-/// failure on Swift 6.3 and later.
+/// not that it draws both cases: they would hold over one that drew only
+/// `.off` too.
 @PropertyLawSuite
 // swiftlint:disable:next unused_declaration - referenced only by the @PropertyLawSuite expansion
 enum EndToEndSignal: Equatable, Hashable, Sendable {

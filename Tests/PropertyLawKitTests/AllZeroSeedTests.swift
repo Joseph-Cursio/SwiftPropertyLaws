@@ -28,11 +28,14 @@ struct AllZeroSeedTests {
     func theOtherDriversVaryTheirInputs() async throws {
         var pooled = Self.options
         pooled.equalValuePairing = .everyPairOfDraws
-        // `Hashable.distribution` needs many distinct values, and warns if it doesn't get them.
         let warnings = try await recordedWarnings {
             let results = try await checkHashablePropertyLaws(
-                using: Gen<Int>.int(in: 0 ... 1_023), options: pooled
+                using: Gen<Int>.int(in: 0 ... 1_023), options: pooled,
+                coverage: AnyCoverageClassifier(classify: { (["\($0)"], []) })
             )
+            // `Hashable.distribution` is the aggregate law. Its classes are the values it drew.
+            let distribution = try #require(results.first { $0.protocolLaw == "Hashable.distribution" })
+            #expect(try #require(distribution.coverageHints).inputClasses.count > 50)
             #expect(Set(results.map(\.seed)).count == 1)
             let consistency = try #require(results.first { $0.protocolLaw == "Hashable.equalityConsistency" })
             // If every draw were the same, each of the 4,950 pairs would be equal.

@@ -55,9 +55,8 @@ enum SyntaxNodePool {
     static let allNodes: [Syntax] = {
         var nodes: [Syntax] = []
         var round = 0
-        // Grow until the pool clears the largest budget the kit ships
-        // (`.thorough`, 10 000 trials, needing > 1 000 nodes), with the round
-        // cap as a backstop so a template-list edit cannot spin here.
+        // Grow until the pool clears the default size, with the round cap as a
+        // backstop so a template-list edit cannot spin here.
         while nodes.count < Gen<Syntax>.defaultPoolSize, round < 64 {
             for template in Gen<Syntax>.syntaxSourceTemplates.indices {
                 let text = Self.source(template: template, discriminator: round)
@@ -130,15 +129,17 @@ enum SyntaxNodePool {
 ///
 /// So the pool was right and the reason for rejecting it was wrong: a pool does
 /// cap unique hashes at its size, but the alternative caps them *lower*. Sizing
-/// is the whole game — `distribution` needs `poolSize > budget / 10`, so
-/// `defaultPoolSize` is set for `.thorough` with room to spare.
+/// is the whole game — `distribution` then needed `poolSize > budget / 10`, so
+/// `defaultPoolSize` is set for `.thorough` with room to spare. Since issue #179
+/// the law compares hashes with different values, so it accepts a pool of any
+/// size; a large one still tests more nodes.
 ///
 /// The cost of that, stated plainly: `a == b` between two draws happens at
 /// `1 / poolSize`, so the Equatable laws needing an equal pair are close to
 /// vacuous. For identity equality those are theorems about `SyntaxIdentifier`
 /// rather than risks, and reflexivity still covers "the same node compares equal
 /// and hashes the same". `pooled(size:)` is there when you want the antecedent
-/// to fire and will accept the distribution violation that comes with it.
+/// to fire.
 public extension Gen where Value == Syntax {
 
     /// Source templates the generator parses.
@@ -180,10 +181,8 @@ public extension Gen where Value == Syntax {
 
     /// Pool size for `syntax()`.
     ///
-    /// `Hashable.distribution` fails under a 0.10 unique-hash ratio, and a pool
-    /// of `N` yields exactly `N` unique hashes, so the pool must exceed
-    /// `budget / 10`. 4 096 clears the kit's largest budget (`.thorough`,
-    /// 10 000 trials → 0.41) with room for a caller who raises it further.
+    /// Large enough that most draws are different nodes: a pool of `N` holds
+    /// `N` identities, and `.thorough` draws 10 000 times.
     static var defaultPoolSize: Int { 4_096 }
 
     /// A `Syntax` node from the retained pool — **the default**.
@@ -202,14 +201,6 @@ public extension Gen where Value == Syntax {
     /// For a binary law over `(a, b)` the equality antecedent fires at
     /// `1 / size`. Use this when you specifically want symmetry or
     /// `equalityConsistency` to have something to chew on.
-    ///
-    /// **It will trip `Hashable.distribution`** once the trial budget exceeds
-    /// roughly `10 × size`, because unique hashes cap at the pool size against a
-    /// budget-sized denominator — measured at size 32 / 1 000 trials as *"only
-    /// 32 unique hashValues (ratio 0.032)"* under a 0.10 threshold. Pair it with
-    /// `laws: .ownOnly` and a budget you have checked, or expect a Heuristic
-    /// violation that is an artefact of the pool rather than a fact about
-    /// `Syntax`.
     ///
     /// Ternary laws stay out of reach either way: transitivity needs
     /// `a == b && b == c`, which fires at `1 / size²`, and no size fixes that —

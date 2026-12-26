@@ -86,13 +86,12 @@ struct SyntaxNodeGeneratorTests {
     // MARK: - The same distribution guarantee
 
     /// The constraint that decided `Gen<Syntax>.syntax()` applies identically
-    /// here: a fixed pool would cap unique hashes and trip
-    /// `Hashable.distribution` against correct code.
+    /// here: a small pool would cap the number of different nodes.
     @Test("typed generators keep hash distribution healthy", arguments: [100, 1_000])
     func distributionStaysHealthy(_ trials: Int) {
         let exprs = sample(Gen<ExprSyntax>.syntaxNode(), count: trials)
         let ratio = Double(Set(exprs.map(\.hashValue)).count) / Double(trials)
-        #expect(ratio > 0.10, "ratio \(ratio) at \(trials) trials would trip the law")
+        #expect(ratio > 0.10, "ratio \(ratio) at \(trials) trials: too few different nodes")
     }
 
     /// Same gap as on `Gen<Syntax>.syntax()`: the ratio test passes even with a

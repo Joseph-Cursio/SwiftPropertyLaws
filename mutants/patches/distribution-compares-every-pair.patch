@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/HashSpread.swift
++++ b/Sources/PropertyLawKit/Internal/HashSpread.swift
+@@ -11,7 +11,7 @@
+         /// whatever the exact number. The rest of its draws are counted as
+         /// different values without being compared or kept, so the cost grows
+         /// with the number of draws and not with its square.
+-        static var most: Int { 100 }
++        static var most: Int { .max }
+ 
+         var different: [Value] = []
+         var valueCount = 0

@@ -107,10 +107,7 @@ Feature: What the laws of equality, hashing and ordering catch
         | law                   | tier      | the check |
         | Hashable.distribution | Heuristic | warns     |
 
-    # The law compares the number of different hashes with the number of trials, not with the number of different
-    # values. Three values can't give more than three hashes, so no enum this small can pass 1000 trials.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/179
-    @wip
+    # Three values can't give more than three hashes, however often they are drawn.
     Scenario: A correct enum with three cases passes
       Given the type:
         """swift

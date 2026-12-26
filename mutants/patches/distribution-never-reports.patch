@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/HashSpread.swift
++++ b/Sources/PropertyLawKit/Internal/HashSpread.swift
+@@ -55,7 +55,7 @@
+     /// one of them, if there are too few hashes.
+     func crowding() -> (hashes: Int, sharingOne: Int)? {
+         let values = groups.values.reduce(0) { $0 + $1.valueCount }
+-        guard values > groups.count * Self.valuesPerHash else { return nil }
++        guard values > groups.count * Self.valuesPerHash, false else { return nil }
+         return (groups.count, groups.values.map(\.different.count).max() ?? 0)
+     }
+ }

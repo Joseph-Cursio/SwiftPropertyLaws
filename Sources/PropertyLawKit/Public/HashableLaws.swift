@@ -52,11 +52,11 @@ public func checkHashablePropertyLaws<Value: Hashable & Sendable, Shrinker: Send
 /// every pair and triple of it present by construction.
 ///
 /// **`Hashable.distribution` is deliberately not run here, and that is the one
-/// place a walked suite checks less than its sampled twin.** It asks what
-/// fraction of a *budget* produced distinct hash values, which is a statistic
-/// about draws; over a walk the same question has an exact answer that this
-/// entry does not compute. `walkedHashableOmitsOnlyTheDistributionLaw` pins the
-/// difference so it stays a decision rather than a drift.
+/// place a walked suite checks less than its sampled twin.** It judges how the
+/// hashes of a whole sample spread out; over a walk the same question has an
+/// exact answer that this entry does not compute.
+/// `walkedHashableOmitsOnlyTheDistributionLaw` pins the difference so it stays
+/// a decision rather than a drift.
 @discardableResult
 public func checkHashablePropertyLaws<Value: Hashable & Sendable>(
     for _: Value.Type = Value.self,
@@ -126,11 +126,15 @@ private func checkStabilityWithinProcess<Value: Hashable & Sendable>(
     )
 }
 
-// Threshold of 0.10: a generator producing fewer than 10% unique hashes across
-// the trial budget signals a degenerate distribution. The ratio matches the
-// PRD §4.6 "hash distribution sanity" intent without claiming statistical
-// rigor — this is Heuristic tier. Aggregate-mode (kit-side loop): the
-// PropertyBackend protocol intentionally doesn't model whole-budget laws.
+/// Fails when the different values drawn give fewer than a tenth as many hashes.
+/// The tenth has no statistical meaning; the law is Heuristic.
+///
+/// The hashes are compared with the number of different *values*, not with the
+/// number of trials: three cases can't give more than three hashes, however
+/// often they are drawn (issue #179).
+///
+/// This judges a whole budget at once, which `PropertyBackend` deliberately
+/// doesn't model, so the loop is the kit's own.
 private func checkDistribution<Value: Hashable & Sendable, Shrinker: SendableSequenceType>(
     generator: Generator<Value, Shrinker>,
     options: LawCheckOptions,
@@ -143,27 +147,22 @@ private func checkDistribution<Value: Hashable & Sendable, Shrinker: SendableSeq
         options: options,
         observation: AggregateDriver.Observation(coverageAccumulator: accumulator)
     ) { rng, count in
-        var hashes = Set<Int>()
+        var spread = HashSpread<Value>(draws: count)
         var lastSample: Value?
         for _ in 0..<count {
             let sample = generator.run(using: &rng)
             lastSample = sample
-            hashes.insert(sample.hashValue)
+            spread.record(sample)
             if let coverage, let accumulator {
                 let buckets = coverage.classify(sample)
                 accumulator.record(classes: buckets.classes, boundaries: buckets.boundaries)
             }
         }
-        let denominator = max(count, 1)
-        let uniqueRatio = Double(hashes.count) / Double(denominator)
-        if uniqueRatio < 0.10 {
-            let sampleStr = lastSample.map { "\($0)" } ?? "<no samples>"
-            let ratioStr = String(format: "%.3f", uniqueRatio)
-            return .failed(
-                counterexample: "\(count) samples produced only \(hashes.count) unique "
-                    + "hashValues (ratio \(ratioStr)); last sample: \(sampleStr)"
-            )
-        }
-        return .passed
+        guard let crowding = spread.crowding() else { return .passed }
+        let sampleStr = lastSample.map { "\($0)" } ?? "<no samples>"
+        return .failed(
+            counterexample: "\(count) samples produced only \(crowding.hashes) unique hashValues, and at least "
+                + "\(crowding.sharingOne) different values share one; last sample: \(sampleStr)"
+        )
     }
 }

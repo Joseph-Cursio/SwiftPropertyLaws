@@ -188,6 +188,10 @@ Requires a clean working tree.
 | `macro-does-not-bound-integers` | derived-integer-range | killed | `semigroupConformanceEmitsPeerSuite` |
 | `discovery-does-not-bound-parts` | derived-integer-range | killed | `integersInATypeThatAdds` |
 | `scaffold-does-not-bound-integers` | derived-integer-range | killed | `boundsTheIntegersOfATypeThatAdds` |
+| `distribution-counts-draws` | hash-distribution | killed | `fewValues` |
+| `distribution-counts-nan-as-values` | hash-distribution | killed | `notEqualToThemselves` |
+| `distribution-never-reports` | hash-distribution | killed | `constantHash` |
+| `distribution-compares-every-pair` | hash-distribution | killed | `fewComparisons` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -470,3 +474,7 @@ test run, and most of the others leave part of a type unbounded. No law notices
 those until a type with that shape is checked. `integers-bounded-in-every-type`,
 `semilattice-counts-as-adding` and `floating-point-counts-as-adding` err the
 other way: every check still passes, on small values only.
+
+**`hash-distribution` guards what `Hashable.distribution` compares** (issue #179).
+Two of its mutants report a correct type and one lets a hash that is always the same
+pass. `distribution-compares-every-pair` changes no verdict, only the cost.

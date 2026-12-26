@@ -61,14 +61,26 @@ Feature: Checking a set of laws once for each value in a list
         | Collection.indexValidity    | passes | 25     | 5 of 5  |
         | Collection.nonMutation      | passes | 25     | 5 of 5  |
 
-    # Hashable.distribution fails for all three customers, because it sees a single value each time. It is Heuristic, so
-    # it only warns, once for each.
+    # Every place in one aisle has the same hash, so Hashable.distribution fails for all three aisles. It is Heuristic,
+    # so it only warns, once for each.
     Scenario: A failure that only warns doesn't stop the check
+      Given the type:
+        """swift
+        struct WarehousePlace: Hashable {
+            let aisle: Int
+            let shelf: Int
+
+            func hash(into hasher: inout Hasher) {
+                hasher.combine(aisle)
+            }
+        }
+        """
       When this check runs:
         """swift
-        let customers = Every.elements("customer", in: ["Ana", "Ben", "Cy"])
-        return try await checkEveryCarrier(of: customers) { customer, options in
-            try await checkHashablePropertyLaws(using: Gen.always(customer), options: options, laws: .ownOnly)
+        let aisles = Every.elements("aisle", in: [1, 2, 3])
+        return try await checkEveryCarrier(of: aisles) { aisle, options in
+            let places = Gen<Int>.int(in: 0 ... 1_000).map { WarehousePlace(aisle: aisle, shelf: $0) }
+            return try await checkHashablePropertyLaws(using: places, options: options, laws: .ownOnly)
         }
         """
       Then the check only warns about these laws:
@@ -81,7 +93,7 @@ Feature: Checking a set of laws once for each value in a list
         | Hashable.equalityConsistency    | Strict       | passes | 3 of 3  |
         | Hashable.stabilityWithinProcess | Conventional | passes | 3 of 3  |
         | Hashable.distribution           | Heuristic    | fails  | 3 of 3  |
-      And the counterexample to "Hashable.distribution" mentions "customer=Ana — "
+      And the counterexample to "Hashable.distribution" mentions "aisle=1 — "
 
     # Two places can't show three in a row, so transitivity only warns there. With three, this order is a loop: the last
     # place comes before the first.
