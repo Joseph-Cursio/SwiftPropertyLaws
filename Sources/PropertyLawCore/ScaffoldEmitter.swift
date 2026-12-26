@@ -16,17 +16,19 @@ public enum ScaffoldEmitter {
     /// scaffolded at all — no known constructor (external/opaque types,
     /// classes/actors, empty types). `resolve` is the same whole-module
     /// resolver the complete path uses; nested types that *do* derive are
-    /// inlined, the rest become placeholders.
+    /// inlined, the rest become placeholders. `integers` is as for
+    /// `DerivationStrategist.strategy(for:resolve:emissionSite:integers:)`.
     public static func stub(
         for shape: TypeShape,
-        resolve: DerivationStrategist.CustomTypeResolver = { _ in nil }
+        resolve: DerivationStrategist.CustomTypeResolver = { _ in nil },
+        integers: IntegerRange = .full
     ) -> String? {
         let holeFilling: DerivationStrategist.CustomTypeResolver = { name in
             resolve(name) ?? DerivationStrategist.ComposedGenerator(
                 plan: .hole(typeName: name, reason: "no generator could be derived")
             )
         }
-        let strategy = DerivationStrategist.strategy(for: shape, resolve: holeFilling)
+        let strategy = DerivationStrategist.strategy(for: shape, resolve: holeFilling, integers: integers)
         // No constructor to lift through → not scaffoldable (manual `gen()`).
         if case .todo = strategy { return nil }
         let body = GeneratorExpressionEmitter.expression(typeName: shape.name, strategy: strategy)

@@ -14,6 +14,12 @@ public extension Gen where Value: FixedWidthInteger & SignedInteger & Sendable {
     /// against `Int` / `Int32` / `Int64` — the unbounded `Gen<Int>.int()`
     /// default produces values that overflow under triple multiplication on
     /// most random samples, masking real signal in spurious trap-time noise.
+    /// `@PropertyLawSuite` and the discovery plugin use it for the integers in a
+    /// type that does arithmetic.
+    ///
+    /// It leaves room for three values multiplied. A type that multiplies more
+    /// at once, such as a fraction compared by cross-multiplying, needs a
+    /// smaller range.
     static func boundedForArithmetic() -> Generator<Value, Shrink.Integer<Value>> {
         let bound = Value(1) << (Value.bitWidth / 4)
         return value(in: -bound ... bound)

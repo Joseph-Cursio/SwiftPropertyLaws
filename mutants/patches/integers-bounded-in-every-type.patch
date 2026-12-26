@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/IntegerRange.swift b/Sources/PropertyLawCore/IntegerRange.swift
+index a791214..5b2f4f1 100644
+--- a/Sources/PropertyLawCore/IntegerRange.swift
++++ b/Sources/PropertyLawCore/IntegerRange.swift
+@@ -25,7 +25,7 @@ public enum IntegerRange: Sendable, Hashable {
+     /// It never widens again on the way in: a price in a cart that adds is
+     /// added too, though the price's own type declares only `Equatable`.
+     func inside(_ shape: TypeShape) -> Self {
+-        self == .boundedInTypesThatAdd && shape.doesArithmetic ? .bounded : self
++        self == .boundedInTypesThatAdd ? .bounded : self
+     }
+ }
+ 

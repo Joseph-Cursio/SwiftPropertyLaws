@@ -5,11 +5,14 @@ extension DerivationStrategist {
     /// Each parameter's generator, or `nil` when any parameter has none.
     static func derivedArguments(
         _ initializer: InitializerSignature,
-        resolve: CustomTypeResolver
+        resolve: CustomTypeResolver,
+        integers: IntegerRange
     ) -> [InitArgument]? {
         var arguments: [InitArgument] = []
         for parameter in initializer.parameters {
-            guard let resolved = composedGenerator(forTypeName: parameter.typeName, resolve: resolve) else {
+            guard let resolved = composedGenerator(
+                forTypeName: parameter.typeName, integers: integers, resolve: resolve
+            ) else {
                 return nil
             }
             let composed = narrowedByLabel(resolved, label: parameter.label, typeName: parameter.typeName)

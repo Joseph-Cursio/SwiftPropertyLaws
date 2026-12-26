@@ -166,6 +166,22 @@ Requires a clean working tree.
 | `carrier-walk-drops-passes-beside-a-failure` | carrier-walk | killed | `aWalkThatGoesOn` |
 | `carrier-refusal-hides-a-refutation` | carrier-walk | killed | `aRefusalBeforeAFailure` |
 | `violation-trusts-an-incomplete-list` | enforcement-reporting | killed | `anIncompleteList` |
+| `integers-in-a-type-that-adds-are-full` | derived-integer-range | killed | `EndToEndMonoidPropertyLawTests` |
+| `integers-bounded-in-every-type` | derived-integer-range | killed | `everyInteger` |
+| `semilattice-counts-as-adding` | derived-integer-range | killed | `combinations` |
+| `floating-point-counts-as-adding` | derived-integer-range | killed | `combinations` |
+| `strideable-does-not-count-as-adding` | derived-integer-range | killed | `EndToEndDayPropertyLawTests` |
+| `parts-of-a-type-that-adds-are-full` | derived-integer-range | killed | `partsOfTheRoot` |
+| `type-that-adds-is-full-inside-another` | derived-integer-range | killed | `partsOfANestedTypeThatAdds` |
+| `generator-kept-by-name-alone` | derived-integer-range | killed | `nestedInATypeThatAdds` |
+| `alias-kept-by-name-alone` | derived-integer-range | killed | `aliasInATypeThatAdds` |
+| `parts-of-an-alias-are-full` | derived-integer-range | killed | `aliasForAStruct` |
+| `recursive-helpers-share-a-name` | derived-integer-range | killed | `recursion` |
+| `collection-initializer-draws-every-integer` | derived-integer-range | killed | `initializers` |
+| `enum-payload-draws-every-integer` | derived-integer-range | killed | `enumPayload` |
+| `macro-does-not-bound-integers` | derived-integer-range | killed | `semigroupConformanceEmitsPeerSuite` |
+| `discovery-does-not-bound-parts` | derived-integer-range | killed | `integersInATypeThatAdds` |
+| `scaffold-does-not-bound-integers` | derived-integer-range | killed | `boundsTheIntegersOfATypeThatAdds` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -437,3 +453,10 @@ square of the length, and their tests count how often the storage moves.
 directions: a lost field passes, or an unchanged one is reported.
 `nan-search-follows-a-circle` overflows the stack, so it ends the test run instead of
 failing its test by name.
+
+**`derived-integer-range` guards how large the integers in a derived generator
+are.** Two of its mutants bring the crash of issue #140 back and end their own
+test run, and most of the others leave part of a type unbounded. No law notices
+those until a type with that shape is checked. `integers-bounded-in-every-type`,
+`semilattice-counts-as-adding` and `floating-point-counts-as-adding` err the
+other way: every check still passes, on small values only.

@@ -10,13 +10,21 @@ enum ScaffoldFileEmitter {
     /// The scaffold file text, or `nil` when nothing is scaffoldable (every
     /// type either fully derives or has no constructor to lift through).
     static func emit(map: ConformanceMap) -> String? {
-        let resolver = GeneratorResolver(types: Array(map.shapesByName.values), aliases: map.aliases)
+        let resolver = GeneratorResolver(
+            types: Array(map.shapesByName.values),
+            aliases: map.aliases,
+            integers: .boundedInTypesThatAdd
+        )
         var stubs: [String] = []
         // `entries` is already sorted by type name → deterministic output.
         for entry in map.entries {
             guard case .todo = entry.derivationStrategy,
                   let shape = map.shapesByName[entry.typeName],
-                  let stub = ScaffoldEmitter.stub(for: shape, resolve: resolver.resolve(within: shape.name))
+                  let stub = ScaffoldEmitter.stub(
+                      for: shape,
+                      resolve: resolver.resolve(within: shape.name),
+                      integers: .boundedInTypesThatAdd
+                  )
             else { continue }
             stubs.append(stub)
         }

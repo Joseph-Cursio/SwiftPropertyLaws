@@ -40,6 +40,29 @@ struct ScaffoldFileEmitterTests {
         #expect(scaffold.contains("1 type(s) partially derived"))
     }
 
+    /// The scaffold becomes the type's own `gen()`, so its integers are bounded like a derived one's.
+    /// `Total` adds only by an extension, and `Part` only as a part of it.
+    @Test func boundsTheIntegersOfATypeThatAdds() throws {
+        let dir = try makeFixtureDir([
+            "Models.swift": """
+                struct Part: Equatable { let size: Int }
+                struct Total: Equatable { let count: Int; let part: Part; let widget: Widget }
+                struct Label: Equatable { let count: Int; let part: Part; let widget: Widget }
+                """,
+            "Total+Monoid.swift": "extension Total: Monoid {}",
+        ])
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+
+        let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
+        let scaffold = try #require(ScaffoldFileEmitter.emit(map: map))
+
+        #expect(scaffold.contains("""
+            zip(Gen<Int>.boundedForArithmetic(), Gen<Int>.boundedForArithmetic().map { Part(size: $0) }, \
+            <#Generator<Widget>#>)
+            """))
+        #expect(scaffold.contains("zip(Gen<Int>.int(), Gen<Int>.int().map { Part(size: $0) }, <#Generator<Widget>#>)"))
+    }
+
     /// A slot typed with a bare nested name is filled, not left as a hole: the
     /// stub's members are read from inside the type that declares them.
     @Test func fillsANestedMemberFromTheTypesOwnScope() throws {

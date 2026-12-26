@@ -36,6 +36,34 @@ struct ScannerSignalTests {
         map.entries.first { $0.typeName == typeName }?.derivationStrategy
     }
 
+    // MARK: - Integers in a type that adds
+
+    /// Issue #140. The conformance is in another file, `Line` is only a part of `Basket`, and
+    /// `Order` holds the same `Line` without adding it.
+    @Test("the integers in a type that adds are bounded, and in no other")
+    func integersInATypeThatAdds() {
+        let map = scan([
+            "Basket.swift": """
+            struct Line: Equatable { let amount: Int }
+            struct Basket: Equatable { let tip: UInt8?; let line: Line }
+            struct Order: Equatable { let tip: UInt8?; let line: Line }
+            """,
+            "Basket+Monoid.swift": "extension Basket: Monoid {}",
+        ])
+        func generators(of type: String) -> [String]? {
+            guard case .memberwiseArbitrary(let members) = strategy(of: type, in: map) else { return nil }
+            return members.map(\.generatorExpression)
+        }
+        #expect(generators(of: "Basket") == [
+            "Gen<UInt8>.boundedForArithmetic().optional",
+            "Gen<Int>.boundedForArithmetic().map { Line(amount: $0) }",
+        ])
+        #expect(generators(of: "Order") == [
+            "Gen<UInt8>.uint8().optional", "Gen<Int>.int().map { Line(amount: $0) }",
+        ])
+        #expect(generators(of: "Line") == ["Gen<Int>.int()"])
+    }
+
     // MARK: - let with a value
 
     /// The memberwise initializer has no parameter for one, and a `private` one

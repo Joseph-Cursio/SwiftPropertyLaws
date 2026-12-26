@@ -335,7 +335,8 @@ extension DerivationStrategist {
     static func initializerBasedStrategy(
         for shape: TypeShape,
         resolve: CustomTypeResolver = { _ in nil },
-        emissionSite: EmissionSite = .separateFile
+        emissionSite: EmissionSite = .separateFile,
+        integers: IntegerRange = .full
     ) -> DerivationStrategy? {
         // A class that declares `Sendable` derives the same way: every draw calls the initializer,
         // so each trial gets a fresh instance. `Sendable` is the condition because
@@ -344,11 +345,11 @@ extension DerivationStrategist {
         guard shape.kind == .struct || shape.isSendableClass else { return nil }
         for (index, initializer) in shape.initializers.enumerated() {
             guard !isDeclined(initializer, in: shape, from: emissionSite),
-                  let arguments = derivedArguments(initializer, resolve: resolve) else { continue }
+                  let arguments = derivedArguments(initializer, resolve: resolve, integers: integers) else { continue }
             let later = shape.initializers.dropFirst(index + 1)
             if let collection = collectionAlternative(to: initializer, among: later),
                !isDeclined(collection, in: shape, from: emissionSite),
-               let collectionArguments = derivedArguments(collection, resolve: resolve) {
+               let collectionArguments = derivedArguments(collection, resolve: resolve, integers: integers) {
                 return .initializerBased(arguments: collectionArguments)
             }
             return .initializerBased(arguments: arguments)

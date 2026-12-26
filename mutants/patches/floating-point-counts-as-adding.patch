@@ -1,0 +1,14 @@
+diff --git a/Sources/PropertyLawCore/IntegerRange.swift b/Sources/PropertyLawCore/IntegerRange.swift
+index a791214..2c05ab9 100644
+--- a/Sources/PropertyLawCore/IntegerRange.swift
++++ b/Sources/PropertyLawCore/IntegerRange.swift
+@@ -52,8 +52,7 @@ extension KnownProtocol {
+     /// `Strideable` counts: the standard library's default `<` and `==` for it
+     /// subtract, through `distance(to:)`.
+     package static func doArithmetic(_ protocols: Set<Self>) -> Bool {
+-        protocols.isDisjoint(with: [.floatingPoint, .binaryFloatingPoint])
+-            && !mostSpecific(in: protocols).isDisjoint(with: arithmetic)
++        !mostSpecific(in: protocols).isDisjoint(with: arithmetic)
+     }
+ 
+     private static let arithmetic: Set<Self> = [

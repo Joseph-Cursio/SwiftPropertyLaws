@@ -82,7 +82,8 @@ extension DerivationStrategist {
     /// `oneOf` must cover every case).
     static func enumCasesStrategy(
         for shape: TypeShape,
-        resolve: CustomTypeResolver = { _ in nil }
+        resolve: CustomTypeResolver = { _ in nil },
+        integers: IntegerRange = .full
     ) -> DerivationStrategy? {
         guard shape.kind == .enum else { return nil }
         guard !shape.enumCases.isEmpty else { return nil }
@@ -92,7 +93,9 @@ extension DerivationStrategist {
             guard enumCase.associatedValues.count <= memberwiseArityLimit else { return nil }
             var arguments: [InitArgument] = []
             for value in enumCase.associatedValues {
-                guard let composed = composedGenerator(forTypeName: value.typeName, resolve: resolve) else {
+                guard let composed = composedGenerator(
+                    forTypeName: value.typeName, integers: integers, resolve: resolve
+                ) else {
                     return nil
                 }
                 arguments.append(InitArgument(

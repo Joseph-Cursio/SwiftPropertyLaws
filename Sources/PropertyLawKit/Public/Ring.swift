@@ -43,6 +43,10 @@
 ///     static func negate(_ v: IntMod5) -> IntMod5 {
 ///         IntMod5(value: (5 - v.value) % 5)
 ///     }
+///     // A derived generator would also draw 5, -1 and so on, which break the laws.
+///     static func gen() -> Generator<IntMod5, some SendableSequenceType> {
+///         Gen<Int>.int(in: 0...4).map { IntMod5(value: $0) }
+///     }
 /// }
 /// ```
 ///
