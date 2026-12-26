@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift b/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalTreeToken.swift
+@@ -67,7 +67,7 @@
+                 finished.append(.dictionary(Dictionary(entries) { _, last in last }))
+             }
+         }
+-        guard let tree = finished.first, finished.count == 1 else {
++        guard let tree = finished.first else {
+             throw MinimalDecodingError(description: "damaged bytes: expected one value, found \(finished.count)")
+         }
+         return tree

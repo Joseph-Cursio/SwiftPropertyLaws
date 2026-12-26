@@ -131,6 +131,32 @@ struct MinimalCodableTests {
         #expect(try codec.decode(codec.encode(original)) == original)
     }
 
+    private struct Reading: Codable, Equatable, Sendable {
+        var double: Double
+        var float: Float
+        /// Text that looks like the number must stay text.
+        var text: String
+    }
+
+    /// JSON has no such numbers (issue #184). The tree does, and the codec's bytes are only its transport.
+    @Test("Numbers that JSON can't hold come back", arguments: [
+        Double.infinity, -.infinity, .greatestFiniteMagnitude, .leastNonzeroMagnitude,
+    ])
+    func numbersOutsideJSON(number: Double) throws {
+        let codec = CodableCodec<Reading>.minimal
+        let original = Reading(double: number, float: Float(number), text: "\(number)")
+        #expect(try codec.decode(codec.encode(original)) == original)
+    }
+
+    @Test("NaN comes back as NaN")
+    func nanRoundTrips() throws {
+        let codec = CodableCodec<Reading>.minimal
+        let restored = try codec.decode(codec.encode(Reading(double: .nan, float: .nan, text: "nan")))
+        #expect(restored.double.isNaN)
+        #expect(restored.float.isNaN)
+        #expect(restored.text == "nan")
+    }
+
     // MARK: - Plugged into the existing law suite
 
     /// The payoff: the kit's own Codable law, run through an encoder that does not convert

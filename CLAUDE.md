@@ -14,19 +14,56 @@ What a later change must not undo:
 
 The costs: a type that wraps with `&+` or takes a `max`, and isn't a `Semilattice`, is bounded for nothing. An 8-bit or 16-bit type that adds has so few values now that `Hashable.distribution` may warn. A type that multiplies more than three values still traps.
 
-Tests: `ArithmeticProtocolTests`, `BoundedIntegerDerivationTests`, `BoundedForArithmeticTests`, `ArithmeticOverflowTests` (the documentation's examples, compiled and run), and a rule in `generators.feature`. 14 mutants in a new `derived-integer-range` shape, all killed. 1,643 tests in all.
+Tests: `ArithmeticProtocolTests`, `BoundedIntegerDerivationTests`, `BoundedForArithmeticTests`, `ArithmeticOverflowTests` (the documentation's examples, compiled and run), and a rule in `generators.feature`. 14 mutants in a new `derived-integer-range` shape, all killed. 1,654 tests in all.
 
-**A violation says what became of every law, not only the ones that threw (2026-12-25, unreleased).** `PropertyLawViolation.allResults` holds the whole check's results. `results` and the report are unchanged, except in a `.strict` walk whose suite is laxer: they now also name the failures that the suite only warned about. A caller could not tell a law that passed from one that never ran, so SwiftInferProperties kept a fixed failure on record until the whole check passed. `CheckResult.neverRan` is public now, because a law refused for a budget of no trials is a failure that refutes nothing.
+**The `.minimal` codec encodes a long array or a large dictionary in time in line with its length (2026-12-25, 4.15.0).** Each write took the container out of its `EncodedBox` while the box still held it, so it copied everything written before. In a debug build 40,000 numbers took 4 to 5 seconds and 40,000 keys took 9 to 18, longer keys more; they now take about 0.02 and 0.08. What is encoded is the same.
+
+What a later change must not undo:
+- **`EncodedBox.append` and `store` empty the box before they change the container.** The line looks useless, and without it every write copies again.
+
+Tests: `WideContainerTests`, which count how often the storage moves and don't measure time. Two new mutants and two regenerated, all killed. 1,617 tests in all.
+
+**The `.minimal` codec goes about as deep into a nested value as `.json` does (2026-12-25, 4.15.0).** A value that held some 30 to 55 levels of its own type ran out of stack and ended the test run, where `.json` was fine at 100. Two steps of the kit's own called themselves for each level: the codec's bytes were the JSON of the tree's nested `Codable`, and `EncodedBox.value` built the tree. The boxes now become a flat list, `MinimalTreeToken`, which is both what the codec sends and what the tree is built from.
+
+About how many levels pass on a 512 KB stack, the size a task gets, in a Swift 6.4 debug build:
+
+| type | before | now | `.json` |
+|---|---|---|---|
+| struct with an array of itself | 50 | 200 | 170 |
+| indirect enum | 50 | 270 | 250, then it throws |
+| indirect enum with a dictionary of itself | 35 | 145 | 155 |
+| struct with an array of enums that hold it | 25 | 115 | 110 |
+
+What is left is the type's own `init(from:)` and `encode(to:)`, with the kit's containers between the calls.
+
+What a later change must not undo:
+- **Neither direction of `MinimalTreeToken` calls itself,** and the list never nests.
+- **`MinimalCodableValue`'s own `Codable` still nests.** It is public, and a stored tree may use that form, so only the codec changed.
+- **Damaged bytes throw.** A container's count is checked against the values that are there. Not everything odd is refused: of two equal keys the last wins.
+
+The bytes of `.minimal` have a new form, so bytes written by an earlier version don't decode.
+
+Tests: `DeepValueTests`, two of them in a process of their own because the fault ends the process, and a scenario in `codable.feature`. Four new mutants and three regenerated, all killed. A recursive `EncodedBox.value` is not in `mutants/`; put back by hand, it fails `deepEnumComesBack`. Under a thread or address sanitizer the two tests fail whatever the depth, and the address sanitizer needs so much stack that the scenario ends the spec run. 1,601 tests in all.
+
+**The `.minimal` codec carries infinity and NaN (2026-12-25, issue #184, 4.15.0).** Its tree held them, but its bytes are JSON, and a default `JSONEncoder` refuses them. So a correct type that holds infinity failed its round trip under a codec meant to show what JSON hides. They now travel as strings, inside the tree's own `double` or `float` case, so text such as `"inf"` is not mistaken for a number.
+
+What a later change must not undo:
+- **`.json` still refuses them.** That is a fact about JSON that a caller of `.json` wants to know.
+- **A NaN still fails `.strict`,** because it is not equal to itself. `.semantic` can accept it.
+
+Tests: `numbersOutsideJSON` and `nanRoundTrips` in `MinimalCodableTests`, and a scenario in `codable.feature`. One mutant, killed. 1,596 tests in all.
+
+**A violation says what became of every law, not only the ones that threw (2026-12-25, 4.15.0).** `PropertyLawViolation.allResults` holds the whole check's results. `results` and the report are unchanged, except in a `.strict` walk whose suite is laxer: they now also name the failures that the suite only warned about. A caller could not tell a law that passed from one that never ran, so SwiftInferProperties kept a fixed failure on record until the whole check passed. `CheckResult.neverRan` is public now, because a law refused for a budget of no trials is a failure that refutes nothing.
 
 What a later change must not undo:
 - **A violation from `checkEveryCarrier` leaves out the laws that had passed.** The walk stops at the first carrier that throws. `coverage` can't show what was missed: a check that throws on the last carrier keeps later checks from running, and the coverage still says every carrier.
 - **A law that is missing has no verdict.** `init(results:)` sets `allResults` to the failures, so a violation made by hand claims nothing about the rest. `init(results:allResults:)` adds a failure that the full list leaves out: the walk reads only that list, and would pass.
 - **The walk reads `allResults` of what its suite throws.** So when the suite is stricter than the walk and the walk goes on, the laws that passed beside the failure count for that carrier. Before, they were lost.
 
-**The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, unreleased).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
+**The `.minimal` codec keeps what is written into a nested container (2026-12-25, issue #183, 4.15.0).** `MinimalEncoder` gave a nested container storage that its parent never read, and Swift's own `Codable` writes an enum case's values there. So `.card(number: "4242")` encoded as `["card": [:]]`, and a correct type failed its round trip. `superEncoder()` lost a superclass's fields in the same way, `superDecoder()` read the subclass's fields instead, and a second `container(keyedBy:)` on one encoder, as after `super.encode(to: encoder)`, emptied the first.
 
 What a later change must not undo:
-- **The containers share one tree of `EncodedBox`es,** and `value` is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
+- **The containers share one tree of `EncodedBox`es,** and the encoded tree is worked out at the end. Nothing is copied back to a parent, so a nested container can still be written to after its parent has moved on.
 - **`JSONEncoder` decides what is allowed.** Each rule below is what it does, and a stricter one fails a correct type.
 - **The same container asked for twice is the same container,** also over a value that was encoded before, so `PrimitiveEncoding` returns boxes and not a finished tree. A nested container over something of another kind stops the test run.
 - **A later `encode` for a key replaces an earlier one.** A subclass may write over its superclass's key. A type that writes two fields under one key is still reported, because it doesn't come back equal.
@@ -35,7 +72,7 @@ What a later change must not undo:
 
 Tests: `NestedContainerTests` and `SuperclassEncodingTests`, whose types also go through JSON to show that they are correct, and a scenario in `codable.feature`. Nine mutants in a new `minimal-codec` shape, all killed. 1,594 tests in all.
 
-**The report on a law that never ran no longer calls it a pass or offers a seed (2026-12-24, issue #165, unreleased).** With a budget of 0 trials the failure said "this pass tested nothing" and "Replay with seed: AAAA…=", a seed nobody chose. A skipped law's report did the same. `ViolationFormatter` now leaves both lines out for a law that never ran.
+**The report on a law that never ran no longer calls it a pass or offers a seed (2026-12-24, issue #165, 4.15.0).** With a budget of 0 trials the failure said "this pass tested nothing" and "Replay with seed: AAAA…=", a seed nobody chose. A skipped law's report did the same. `ViolationFormatter` now leaves both lines out for a law that never ran.
 
 What a later change must not undo:
 - **`CheckResult.neverRan` says it, not `trials == 0`.** `checkEveryCarrier` adds up every carrier's trials, so a law refused on one carrier only has some. A backend may report a failure in the first trial as 0 trials, and that failure needs its seed. A walk over an empty space has 0 trials too, and its pass did test nothing.
@@ -43,7 +80,7 @@ What a later change must not undo:
 
 Tests: `UnrunLawReportTests`, and a scenario in `tiers_and_enforcement.feature`. Two new mutants and one regenerated, all killed. 1,583 tests in all.
 
-**A space built from a shortened one no longer claims to be whole (2026-12-24, issue #171, unreleased).** `Every.sequences` over a list cut with `prefix` counted only the items kept, so the check reported 7 of 7 cases where there are 13. `Every.product` with a factor cut to nothing reported 0 of 0. Both now carry the full size.
+**A space built from a shortened one no longer claims to be whole (2026-12-24, issue #171, 4.15.0).** `Every.sequences` over a list cut with `prefix` counted only the items kept, so the check reported 7 of 7 cases where there are 13. `Every.product` with a factor cut to nothing reported 0 of 0. Both now carry the full size.
 
 What a later change must not undo:
 - **A new combinator passes `fullCount`,** worked out from its parts' `fullCount`. The default is the number of cases kept.
@@ -51,7 +88,7 @@ What a later change must not undo:
 
 Tests: `ShortenedSpaceTests`, and a scenario in `bounded_spaces.feature`. Two new mutants and one regenerated, all killed. 1,578 tests in all.
 
-**A seed of four zeros no longer hangs a check (2026-12-24, issue #170, unreleased).** `Xoshiro` never leaves an all-zero state, so every draw was 0, and the standard library retries a 0 for ever unless the range's size is a power of two. `Seed.makeXoshiro()` now starts from a fixed other state instead, and the result reports the seed that was used.
+**A seed of four zeros no longer hangs a check (2026-12-24, issue #170, 4.15.0).** `Xoshiro` never leaves an all-zero state, so every draw was 0, and the standard library retries a 0 for ever unless the range's size is a power of two. `Seed.makeXoshiro()` now starts from a fixed other state instead, and the result reports the seed that was used.
 
 What a later change must not undo:
 - **Only the all-zero state is replaced.** Any other seed must go on replaying the draws it always has.
@@ -60,7 +97,7 @@ What a later change must not undo:
 
 Tests: `AllZeroSeedTests`, and a scenario in `replay.feature`. They use ranges of a power of two, so they fail without the fix instead of hanging. One mutant, killed. 1,573 tests in all.
 
-**Each failure is reported once, as the caller's enforcement says (2026-12-24, issue #164, unreleased).** An inherited check reported its own failures as if enforcement were `.default`, and the check that inherits it reported them again: `checkRandomAccessCollectionPropertyLaws` warned five times. A `.strict` call also warned, and its error left out a Conventional failure beside an inherited Strict one. `checkEveryCarrier` did the same.
+**Each failure is reported once, as the caller's enforcement says (2026-12-24, issue #164, 4.15.0).** An inherited check reported its own failures as if enforcement were `.default`, and the check that inherits it reported them again: `checkRandomAccessCollectionPropertyLaws` warned five times. A `.strict` call also warned, and its error left out a Conventional failure beside an inherited Strict one. `checkEveryCarrier` did the same.
 
 What a later change must not undo:
 - **An inherited check returns every result and neither throws nor warns** (`LawCheckOptions.leavesReportingToCaller`). A check nested in another goes through `collectingInheritedLaws`.
@@ -72,7 +109,7 @@ The cost: under `.strict` a suite's first check with any failure throws, so the 
 
 Tests: `InheritedFailureReportTests`, `CarrierFailureReportTests`, and three scenarios in `inherited_laws.feature`. Six new mutants and 14 regenerated, all killed. 1,568 tests in all.
 
-**`checkEveryCarrier` goes on past a failure that only warns (2026-12-24, issue #176, unreleased).** It stopped at any failure, so a Heuristic or Conventional one on an early carrier hid a Strict one on a later carrier, and the check passed. It now stops only at a failure that throws under `options.enforcement`. The owner decided this.
+**`checkEveryCarrier` goes on past a failure that only warns (2026-12-24, issue #176, 4.15.0).** It stopped at any failure, so a Heuristic or Conventional one on an early carrier hid a Strict one on a later carrier, and the check passed. It now stops only at a failure that throws under `options.enforcement`. The owner decided this.
 
 What a later change must not undo:
 - **The stop asks the caller's enforcement** (`MergedCarrierResults.willThrow`), not a fixed `.default`. With `.strict` any failure stops the walk.
@@ -82,7 +119,7 @@ The cost: a suite that warns for every carrier now runs on all of them.
 
 Tests: `CarrierWalkWarningTests`, and two scenarios in `carriers.feature`. Three new mutants and the affected patches regenerated, all killed. 1,552 tests in all.
 
-**`checkEveryCarrier` reports a later carrier's failure as that carrier had it (2026-12-24, issue #173, unreleased).** Only the counterexample and the seed came from the carrier that failed. The tier stayed the first carrier's, so a failure that should only warn threw, and an expected violation after a pass was reported as `passed`. `MergedCarrierResults` now takes the whole result from one carrier and adds up what was counted.
+**`checkEveryCarrier` reports a later carrier's failure as that carrier had it (2026-12-24, issue #173, 4.15.0).** Only the counterexample and the seed came from the carrier that failed. The tier stayed the first carrier's, so a failure that should only warn threw, and an expected violation after a pass was reported as `passed`. `MergedCarrierResults` now takes the whole result from one carrier and adds up what was counted.
 
 What a later change must not undo:
 - **What was found comes from one carrier:** outcome, tier, seed, environment, shrinking. **How much was checked is a total:** trials, applications, pairs, near-misses (each names its carrier, and the failing carrier's come first) and coverage hints, also when a carrier fails. An unpooled trial counts as a pair when another carrier pooled its draws.
@@ -93,7 +130,7 @@ Not changed: a law skipped for one carrier only is reported as the first carrier
 
 Tests: `MergedCarrierResultsTests`. Four new mutants and one regenerated, all killed. 1,546 tests in all.
 
-**A failure found by drawing from a space prints its seed (2026-12-24, issue #172, unreleased).** The formatter took any result with a `coverage` for a walk, so `checkSampledCases`, every `sampling:` entry and `checkEveryCarrier` reported a random failure as a "Deterministic walk", with no seed. `CheckResult.caseSelection` (internal) now says how the cases were chosen: `.walked`, `.drawn` or `.walkedCarriers`. A drawn result's header reads `1 trials, 1 of 1000000 cases drawn`.
+**A failure found by drawing from a space prints its seed (2026-12-24, issue #172, 4.15.0).** The formatter took any result with a `coverage` for a walk, so `checkSampledCases`, every `sampling:` entry and `checkEveryCarrier` reported a random failure as a "Deterministic walk", with no seed. `CheckResult.caseSelection` (internal) now says how the cases were chosen: `.walked`, `.drawn` or `.walkedCarriers`. A drawn result's header reads `1 trials, 1 of 1000000 cases drawn`.
 
 What a later change must not undo:
 - **`coverage` does not mean a walk.** Ask `isDeterministicWalk`.
@@ -102,21 +139,21 @@ What a later change must not undo:
 
 Tests: `RandomCaseReportingTests`, two of which replay the seed the report prints. Two mutants, killed; three patches regenerated. 1,532 tests in all.
 
-**`let x, y: Int` records both properties (2026-12-24, issue #137, unreleased).** The syntax tree puts the shared annotation on the last binding only, so `MemberBlockInspector.storedMembers` dropped the others, and the macro and the discovery plugin both derived `Point(y:)`, which does not compile. `writtenTypes(of:)` now gives a binding with no annotation and no value the next written type.
+**`let x, y: Int` records both properties (2026-12-24, issue #137, 4.15.0).** The syntax tree puts the shared annotation on the last binding only, so `MemberBlockInspector.storedMembers` dropped the others, and the macro and the discovery plugin both derived `Point(y:)`, which does not compile. `writtenTypes(of:)` now gives a binding with no annotation and no value the next written type.
 
 What a later change must not undo:
 - **A binding with its own value ends the run.** In `var title = "", count: Int`, `title` is a `String`, not an `Int`. It still has no written type, so it is still not recorded (issue #138).
 
 Tests: `EndToEndSharedType.swift` (compiling it is the proof) and two in `StoredMemberRecognitionTests`. One mutant, killed. The one that records only the last property is not in `mutants/`: it stops `EndToEndSharedType.swift` compiling, and the runner scores a build failure as `error`. 1,525 tests in all.
 
-**`.binaryFloatingPoint(.radix2Constraint)` and `.stringProtocol(.utf8ViewInvariance)` name their laws (2026-12-24, issue #190, unreleased).** The two enum cases were cut short at the digit, `radix` and `utf`, so a suppression that used one matched nothing and the law still ran, and `isKnownLawName` said `false` for both real names. The short names remain as deprecated static members. They compile and now suppress the law, but the raw values `"radix"` and `"utf"` are gone.
+**`.binaryFloatingPoint(.radix2Constraint)` and `.stringProtocol(.utf8ViewInvariance)` name their laws (2026-12-24, issue #190, 4.15.0).** The two enum cases were cut short at the digit, `radix` and `utf`, so a suppression that used one matched nothing and the law still ran, and `isKnownLawName` said `false` for both real names. The short names remain as deprecated static members. They compile and now suppress the law, but the raw values `"radix"` and `"utf"` are gone.
 
 What a later change must not undo:
 - **A law enum's raw value is the law name its suite emits.** The two are written by hand in different files, and nothing but a test compares them. A comparison of every law name in `Sources/PropertyLawKit` with the exported ones now finds no difference either way.
 
 Tests: `exportedVocabularyCoversLawNamesWithADigit`, two in `SuppressionTests` that skip every case of each enum, and `theShortenedNamesNameTheRealLaws`. One mutant, in a new `law-vocabulary` shape. 1,522 tests in all.
 
-**A `let` that already has a value is no longer passed to the memberwise initializer (2026-12-24, unreleased).** Swift's initializer has no parameter for `let version: Int = 1`, and that `let` does not narrow its access. `MemberBlockInspector.storedMembers`, which the macro and the discovery tool share, recorded it anyway. So the derived call was `Versioned(version:count:)`, which does not compile, and a `private` one made the type decline a generator. A type whose only members are such `let`s is now built as `T()`.
+**A `let` that already has a value is no longer passed to the memberwise initializer (2026-12-24, 4.15.0).** Swift's initializer has no parameter for `let version: Int = 1`, and that `let` does not narrow its access. `MemberBlockInspector.storedMembers`, which the macro and the discovery tool share, recorded it anyway. So the derived call was `Versioned(version:count:)`, which does not compile, and a `private` one made the type decline a generator. A type whose only members are such `let`s is now built as `T()`.
 
 What a later change must not undo:
 - **A `var` with a default value is still recorded.** It is a parameter, and a generator that leaves it out never varies it.

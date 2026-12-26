@@ -1,12 +1,12 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -106,7 +106,7 @@
-     /// write over what its superclass wrote.
-     private func store(_ encoded: EncodedBox, for key: any CodingKey) {
-         var entries = entries
--        entries[key.stringValue] = encoded
-+        if entries[key.stringValue] == nil { entries[key.stringValue] = encoded }
-         box.content = .dictionary(entries)
+@@ -57,7 +57,7 @@
+             preconditionFailure("MinimalEncoder: keyed container over a non-dictionary")
+         }
+         content = .unwritten
+-        entries[key] = entry
++        if entries[key] == nil { entries[key] = entry }
+         content = .dictionary(entries)
      }
- 
+ }

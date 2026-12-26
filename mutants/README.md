@@ -154,6 +154,13 @@ Requires a clean working tree.
 | `minimal-super-decoder-reads-the-subclass` | minimal-codec | killed | `superclass` |
 | `minimal-first-write-for-a-key-wins` | minimal-codec | killed | `keyWrittenTwice` |
 | `minimal-nothing-written-is-null` | minimal-codec | killed | `writingNothing` |
+| `minimal-codec-refuses-infinity` | minimal-codec | killed | `numbersOutsideJSON` |
+| `minimal-codec-bytes-nest` | minimal-codec | killed | `bytesDoNotNest` |
+| `minimal-codec-reverses-arrays` | minimal-codec | killed | `containersKeepTheirContents` |
+| `minimal-codec-accepts-damaged-bytes` | minimal-codec | killed | `damagedBytes` |
+| `minimal-codec-accepts-a-wrong-count` | minimal-codec | killed | `damagedBytes` |
+| `minimal-array-copied-for-each-item` | minimal-codec | killed | `arrayGrowsInPlace` |
+| `minimal-dictionary-copied-for-each-entry` | minimal-codec | killed | `dictionaryGrowsInPlace` |
 | `violation-lists-only-the-failures` | enforcement-reporting | killed | `everyLawIsThere` |
 | `carrier-violation-claims-the-passes` | carrier-walk | killed | `aWalkThatStoppedAtTheEnd` |
 | `carrier-walk-drops-passes-beside-a-failure` | carrier-walk | killed | `aWalkThatGoesOn` |
@@ -431,10 +438,13 @@ written twice, where its suite emits it and as a case of its law enum. When the
 two differ, a suppression that uses the case matches nothing and says nothing.
 The mutant brings back one of the two names that were cut short until issue #190.
 
-**`minimal-codec` guards what `MinimalEncoder` keeps.** Each mutant drops part of
-what a type wrote, or reads it from the wrong place. No law of the kit notices:
-the codec is what a law compares with, so a correct type is reported instead
-(issue #183).
+**`minimal-codec` guards what the `.minimal` codec keeps.** Each mutant drops part
+of what a type wrote, reads it from the wrong place, or fails to carry it. No law
+of the kit notices: the codec is what a law compares with, so a correct type is
+reported instead (issues #183 and #184). `minimal-codec-bytes-nest` ends the test
+run on a deep value, so its test compares how deeply the bytes nest instead. The two
+`copied-for-each` mutants lose nothing. They bring back a cost that grew with the
+square of the length, and their tests count how often the storage moves.
 
 **`derived-integer-range` guards how large the integers in a derived generator
 are.** Two of its mutants bring the crash of issue #140 back and end their own

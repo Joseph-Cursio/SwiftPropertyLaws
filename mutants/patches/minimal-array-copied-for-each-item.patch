@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -46,7 +46,6 @@
+         guard case var .array(items) = content else {
+             preconditionFailure("MinimalEncoder: unkeyed container over a non-array")
+         }
+-        content = .unwritten
+         items.append(item)
+         content = .array(items)
+     }
