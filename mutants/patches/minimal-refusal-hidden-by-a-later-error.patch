@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -340,7 +340,7 @@
+             refusals.settle(value)
+         } catch {
+             refusals.settle(value)
+-            throw refusals.error ?? error
++            throw error
+         }
+         if let refusal = refusals.error { throw refusal }
+         if case .unwritten = encoder.box.content {

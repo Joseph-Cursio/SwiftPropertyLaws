@@ -1,11 +1,11 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -33,7 +33,6 @@
-     /// Returns whether nothing was lost: something of another kind is replaced.
+@@ -28,6 +28,7 @@
+     /// Returns whether it is one now: something of another kind stays as it is.
      @discardableResult
      func becomeDictionary() -> Bool {
--        if case .dictionary = content { return true }
-         defer { content = .dictionary([:]) }
-         if case .unwritten = content { return true }
-         return false
++        if case .dictionary = content { content = .dictionary([:]) }
+         if case .dictionary = content { return true }
+         guard case .unwritten = content else { return false }
+         content = .dictionary([:])

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -84,7 +84,7 @@
+     /// `hadPending` is what `isPending` was before `value` was encoded. If it was true, the refusal
+     /// belongs to the type that encoded `value`.
+     func settle(_ value: some Encodable, hadPending: Bool = false) {
+-        guard !hadPending, let context = pending else { return }
++        guard let context = pending else { return }
+         pending = nil
+         error = .invalidValue(value, context)
+     }
