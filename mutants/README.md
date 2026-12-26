@@ -163,6 +163,9 @@ Requires a clean working tree.
 | `minimal-dictionary-copied-for-each-entry` | minimal-codec | killed | `dictionaryGrowsInPlace` |
 | `minimal-codec-accepts-a-value-that-writes-nothing` | minimal-codec | killed | `codableCheckFails` |
 | `minimal-single-value-that-writes-nothing-is-refused` | minimal-codec | killed | `allowedInside` |
+| `minimal-single-value-replaces-a-container` | minimal-codec | killed | `afterAContainer` |
+| `minimal-second-single-value-replaces-the-first` | minimal-codec | killed | `afterASingleValue` |
+| `minimal-single-value-refused-after-an-error` | minimal-codec | killed | `afterAnError` |
 | `minimal-single-value-that-throws-counts-as-nothing` | minimal-codec | killed | `keptAfterAnError` |
 | `violation-lists-only-the-failures` | enforcement-reporting | killed | `everyLawIsThere` |
 | `carrier-violation-claims-the-passes` | carrier-walk | killed | `aWalkThatStoppedAtTheEnd` |
@@ -453,9 +456,11 @@ of the kit notices: the codec is what a law compares with, so a correct type is
 reported instead (issues #183 and #184). `minimal-codec-bytes-nest` ends the test
 run on a deep value, so its test compares how deeply the bytes nest instead. The two
 `copied-for-each` mutants lose nothing. They bring back a cost that grew with the
-square of the length, and their tests count how often the storage moves. One errs the other
-way: with `minimal-codec-accepts-a-value-that-writes-nothing`, a type that
-`JSONEncoder` refuses passes its check.
+square of the length, and their tests count how often the storage moves. Three err the other
+way: with `minimal-codec-accepts-a-value-that-writes-nothing`,
+`minimal-single-value-replaces-a-container` or
+`minimal-second-single-value-replaces-the-first`, a type can pass its check although
+`JSONEncoder` refuses it, loses its data or stops the process.
 
 **`field-comparison` guards how one field is compared after a round trip** (issue
 #181), for `.partial(fields:)` and for the near-misses. Its mutants go wrong in both

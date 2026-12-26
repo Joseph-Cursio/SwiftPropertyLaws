@@ -13,17 +13,25 @@ What a later change must not undo:
 
 The costs: a poor hash now costs up to 100 calls of `==` for each draw, where the law made none before. Up to a tenth of the draws can be in memory at once for a good hash, and up to 100 values per hash for a poor one. A constant hash passes while ten or fewer different values are drawn. A generator that only makes one value is no longer reported by this law, which had caught that by accident.
 
-Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-distribution` shape, all killed. 1,681 tests in all, counting the six that run the specs.
+Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-distribution` shape, all killed. 1,691 tests in all, counting the six that run the specs.
+
+**The `.minimal` codec says so when a type encodes a single value after a container (2026-12-26, unreleased).** The value replaced what the type had written, so its Codable check failed with a decode error that named a missing key and not the cause. `MinimalEncoder` now throws an `EncodingError` that says what to write instead. A second single value is refused in the same way.
+
+What a later change must not undo:
+- **The two are not joined, although the newest `JSONEncoder` joins some.** `Encoder` says that `singleValueContainer()` must not be called after a container. What `JSONEncoder` does then depends on its version: with swift-foundation 6.0 it stops the process, and since then the list of types it drops has changed twice. Joining them was built and taken out: a type that crashes or loses data on another system passed.
+- **A single value may follow one that threw, but only one that had written nothing.** What the first had written is kept, and a fallback can't replace it. From swift-foundation 6.1 on, `JSONEncoder` drops such a fallback, mixes it in, or stops the process.
+- **A container after a single value is still allowed.** A subclass does that after `super.encode(to:)`. It adds to a value that wrote a container of the same kind. Anything else, such as a number, is still replaced with no error, where `JSONEncoder` stops the process.
+
+Tests: `SingleValueTests`. Three new mutants and two regenerated, all killed. 1,680 tests in all.
 
 **The `.minimal` codec refuses a value that writes nothing, as `JSONEncoder` does (2026-12-26, unreleased).** In 4.15.0 such a value encoded as an empty dictionary at the top level too, so a type whose `encode(to:)` does nothing passed its Codable check with `.minimal` and failed it with `.json`. `MinimalEncoder.encode(_:)` now throws `EncodingError.invalidValue`.
 
 What a later change must not undo:
 - **Only the whole value is refused.** Inside an array, a dictionary or a single-value container it is an empty dictionary, and `JSONEncoder` accepts it.
-- **What a value wrote in a single-value container before it threw is kept,** so a type that goes on after the error isn't refused.
-- **A single value still replaces a container written to the same encoder before it,** as in 4.15.0. `JSONEncoder` adds most types to it, but leaves out `[Int]`, `[String]`, `[Double]`, `Data`, `URL` and `Decimal`. Adding them all was tried: a type that loses its `[Int]` in JSON then passed. A fix has to tell these types apart.
+- **What a value wrote in a single-value container before it threw is kept,** so a type that ignores the error and writes nothing more isn't refused. `JSONEncoder` does the same from swift-foundation 6.1 on.
 - **An empty container is something written,** and so is a null. `struct NoFields: Codable {}` must go on passing.
 
-Tests: `WritingNothingTests`, which puts each value through `JSONEncoder` too. Three new mutants, all killed. 1,674 tests in all, counting the six that run the specs.
+Tests: `WritingNothingTests`, which puts most of its values through `JSONEncoder` too. Three new mutants, all killed. 1,674 tests in all, counting the six that run the specs.
 
 **`.partial(fields:)` compares a listed field with `==`, not by the text it prints (2026-12-26, issue #181, unreleased).** A `Date` prints whole seconds, so one that lost its fraction passed. An unchanged `Set` prints in any order, so it was usually reported. The near-misses had the same fault. `FieldComparison` now does both, and a difference the text doesn't show says so: `(they print the same, but are not equal)`.
 

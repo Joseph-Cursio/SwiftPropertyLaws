@@ -141,8 +141,8 @@ Feature: Running a failure again
         | another backend       | backend       |
         | another Swift version | Swift version |
 
-    # The README says a stored seed "doesn't silently re-roll a different test". It still can when the generator or the
-    # kit's version has changed, or Swift from 6.3 to 6.4: none of that is recorded. Should it be?
+    # A stored seed can silently run a different test when the generator or the kit's version has changed, or Swift from
+    # 6.3 to 6.4: none of that is recorded. The README says so. Should it be?
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/168
     @undecided
     Scenario: A changed generator isn't noticed
