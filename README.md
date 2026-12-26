@@ -1,10 +1,10 @@
 # SwiftPropertyLaws
 
-Property-based protocol law checks for Swift's standard-library protocols. Catches semantic conformance bugs the compiler can't.
+Property-based checks that a Swift type keeps the promises of the protocols it conforms to. They catch mistakes the compiler can't, in conformances to the standard library's protocols and to a few of the kit's own.
 
 > This is an experiment in property-based testing. I selected Swift's protocols to start because many have clearly identifiable properties. 
 
-> **Status:** v1.3.0 released — PRD §5.7 Strategy 3 memberwise-Arbitrary generator derivation shipped on top of v1.2's collection-refinements cluster and v1.1's round-trip cluster. 308 tests passing on Swift 6.3, macOS 14+. See [Status](#status) for what's stable.
+> **Status:** released. The [releases page](https://github.com/Joseph-Cursio/SwiftPropertyLaws/releases) says what changed in the newest versions, and [Status](#status) below says what the package doesn't do.
 
 ## The problem
 
@@ -36,37 +36,48 @@ Each is a real production bug class. None is caught by `swift build`.
 
 ## What it covers
 
-| Protocol | Laws |
-|---|---|
-| `Equatable` | reflexivity, symmetry, transitivity, negation consistency |
-| `Hashable` | hash/equality consistency, stability within a process, distribution |
-| `Comparable` | irreflexivity, antisymmetry, transitivity, totality, operator consistency |
-| `Strideable` | distance round-trip, advance round-trip, zero-advance identity, self-distance is zero |
-| `Codable` | round-trip fidelity (`.strict` / `.semantic` / `.partial` modes) |
-| `RawRepresentable` | `T(rawValue: x.rawValue) == x` round-trip |
-| `LosslessStringConvertible` | `T(String(describing: x)) == x` round-trip |
-| `Identifiable` | id stability within a process |
-| `CaseIterable` | exactly-once enumeration |
-| `IteratorProtocol` | termination stability, single-pass yield |
-| `Sequence` | `underestimatedCount` lower bound, multi-pass consistency, `makeIterator()` independence |
-| `Collection` | count consistency, index validity, non-mutation |
-| `BidirectionalCollection` | `index(before:)`/`index(after:)` round-trips both ways, reverse-traversal consistency |
-| `RandomAccessCollection` | distance consistency, offset consistency, negative-offset inversion |
-| `MutableCollection` | `swapAt` swaps values, `swapAt` involution |
-| `RangeReplaceableCollection` | empty-init is empty, remove-at/insert round-trip, `removeAll()` makes empty, `replaceSubrange` applies edit |
-| `SetAlgebra` | union/intersection idempotence + commutativity, empty identity |
-| `AdditiveArithmetic` | addition associativity + commutativity, zero identity, subtraction inverse, self-subtraction is zero |
-| `Numeric` | multiplication associativity + commutativity, multiplicative identity, zero annihilation, left/right distributivity |
-| `SignedNumeric` | negation involution, additive inverse, negation distributes over addition, negate-mutation consistency |
-| `BinaryInteger` | division/multiplication round-trip, remainder bound, self/by-one division, quotient-remainder consistency, bitwise AND/OR/XOR idempotence + commutativity + identity, double-negation, AND distributes over OR, De Morgan, shift-by-zero identity, trailing-zero bit count range |
-| `SignedInteger` | signum consistency |
-| `UnsignedInteger` | non-negative, magnitude is self |
-| `FixedWidthInteger` | bit-width matches type, four reportingOverflow consistency laws, wrapping arithmetic does not trap, min/max bounds reachable, byteSwapped involution, nonzero bit count range |
-| `FloatingPoint` | infinity is infinite, signed-zero equality, additive inverse on finite, next-up/down round-trip, sign matches less-than-zero, absolute value non-negative, plus 5 NaN-domain laws gated by `LawCheckOptions.allowNaN` |
-| `BinaryFloatingPoint` | radix-2 constraint, significand/exponent reconstruction, binade membership, integer-conversion exactness |
-| `StringProtocol` | String-init round-trip, count match across String conversion, isEmpty / count-zero consistency, hasPrefix / hasSuffix empty, lowercased / uppercased idempotence, UTF-8 view invariance |
+**The standard library's protocols.** [PRD §4.3](docs/Protocols/SwiftPropertyLaws%20PRD.md#43-supported-protocol-laws) lists every law.
 
-Inheritance is implicit: `checkComparable…` runs Equatable's laws automatically, `checkStrideable…` runs Comparable's (and transitively Equatable's), `checkCollection…` runs Sequence's and IteratorProtocol's, `checkRandomAccessCollection…` runs the whole `BidirectionalCollection → Collection → Sequence → IteratorProtocol` chain, and the algebraic chain `checkSignedNumeric…` → `checkNumeric…` → `checkAdditiveArithmetic…` runs in linear order. PRD §4.3 is the spec.
+| Protocols | What the laws check |
+|---|---|
+| `Equatable`, `Hashable` | `==` is reflexive, symmetric and transitive. Equal values have equal hashes, a hash stays the same while the program runs, and hashes are spread out. |
+| `Comparable`, `Strideable` | `<` never holds between a value and itself, the order is transitive and total, and the other operators agree with it. `advanced(by:)` and `distance(to:)` undo each other. |
+| `Codable`, `RawRepresentable`, `LosslessStringConvertible` | A value comes back the same from its encoded form, its raw value or its text. `Codable` can also compare only the fields you list, or use an equality of yours. |
+| `Identifiable`, `CaseIterable` | `id` is the same each time it is read. `allCases` has no case twice. |
+| `IteratorProtocol`, `Sequence`, `Collection`, `BidirectionalCollection`, `RandomAccessCollection`, `MutableCollection`, `RangeReplaceableCollection` | An iterator that has ended stays ended. The count, the indices and the iterator agree, in both directions. Swaps, insertions and removals do what they say. |
+| `SetAlgebra` | Union, intersection, subtraction and symmetric difference follow the laws of sets, and each mutating form gives the same result as its non-mutating one. |
+| `AdditiveArithmetic`, `Numeric`, `SignedNumeric`, `BinaryInteger`, `SignedInteger`, `UnsignedInteger`, `FixedWidthInteger` | The laws of arithmetic, division with remainder, bitwise operations, and what is reported on overflow. |
+| `FloatingPoint`, `BinaryFloatingPoint` | Infinity, zero, signs, neighbouring values, and the parts a number is made of. The NaN laws run only with `LawCheckOptions.allowNaN`. |
+| `StringProtocol` | Converting to `String` keeps the content, and changing case twice is the same as once. |
+
+**The kit's own protocols**, for promises the standard library has no protocol for ([PRD §4.9](docs/Protocols/SwiftPropertyLaws%20PRD.md#49-kit-defined-protocols)):
+
+| Protocols | What the laws check | Macro |
+|---|---|---|
+| `Semigroup`, `Monoid`, `CommutativeMonoid`, `Group`, `Semilattice` | `combine(_:_:)` is associative and, depending on the protocol, has an identity, has inverses, is commutative or is idempotent. For types with a `merge` or `union` that isn't `+`. | `@PropertyLawSuite` |
+| `Ring` | An addition and a multiplication that work together. | `@PropertyLawSuite` |
+| `InteractionInvariant`, and five protocols that refine it | A rule about an app's state holds after every action sent to its reducer. | `@InteractionInvariantTests` |
+| `ValueSemantic` | Changing a copy leaves the original alone. | `@ValueSemanticTests` |
+| `StableIdentity` | Changing an object doesn't change its hash or what it equals, so it is safe in a `Set`. | `@StableIdentityTests` |
+| `DefensiveCopy` | A class's `copy()` gives a new, independent object. | `@DefensiveCopyTests` |
+
+**Opt-in products**, kept apart so that your build only includes their dependency if you use them ([PRD §4.10](docs/Protocols/SwiftPropertyLaws%20PRD.md#410-opt-in-products)):
+
+| Product | What it adds | Built on |
+|---|---|---|
+| `PropertyLawAsync` | A check of your own `AsyncSequence` operator on a simulated clock: what it does on cancellation, on failure and when the consumer leaves. Also laws for some of swift-async-algorithms' operators. | swift-async-algorithms |
+| `PropertyLawCollections` | Generators and laws for `Deque`, `OrderedSet`, `Heap` and the other swift-collections types. | swift-collections |
+| `PropertyLawComplex` | A generator for `Complex<Double>` that includes the edge cases. | swift-numerics |
+| `PropertyLawSyntax` | Generators for swift-syntax nodes. | swift-syntax |
+| `PropertyLawMinimalTypes` | Collections that do no more than their protocol asks, for testing generic code, and a `Codable` codec that shows what JSON hides. | nothing more |
+
+`PropertyLawCore` and `PropertyLawSyntaxSupport` are for tools that generate checks.
+
+There are also checks for a comparator that you pass to `sorted(by:)` (`checkStrictWeakOrderingLaws`), and for a law of your own over every case of a small set (`checkEveryCase`).
+
+**Inherited laws run too.** `checkComparable…` also runs Equatable's laws, and `checkRandomAccessCollection…` runs those of the whole chain down to `IteratorProtocol`. Pass `laws: .ownOnly` to leave them out. Two groups run fewer than you might expect:
+- The numeric, `SetAlgebra` and `StringProtocol` checks don't run the laws of `Equatable`, `Hashable` or `Comparable`. Check those separately.
+- The `FloatingPoint` check runs only two of the arithmetic laws, that `+` and `*` give the same result in either order. Rounding breaks most of the others.
 
 ## Installation
 
@@ -98,89 +109,75 @@ Then add the products to a **test target**:
 | [`@PropertyLawSuite`](#2-propertylawsuite-peer-macro) | `PropertyLawMacro` in the target that declares the type, because the macro writes the tests beside the type. So use it for types declared in a test target. |
 | [Whole-module discovery](#3-whole-module-discovery-swift-package-plugin) | `PropertyLawKit` in the test target. The target that is scanned needs nothing. |
 
-Requires Swift 6.1+ tools, macOS 14+ at runtime.
+Needs Swift 6.1 or later, and macOS 14, iOS 17, tvOS 17, watchOS 10 or visionOS 1 or later. The [release notes](docs/releases) say which systems and Swift versions a release was tested on, Linux included.
 
 ## Three ways to use it
 
 ### 1. Manual call
 
-The simplest entry point — pass a generator, get back per-law `CheckResult`s.
+Say how to make values of your type, and get back one `CheckResult` for each law:
 
 ```swift
-import Testing
-import PropertyBased
+import MyApp
 import PropertyLawKit
+import Testing
 
-@Test func myTypeLaws() async throws {
-    try await checkHashablePropertyLaws(
-        for: MyType.self,
-        using: Gen.myType()
+@Test func versionLaws() async throws {
+    try await checkComparablePropertyLaws(
+        for: Version.self,
+        using: zip(Gen<Int>.int(in: 0 ... 9), Gen<Int>.int(in: 0 ... 9))
+            .map { Version(major: $0, minor: $1) }
     )
 }
 ```
 
-Throws `PropertyLawViolation` on Strict-tier failures with a replayable seed and counterexample.
+`Gen` and `zip` come from [swift-property-based](https://github.com/x-sheep/swift-property-based), which `PropertyLawKit` re-exports. The type has to be `Sendable`, and a `public` type has to say so itself.
+
+A broken Strict law throws `PropertyLawViolation`, which gives the values that broke it and a seed to run the same check again.
 
 ### 2. `@PropertyLawSuite` peer macro
 
-Apply to a type. The macro reads the type's inheritance clause and emits a peer test struct with one `@Test func` per recognized stdlib conformance.
+Attach it to a type. The macro reads the protocols listed in the type's declaration and writes a test struct beside it, with one test for each protocol it knows:
 
 ```swift
 import PropertyLawMacro
+import Testing
 
 @PropertyLawSuite
-struct MyType: Equatable, Hashable, Codable {
-    let id: Int
-    let name: String
-}
-
-extension MyType {
-    static func gen() -> Generator<MyType, some SendableSequenceType> {
-        zip(Gen<Int>.int(in: 0...100), Gen<Character>.letterOrNumber.string(of: 1...8))
-            .map { MyType(id: $0, name: $1) }
-    }
+struct Bookmark: Hashable, Codable {
+    let page: Int
+    let label: String
 }
 ```
 
-Expands at compile time to:
+becomes:
 
 ```swift
-struct MyTypePropertyLawTests {
-    @Test func hashable_MyType() async throws { /* ... */ }
-    @Test func codable_MyType() async throws { /* ... */ }
+struct BookmarkPropertyLawTests {
+    @Test func hashable_Bookmark() async throws { /* ... */ }
+    @Test func codable_Bookmark() async throws { /* ... */ }
 }
 ```
 
-Most-specific-conformance dedupe runs at expansion time — `Hashable` subsumes `Equatable`, etc., so you get one call per protocol.
+A protocol whose laws another check already runs gets no test of its own: with `Equatable, Hashable`, only the Hashable test is written.
 
-**Generator derivation (M3).** For `CaseIterable` enums and `RawRepresentable` enums backed by recognized stdlib raw types, the macro derives the generator automatically — no `gen()` method required.
+Because the tests are written beside the type, the type's target links Swift Testing ([Installation](#installation)). For the types of an app, use one of the other two ways.
 
-```swift
-@PropertyLawSuite
-enum Status: CaseIterable, Equatable {
-    case pending, active, archived
-}
-// Macro emits: using: Gen<Status>.element(of: Status.allCases)
-
-@PropertyLawSuite
-enum Direction: String, Codable, Equatable {
-    case north, south, east, west
-}
-// Macro emits: using: Gen<Character>.letterOrNumber.string(of: 0...8)
-//                       .compactMap { Direction(rawValue: $0) }
-```
-
-For other types, the macro falls through to `<TypeName>.gen()` (define it yourself) and warns at compile time explaining what's needed. Memberwise-`Arbitrary` derivation for plain structs is on the roadmap but not in M3.
+The macro sees only the declaration it is attached to. It writes no test for a conformance in an extension. [Generators](#generators) says how it makes values.
 
 ### 3. Whole-module discovery (Swift Package Plugin)
 
-For projects with many types, run the plugin and commit the generated file.
+For the types your app already has. The command reads a whole target and writes a test file, which you commit:
 
 ```bash
-swift package --allow-writing-to-package-directory propertylawcheck discover --target MyModule
+swift package --allow-writing-to-package-directory propertylawcheck discover --target MyApp
 ```
 
-Walks every `.swift` file in the target, aggregates type declarations and extensions across files, and emits `Tests/MyModuleTests/PropertyLawTests.generated.swift` with one `@Suite struct` per recognized type.
+It writes `Tests/MyAppTests/PropertyLawTests.generated.swift`, with one suite for each type that conforms to a protocol the kit knows, wherever in the target the conformance is. The file imports `MyApp` with `@testable`, so internal types are checked too.
+
+Some types get no suite, and the file's header lists them with the reason: those that are `private` or `fileprivate`, and `public` ones that don't say they are `Sendable`. A conditional conformance gets no check either.
+
+Two kinds of type get a test that doesn't compile yet: a generic type ([issue 123](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/123)), and one that is `Codable`, or anything else whose check compares values, but not `Equatable` ([issue 122](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/122)). Leave the test out, as described below. Check a generic type by hand instead, with a concrete type such as `Box<Int>`.
 
 Options:
 
@@ -190,9 +187,49 @@ Options:
 | `--extra-import <Module>` | Add `import <Module>` to the generated file. Repeatable. Use it for a package that supplies generators the emitted code calls, e.g. `--extra-import PropertyLawSyntax` so an emitted `Syntax.gen()` resolves. Never inferred, and the target's own module is ignored. |
 | `--scaffold-out <path>` | Also write best-effort `gen()` stubs for types that derive only partly, with `<#…#>` placeholders, to a separate file for review. |
 | `--advisory` | Print missing-conformance and round-trip suggestions to stderr. The generated file is unchanged. |
-| `--advisory-min <low\|medium\|high>` | Confidence floor for `--advisory`. Defaults to `high`. |
+| `--advisory-min <low\|medium\|high>` | Confidence floor for `--advisory`. Defaults to `high`, and does nothing without `--advisory`. |
 
-Idempotent: re-running with no source changes produces byte-identical output. Suppression markers in the generated file (`// property-law-suppress: <protocol>_<TypeName>`) survive regeneration — the user marks a check as deliberately skipped, the next run keeps it skipped.
+Running it again overwrites the file. With no source changes the result is the same, except that the comments hold absolute paths, so another checkout gives a different file ([issue 135](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/135)).
+
+To leave out one test, add the line `// property-law-suppress: <protocol>_<TypeName>`, such as `hashable_Bookmark`, with nothing after the name. The next run keeps the line and leaves the test out.
+
+### Generators
+
+The macro and the discovery command work out how to make values of a type:
+
+| Type | Values |
+|---|---|
+| A `CaseIterable` enum | `Gen<Status?>.element(of: Status.allCases).compactMap { $0 }` |
+| Any other enum | One of its cases, with values for what the case carries. |
+| A struct with no `init` of its own | A value for each stored property: `zip(Gen<Int>.int(), Gen<Character>.letterOrNumber.string(of: 0...8)).map { Bookmark(page: $0.0, label: $0.1) }` |
+| A struct with its own `init` | A value for each parameter of the first `init` that can be used. |
+
+A property or parameter can be one of the standard library's basic types, one of a few from Foundation such as `Date` and `UUID`, or an optional, array, set or dictionary of those. The discovery command also handles other types in your target. The macro can't, because it doesn't see them. The macro does handle a class that is declared `Sendable`, through its `init`, which the command can't do yet ([issue 145](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/145)).
+
+**When nothing fits, the test doesn't compile** until you write a `static func gen()`, which is what it calls. A weak generator would have given you a test that passes without checking much. The macro also gives a warning with the reason, and `--scaffold-out` writes a first draft.
+
+**Your own `gen()` wins,** with one catch: the macro only sees it inside the type's own braces. In an extension it is used only when the macro can't make a generator itself, and otherwise ignored without a word. The discovery command finds it anywhere in the target.
+
+```swift
+@PropertyLawSuite
+struct Bookmark: Hashable, Codable {
+    let page: Int
+    let label: String
+
+    static func gen() -> Generator<Bookmark, some SendableSequenceType> {
+        zip(Gen<Int>.int(in: 1 ... 900), Gen<Character>.letterOrNumber.string(of: 1 ... 20))
+            .map { Bookmark(page: $0, label: $1) }
+    }
+}
+```
+
+Write one when the derived values don't suit the type:
+- **Its laws add or multiply integers,** as a `Monoid`'s or a `Numeric` type's may. In 4.15.0 and earlier, derived integers come from the whole range, so `+` overflows and ends the test run. Draw them from `Gen<Int>.boundedForArithmetic()` instead. On `main`, not released yet, derived integers are already that small for most such types.
+- **Its values follow a rule** that its `init` doesn't state, such as a percentage from 0 to 100.
+- **It cares about text.** Derived strings are up to 8 letters and digits.
+- **Its integers are rarely equal.** See [Laws that need equal values](#laws-that-need-equal-values).
+
+[PRD §5.7](docs/Protocols/SwiftPropertyLaws%20PRD.md#57-generator-derivation) has the full rules.
 
 ## Strictness tiers
 
@@ -206,7 +243,7 @@ Not every law is universally true in idiomatic Swift. `Hashable` allows hash col
 
 Pass `enforcement: .strict` and every tier throws. Warning severity needs Swift 6.3 or later; on an older toolchain Swift Testing records the violation as an error, which marks the test failed even though nothing throws.
 
-PRD §4.2 has the full tier-per-law table.
+[PRD §4.3](docs/Protocols/SwiftPropertyLaws%20PRD.md#43-supported-protocol-laws) gives the tier of every law.
 
 ## Laws that need equal values
 
@@ -296,29 +333,28 @@ Two kinds:
 - `.skip` — don't run the check; record `.suppressed(reason:)` in the result with `trials: 0`.
 - `.intentionalViolation` — run the check; if it would fail, record `.expectedViolation(reason:counterexample:)` instead of `.failed`.
 
-Suppressions never throw, regardless of `EnforcementMode`. They appear in the test report so reviewers see policy drift.
+Neither kind throws or warns, whatever the `EnforcementMode`. One exception is a bug: a comparator law that never met its condition is still reported ([issue 174](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/174)).
+
+Nothing prints them. They are only in the results that the check returns, so read those if you want to know what is suppressed.
 
 ## Confidence reporting
 
-`CheckResult` carries replayable provenance: seed, environment fingerprint (Swift version + backend identity), trial count, near-miss list (when applicable), coverage hints (opt-in via `CoverageClassifier`).
+Each `CheckResult` says what the check did, not only whether it passed: the tier, the number of trials, the seed, the environment (Swift version and backend), and where they apply the near-misses and how often a law's condition held. [PRD §4.6](docs/Protocols/SwiftPropertyLaws%20PRD.md#46-confidence-reporting) lists them all. When a check throws, `PropertyLawViolation.allResults` has the laws that didn't fail as well.
 
-Replay-validation is opt-in: pass an `expectedReplayEnvironment` and the kit refuses to run if the live environment diverges, so a CI artifact stored months earlier doesn't silently re-roll a different test under the same seed string.
+A pass is evidence, not a proof. The exception is a check over every case of a small set (`overEvery:`), whose result says how many of the cases it covered.
+
+To run a failure again, pass its seed in `LawCheckOptions`. If you store a seed, store the environment too and pass it as `expectedReplayEnvironment`: the check then refuses to run under another backend or another Swift version, except that it takes 6.3 and anything newer for the same version. It can't tell that your generator or the kit has changed since, and then the same seed may test other values ([issue 168](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/168)).
 
 ## Status
 
-| Component | Status |
-|---|---|
-| `PropertyLawKit` (PRD Contribution 1) | v1.0 base + v1.1 round-trip + v1.2 collection-refinements + v1.4 numeric/integer/FloatingPoint + v1.5 StringProtocol shipped — closes out the entire PRD §4.3 v1.1+ candidates list |
-| `PropertyLawMacro` peer macro (PRD §5.3 Macro Mode) | M1 shipped |
-| `swift package propertylawcheck` discovery plugin (PRD §5.3 Discovery Mode) | M2 shipped |
-| Generator derivation (PRD §5.7) — `CaseIterable` + `RawRepresentable` enums | M3 shipped |
-| Memberwise-`Arbitrary` derivation (PRD §5.7 Strategy 3) | Shipped — structs whose every stored property is a recognized stdlib raw type (Int / String / Bool / Double / Float and the fixed-width integer family) get `zip(...).map { Type(prop: $0.N, …) }` derived through the synthesized memberwise initializer; arity 1–10 (`swift-property-based`'s `zip` overload cap); falls through to `.todo` for non-raw member types, structs declaring user `init`, and class/actor kinds |
-| Advisory: missing-conformance suggestions (PRD §5.4) | M4 shipped — opt-in via `--advisory`, HIGH-confidence detectors for `Equatable`, `Hashable`, `Comparable`, `Codable` |
-| Advisory: cross-function round-trip discovery (PRD §5.5) | M5 shipped — opt-in via `--advisory`, syntactic pair detector matching curated naming pairs (encode/decode, serialize/deserialize, push/pop, etc.) and signature inversion across same-type member functions + module-level free functions; `@Discoverable(group:)` peer macro promotes group-tagged pairs to HIGH confidence even without a curated naming match |
-| Experimental layer (pattern warnings, Codable-derived generators) | Not started |
-| 1.0 External validation gate (PRD v0.3 §8 — three-pass) | All three passes shipped: Pass 1 (discovery scan ≥4 packages), Pass 2 (composition with `swift-argument-parser`), Pass 3 (git-archaeology, results in `Validation/FINDINGS.md`) |
+Everything above is released, except where it says otherwise. What the package doesn't do:
 
-The PropertyBackend abstraction (PRD §4.5) is shipped public with `SwiftPropertyBasedBackend` as the single implementation. `swift-property-based` is the only backend v1 ships; the abstraction stays open for future alternatives but the kit doesn't chase parity for its own sake. From 4.13.0 a backend can conform to `DrawingPropertyBackend` and implement `check(trials:seed:drawing:property:)`, whose sampling closure takes any `SeededRandomNumberGenerator`, instead of the original `Xoshiro` form; existing backends and their callers compile unchanged, and the aggregate, draw-pool and enumeration drivers do not go through the backend yet (PRD §4.5).
+- **Discovery and the macro leave out three protocols.** `Strideable`, `IteratorProtocol` and `CaseIterable` need a call by hand. A `Strideable` type does get the Comparable check.
+- **`--advisory` only suggests.** It prints likely missing conformances (`Equatable`, `Hashable`, `Comparable` and `Codable`), and pairs of functions such as `encode` and `decode` that should undo each other. `@Discoverable(group:)` marks two functions as such a pair. It never writes a test for them.
+- **There is one random engine,** swift-property-based. You can plug in another through `PropertyBackend`, although some checks don't use it yet ([PRD §4.5](docs/Protocols/SwiftPropertyLaws%20PRD.md#45-backend-abstraction)).
+- **Known gaps are written down.** Where the package falls short of its documentation, a scenario tagged `@wip` in [`Specs/Features`](Specs/Features) says what should happen and links to the issue.
+
+The package has also been tried on other people's code: discovery on four open-source packages, checks on types from other packages and from Foundation, and a search of package histories for bugs it could have caught, which found none that a public API reaches. [`Validation/FINDINGS.md`](Validation/FINDINGS.md) has the results.
 
 ## Documentation
 
@@ -335,7 +371,7 @@ swift package clean && swift test
 swiftlint lint
 ```
 
-The tests should pass silently on a clean checkout. `swiftlint lint` takes its rules from [SwiftLintConfig](https://github.com/Joseph-Cursio/SwiftLintConfig), cloned beside this repository; it reports only the public-API items deferred to the next major version.
+A passing run reports many known issues. They are deliberate: the `@wip` scenarios, and tests of the kit's own warnings. `swiftlint lint` takes its rules from [SwiftLintConfig](https://github.com/Joseph-Cursio/SwiftLintConfig), cloned beside this repository; it reports only the public-API items deferred to the next major version.
 
 ## License
 

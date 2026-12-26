@@ -27,8 +27,8 @@ Feature: What the laws of equality, hashing and ordering catch
         | compares with >=                 | HeavyEnoughParcel | left.grams >= right.grams                   | Equatable.symmetry                        |
         | allows a small difference        | SimilarParcel     | abs(left.grams - right.grams) <= 1          | Equatable.transitivity                    |
 
-    # `!=` isn't a requirement of `Equatable`, so generic code calls `!(a == b)` and never this one. The README lists
-    # a law that compares the two, `Equatable.negationConsistency`, but only an == whose answer changes from one call
+    # `!=` isn't a requirement of `Equatable`, so generic code calls `!(a == b)` and never this one. The PRD (§4.3)
+    # lists a law that compares the two, `Equatable.negationConsistency`, but only an == whose answer changes from one call
     # to the next can break it. Should it still be listed?
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/180
     @undecided
