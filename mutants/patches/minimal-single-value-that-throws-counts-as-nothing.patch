@@ -1,11 +1,11 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -218,7 +218,6 @@
-             try value.encode(to: nested)
+@@ -223,7 +223,6 @@
          } catch {
-             // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder`.
--            if case .unwritten = box.content { box.content = nested.box.content }
+             // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder` from
+             // swift-foundation 6.1 on, and another value can't take its place.
+-            box.content = nested.box.content
              throw error
          }
          box.content = nested.box.content

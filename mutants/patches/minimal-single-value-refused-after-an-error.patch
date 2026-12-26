@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -224,6 +224,7 @@
+             // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder` from
+             // swift-foundation 6.1 on, and another value can't take its place.
+             box.content = nested.box.content
++            box.becomeDictionary()
+             throw error
+         }
+         box.content = nested.box.content

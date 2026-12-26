@@ -1,11 +1,11 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -223,7 +223,6 @@
+@@ -228,7 +228,6 @@
          }
          box.content = nested.box.content
          // Something was written here: the value, though it wrote nothing itself.
 -        if case .unwritten = box.content { box.becomeDictionary() }
      }
- }
  
+     /// Refuses a value that would replace what the type wrote before it.

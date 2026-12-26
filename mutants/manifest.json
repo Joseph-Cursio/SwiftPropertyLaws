@@ -1139,12 +1139,36 @@
       "label": "A value that writes nothing in a single-value container counts as nothing written, so a type that JSONEncoder accepts is refused."
     },
     {
+      "id": "minimal-single-value-replaces-a-container",
+      "patch": "patches/minimal-single-value-replaces-a-container.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "afterAContainer",
+      "label": "A single value after a container replaces it without an error, so its fields are lost."
+    },
+    {
+      "id": "minimal-second-single-value-replaces-the-first",
+      "patch": "patches/minimal-second-single-value-replaces-the-first.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "afterASingleValue",
+      "label": "A second single value replaces a number, string or null without an error."
+    },
+    {
+      "id": "minimal-single-value-refused-after-an-error",
+      "patch": "patches/minimal-single-value-refused-after-an-error.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "afterAnError",
+      "label": "A single value that threw before it wrote anything counts as written, so a type that falls back on another value is refused."
+    },
+    {
       "id": "minimal-single-value-that-throws-counts-as-nothing",
       "patch": "patches/minimal-single-value-that-throws-counts-as-nothing.patch",
       "shape": "minimal-codec",
       "expected": "killed",
       "test": "keptAfterAnError",
-      "label": "What a value wrote in a single-value container before it threw is dropped, so a type that goes on after the error is refused, though JSONEncoder accepts it."
+      "label": "What a value wrote in a single-value container before it threw is dropped, so a type that goes on after the error is refused, though JSONEncoder accepts it from swift-foundation 6.1 on."
     },
     {
       "id": "violation-lists-only-the-failures",

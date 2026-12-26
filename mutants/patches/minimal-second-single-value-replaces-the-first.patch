@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -236,6 +236,7 @@
+     /// `Encoder` doesn't allow one there. `JSONEncoder` stops the test run, keeps both, or drops one
+     /// of them, which depends on its version and on the type of the value.
+     private func requireNothingBefore(_ value: some Encodable) throws {
++        if case .value = box.content { return }
+         if case .unwritten = box.content { return }
+         throw EncodingError.invalidValue(value, EncodingError.Context(
+             codingPath: codingPath,
