@@ -254,8 +254,12 @@ struct NestedContainerTests {
             }
             _ = try MinimalEncoder.encode(TwoKinds())
         }
+        #if DEBUG
         let message = String(bytes: result.standardErrorContent, encoding: .utf8) ?? ""
         #expect(message.contains("key 'info' already holds something else"), "\(message)")
+        #else
+        _ = result // A release build stops too, but doesn't print why.
+        #endif
     }
     #endif
 }

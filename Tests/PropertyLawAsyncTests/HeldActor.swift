@@ -6,6 +6,8 @@ import Foundation
 /// job belongs to no task, so the global enqueue hook does not hand it back
 /// to the run.
 actor HeldActor {
+    private var touches = 0
+
     /// Block this actor's thread, setting `holding` once the actor is held,
     /// until `reached` is set and `seconds` more of real time have passed.
     /// Waiting for `reached` rather than a fixed time keeps the actor held
@@ -19,7 +21,10 @@ actor HeldActor {
         Thread.sleep(forTimeInterval: seconds)
     }
 
+    /// Changes the actor, because a release build skips the trip to an actor
+    /// for a method that only returns a constant.
     func touch() -> Int {
-        1
+        touches += 1
+        return touches
     }
 }

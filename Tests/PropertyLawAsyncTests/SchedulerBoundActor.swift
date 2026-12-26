@@ -5,6 +5,7 @@
 /// not through the global enqueue hook.
 actor SchedulerBoundActor {
     private let scheduler: VirtualTimeScheduler
+    private var touches = 0
 
     init(scheduler: VirtualTimeScheduler) {
         self.scheduler = scheduler
@@ -14,7 +15,10 @@ actor SchedulerBoundActor {
         scheduler.asUnownedSerialExecutor()
     }
 
+    /// Changes the actor, because a release build skips the trip to an actor
+    /// for a method that only returns a constant.
     func touch() -> Int {
-        1
+        touches += 1
+        return touches
     }
 }

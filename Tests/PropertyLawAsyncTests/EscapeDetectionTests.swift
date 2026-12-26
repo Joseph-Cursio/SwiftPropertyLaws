@@ -194,7 +194,7 @@ struct EscapeDetectionTests {
             failed = try await LifetimeLawResults.failures { source, _ in
                 MainActorHopSequence(base: source)
             }
-            let onlyHangsLeft = failed.values.allSatisfy { $0.contains("escaped:") || $0.hasPrefix("hang:") }
+            let onlyHangsLeft = failed.values.allSatisfy { $0.contains("escaped:") || $0.contains("hang:") }
             let allEscaped = failed.values.allSatisfy { $0.contains("escaped:") }
             settled = allEscaped || !onlyHangsLeft || ContinuousClock.now >= giveUp
         }

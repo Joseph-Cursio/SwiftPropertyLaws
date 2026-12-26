@@ -941,6 +941,7 @@ A future Claude working on the package should follow these rather than re-litiga
 ## Build & test
 
 - `swift package clean && swift test` (per the global `~/CLAUDE.md`) on session start. The clean build takes a few minutes; the test run itself takes seconds.
+- **Release:** `swift test -c release -Xswiftc -enable-testing` passes too (issue #230). Two things differ there. A `precondition` that fails stops the process without printing its text, so a test reads the text only under `#if DEBUG`. And the trip to an actor is skipped for a method that only returns a constant, so a test that needs the trip calls a method that changes the actor.
 - **Specs:** `swift test --filter '^LawSpecs\.'` runs `Specs/Features`. A change in behaviour changes its scenario in the same commit. Fixing a `@wip` scenario's issue makes its test fail until the tag comes off. A new step goes in `LawSteps` and `Specs/STEPS.md` (a test compares them) and gets a case in `LawStepsTests`.
 - SwiftLint config lives at `.swiftlint.yml`; `swiftlint lint --quiet` should be silent.
 - **Before merging, test on this Mac** rather than on GitHub's macOS runners, which are scarce: `swift test`, then `.github/scripts/build-platform.sh` for iOS, tvOS, watchOS and visionOS.
