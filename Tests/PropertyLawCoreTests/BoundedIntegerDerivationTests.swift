@@ -96,6 +96,7 @@ struct BoundedIntegerDerivationTests {
             "zip(Gen<Bool>.bool(), Gen<Int>.boundedForArithmetic()).dictionary(ofAtMost: 0...8)"
         ),
         ("unichar", "Gen<UInt16>.boundedForArithmetic()"),
+        ("Foundation.unichar", "Gen<UInt16>.boundedForArithmetic()"),
     ])
     func composites(type: String, generator: String) {
         #expect(

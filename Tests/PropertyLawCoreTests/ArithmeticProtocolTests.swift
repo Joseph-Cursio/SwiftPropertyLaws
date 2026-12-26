@@ -41,6 +41,7 @@ struct ArithmeticProtocolTests {
         (["Semilattice", "AdditiveArithmetic"], true),
         // Floating-point arithmetic doesn't trap.
         (["Numeric", "FloatingPoint"], false),
+        (["Strideable", "FloatingPoint"], false),
         (["Strideable", "BinaryFloatingPoint"], false),
         ([], false),
         (["Codable", "Sendable"], false),

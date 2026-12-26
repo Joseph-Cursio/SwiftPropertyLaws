@@ -1,3 +1,6 @@
+#if os(macOS)
+import Darwin
+#endif
 import PropertyBased // swiftlint:disable:this unused_import - used by the @PropertyLawSuite expansion
 import PropertyLawKit
 import PropertyLawMacro
@@ -5,7 +8,7 @@ import Testing
 
 /// The documentation examples of `Semigroup`, `Monoid`, `CommutativeMonoid` and `Group`, checked
 /// with the generators the macro derives (issue #140). Each used to draw from every `Int`, so `+`
-/// overflowed and ended the test run. The names differ, because three of them are called `Counter`.
+/// overflowed and ended the test run. The names differ, because two of them are called `Counter`.
 @PropertyLawSuite
 // swiftlint:disable:next unused_declaration - referenced only by the @PropertyLawSuite expansion
 struct EndToEndSemigroup: Semigroup, Equatable {
@@ -54,8 +57,7 @@ struct EndToEndGroup: Group, Equatable {
     }
 }
 
-/// Every width, signed and unsigned, with integers in an optional and an array. `UInt8` has the
-/// least room.
+/// Every width, signed and unsigned. `UInt8` has the least room.
 @PropertyLawSuite
 // swiftlint:disable:next unused_declaration - referenced only by the @PropertyLawSuite expansion
 struct EndToEndTotals: AdditiveArithmetic, Sendable {
@@ -101,10 +103,19 @@ struct EndToEndDay: Strideable, Sendable {
 
 #if compiler(>=6.2) && os(macOS)
 struct ArithmeticOverflowTests {
+    /// How an overflow ends a process.
+    #if arch(x86_64)
+    private static let overflow = ExitTest.Condition.signal(SIGILL)
+    #else
+    private static let overflow = ExitTest.Condition.signal(SIGTRAP)
+    #endif
+
     /// Why the derived integers are bounded. It runs in a child process, because the trap ends it.
     @Test func unboundedIntegersEndTheTestRun() async {
-        await #expect(processExitsWith: .failure) {
-            try await checkMonoidPropertyLaws(
+        await #expect(processExitsWith: Self.overflow) {
+            // `try?`, because an error that leaves an exit test ends it with the same signal. A
+            // broken law must not pass for an overflow.
+            _ = try? await checkMonoidPropertyLaws(
                 for: EndToEndMonoid.self,
                 using: Gen<Int>.int().map { EndToEndMonoid(count: $0) }
             )

@@ -15,13 +15,14 @@ struct BoundedForArithmeticTests {
         var random: any SeededRandomNumberGenerator = Xoshiro(seed: (1, 2, 3, 4))
         let drawn = (0 ..< 2_000).map { _ in generator.run(using: &random) }
         let largest = drawn.map(\.magnitude).max() ?? 0
-        #expect(largest == 1 << Value.Magnitude(Value.bitWidth / 4) || Value.bitWidth > 16, "\(type)")
-        #expect(largest > 1, "\(type)")
+        let bound: Value.Magnitude = 1 << Value.Magnitude(Value.bitWidth / 4)
+        #expect(largest <= bound, "\(type)")
+        // 2,000 draws reach the bound of a narrow type, and come close to that of a wide one.
+        #expect(Value.bitWidth > 16 ? largest > bound - bound / 16 : largest == bound, "\(type)")
         #expect(Value.isSigned == drawn.contains { $0 < 0 }, "\(type)")
 
         // `Value`'s own arithmetic would trap; this reports it.
-        let limit = Value(clamping: 1 << Value.Magnitude(Value.bitWidth / 4))
-        #expect(largest <= limit.magnitude, "\(type)")
+        let limit = Value(clamping: bound)
         let square = limit.multipliedReportingOverflow(by: limit)
         let cube = square.partialValue.multipliedReportingOverflow(by: limit)
         #expect(!square.overflow && !cube.overflow, "three \(type)s multiplied")

@@ -14,7 +14,7 @@ What a later change must not undo:
 
 The costs: a type that wraps with `&+` or takes a `max`, and isn't a `Semilattice`, is bounded for nothing. An 8-bit or 16-bit type that adds has so few values now that `Hashable.distribution` may warn. A type that multiplies more than three values still traps.
 
-Tests: `ArithmeticProtocolTests`, `BoundedIntegerDerivationTests`, `BoundedForArithmeticTests`, `ArithmeticOverflowTests` (the documentation's examples, compiled and run), and a rule in `generators.feature`. 14 mutants in a new `derived-integer-range` shape, all killed. 1,654 tests in all.
+Tests: `ArithmeticProtocolTests`, `BoundedIntegerDerivationTests`, `BoundedIntegerAliasTests`, `BoundedForArithmeticTests`, `ArithmeticOverflowTests` (the documentation's examples, compiled and run), and a rule in `generators.feature`. 16 mutants in a new `derived-integer-range` shape, all killed. 1,656 tests in all.
 
 **The `.minimal` codec encodes a long array or a large dictionary in time in line with its length (2026-12-25, 4.15.0).** Each write took the container out of its `EncodedBox` while the box still held it, so it copied everything written before. In a debug build 40,000 numbers took 4 to 5 seconds and 40,000 keys took 9 to 18, longer keys more; they now take about 0.02 and 0.08. What is encoded is the same.
 

@@ -1053,6 +1053,8 @@ Everything such a type is made of is bounded with it, through optionals, collect
 What this does not cover, and needs a `gen()`:
 
 - **A type that multiplies more than three values,** or adds up many products of 8-bit integers. The bound, `2^(bitWidth/4)`, leaves room for three values multiplied. A fraction compared by cross-multiplying still traps, and so does a 2×2 matrix of `Int8`.
+- **A `Semilattice` that multiplies,** such as least common multiple. It is a correct one, but it keeps the full range, and its products overflow.
+- **A type that is `Strideable` in a way the declaration doesn't show:** through a protocol of your own (`protocol Steppable: Strideable`), or spelled `Swift.Strideable`. The macro and the plugin look only for the name `Strideable`, so its integers keep the full range. It traps when it is also `Comparable`, or when an `Equatable` type holds it, because the default `<` and `==` subtract. Whether discovery should follow a protocol of your own is [issue 132](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/132).
 - **A type whose values obey a rule,** such as an integer mod 5 that must be `0...4`. Its laws are reported as broken for values that it never holds.
 - **A type whose operation is `max` or `&+`** and that is not declared a `Semilattice`. It is bounded though it need not be, and a `gen()` gives it large values back.
 - **A conformance in an extension, with the macro.** The macro sees only the declaration it is attached to, and emits no check for that conformance either.

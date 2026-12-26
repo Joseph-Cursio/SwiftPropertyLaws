@@ -1227,6 +1227,22 @@
       "label": "The first range asked for wins, so a type gets the same integers inside a type that adds and outside it."
     },
     {
+      "id": "alias-kept-by-name-alone",
+      "patch": "patches/alias-kept-by-name-alone.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "aliasInATypeThatAdds",
+      "label": "The first range asked for wins for an alias, so it gets the same integers inside a type that adds and outside it."
+    },
+    {
+      "id": "parts-of-an-alias-are-full",
+      "patch": "patches/parts-of-an-alias-are-full.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "aliasForAStruct",
+      "label": "A type reached through an alias is drawn from every Int, though the type that holds it adds."
+    },
+    {
       "id": "recursive-helpers-share-a-name",
       "patch": "patches/recursive-helpers-share-a-name.patch",
       "shape": "derived-integer-range",
