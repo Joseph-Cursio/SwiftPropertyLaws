@@ -13,7 +13,7 @@ What a later change must not undo:
 
 The costs: a poor hash now costs up to 100 calls of `==` for each draw, where the law made none before. Up to a tenth of the draws can be in memory at once for a good hash, and up to 100 values per hash for a poor one. A constant hash passes while ten or fewer different values are drawn. A generator that only makes one value is no longer reported by this law, which had caught that by accident.
 
-Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-distribution` shape, all killed. 1,675 tests in all, counting the six that run the specs.
+Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-distribution` shape, all killed. 1,681 tests in all, counting the six that run the specs.
 
 **The `.minimal` codec refuses a value that writes nothing, as `JSONEncoder` does (2026-12-26, unreleased).** In 4.15.0 such a value encoded as an empty dictionary at the top level too, so a type whose `encode(to:)` does nothing passed its Codable check with `.minimal` and failed it with `.json`. `MinimalEncoder.encode(_:)` now throws `EncodingError.invalidValue`.
 
