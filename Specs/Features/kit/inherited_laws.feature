@@ -30,8 +30,8 @@ Feature: A check also runs the laws its protocol inherits
         | Strideable | Int   | 4 Strideable |
         | Collection | [Int] | 3 Collection |
 
-    # The README and the PRD (§4.3) say that a check runs the laws of what its protocol extends. An integer type is also
-    # Equatable, Hashable, Comparable and Strideable, and none of their laws run. Should they?
+    # The PRD (§4.3) says that a check runs the laws of what its protocol extends. An integer type is also Equatable,
+    # Hashable, Comparable and Strideable, and none of their laws run, as the README says. Should they?
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/169
     @undecided
     Scenario: An integer check runs no Equatable, Hashable, Comparable or Strideable law
