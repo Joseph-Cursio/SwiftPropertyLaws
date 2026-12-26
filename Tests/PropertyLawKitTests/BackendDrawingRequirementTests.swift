@@ -317,7 +317,8 @@ struct BackendDrawingRequirementTests {
 
     /// Implementing neither requirement compiles only under
     /// `DrawingPropertyBackend`, and the first call traps with a message naming
-    /// the type. The test reads the message, not just the exit status.
+    /// the type. The test reads the message, not just the exit status, but only
+    /// in a debug build: a release build traps without printing it.
     ///
     /// Not in the mutant corpus: without the trap the defaults recurse
     /// through async frames on the heap, which never overflows the stack and
@@ -339,9 +340,13 @@ struct BackendDrawingRequirementTests {
                 property: { _ in true }
             )
         }
+        #if DEBUG
         for result in [viaDrawing, viaSample] {
             let message = String(bytes: result.standardErrorContent, encoding: .utf8) ?? ""
             #expect(message.contains("NeitherBackend conforms to DrawingPropertyBackend but implements neither"))
         }
+        #else
+        _ = (viaDrawing, viaSample)
+        #endif
     }
 }
