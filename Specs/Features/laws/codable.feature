@@ -124,10 +124,9 @@ Feature: What the round-trip laws catch
       Then the broken laws are "Codable.roundTripFidelity[JSON]"
       And the counterexample to "Codable.roundTripFidelity[JSON]" mentions "password differs: \"tea4two\" vs \"hidden\""
 
-    # Listed fields are compared by the text they print, and a date prints whole seconds only.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/181
-    @wip
     Scenario: A listed date that lost half a second is reported
+      A date prints whole seconds only, so both print the same text.
+
       Given the type:
         """swift
         struct TastingAppointment: Codable, Equatable, Sampled {
@@ -141,6 +140,7 @@ Feature: What the round-trip laws catch
       And the round-trip mode ".partial(fields: [\.start])"
       When the Codable round trip is checked
       Then the broken laws are "Codable.roundTripFidelity[JSON(iso8601)]"
+      And the counterexample to "Codable.roundTripFidelity[JSON(iso8601)]" mentions "they print the same, but are not equal"
 
     # Nothing is compared, so a type that loses everything passes. Should an empty list be refused?
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/182

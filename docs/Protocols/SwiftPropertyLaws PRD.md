@@ -257,6 +257,7 @@ For compiler-synthesized conformances on enums this holds by construction. The c
   ```swift
   config: CodableLawConfig(mode: .partial(fields: [\Invoice.id, \Invoice.amount]))
   ```
+  A field that is `Equatable` is compared with `==`. Any other field, and one that is or holds a NaN, is compared by the text it prints.
 
 The codec is `.json`, `.binaryPlist`, or any `CodableCodec(identifier:encode:decode:)`. Under `.semantic` and `.partial`, fields that diverge while the law still passes are recorded as near-misses (§4.6).
 

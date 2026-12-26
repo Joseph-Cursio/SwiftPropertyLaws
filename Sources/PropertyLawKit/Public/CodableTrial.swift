@@ -47,12 +47,10 @@ private func formatMismatch<Value>(
 
     case .partial(let fields):
         for keyPath in fields {
-            let originalField = String(describing: original[keyPath: keyPath])
-            let restoredField = String(describing: restored[keyPath: keyPath])
-            if originalField != restoredField {
+            let field = FieldComparison(original: original[keyPath: keyPath], restored: restored[keyPath: keyPath])
+            if !field.isSame {
                 return "x = \(original), restored = \(restored); "
-                    + "field at \(keyPath) differs: "
-                    + "\"\(originalField)\" vs \"\(restoredField)\""
+                    + "field at \(keyPath) differs: \(field.difference(separator: " vs "))"
             }
         }
         return "x = \(original), restored = \(restored); .partial mode failure"

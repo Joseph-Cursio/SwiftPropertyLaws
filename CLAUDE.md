@@ -4,6 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`.partial(fields:)` compares a listed field with `==`, not by the text it prints (2026-12-26, issue #181, unreleased).** A `Date` prints whole seconds, so one that lost its fraction passed. An unchanged `Set` prints in any order, so it was usually reported. The near-misses had the same fault. `FieldComparison` now does both, and a difference the text doesn't show says so: `(they print the same, but are not equal)`.
+
+What a later change must not undo:
+- **Text still decides for a field with no `==`, and for one that is or holds a NaN.** With `==` alone, every NaN that came back unchanged would be reported.
+- **The search for a NaN looks inside the field.** An array that holds a NaN is equal to itself, because `==` skips the elements when both sides share storage. Objects can hold each other in a circle, so each is looked into once, and told by its type: an object's own `Mirror` need not say that it is a class.
+- **An unchanged `Set` or `Dictionary` that is itself the checked value has no near-miss.** The walk pairs elements by position, and the positions differ.
+
+Apart from those two cases, a listed field is now judged as `.strict` judges it: one whose `==` means identity is reported, and one equal under its own `==` passes though it prints differently. A codec that rounds, such as `JSONEncoder`'s `.secondsSince1970`, is reported too. Not covered: an unchanged `Set` or `Dictionary` that holds a NaN is still reported when it prints in another order, while a field that holds a NaN beside a date that lost its fraction still passes, and so does a loss inside a field with no `==`.
+
+Tests: `FieldComparisonTests`, and a scenario in `codable.feature`. Ten new mutants, all killed. 1,630 tests in all.
+
 **The `.minimal` codec encodes a long array or a large dictionary in time in line with its length (2026-12-25, 4.15.0).** Each write took the container out of its `EncodedBox` while the box still held it, so it copied everything written before. In a debug build 40,000 numbers took 4 to 5 seconds and 40,000 keys took 9 to 18, longer keys more; they now take about 0.02 and 0.08. What is encoded is the same.
 
 What a later change must not undo:

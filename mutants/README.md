@@ -431,3 +431,9 @@ reported instead (issues #183 and #184). `minimal-codec-bytes-nest` ends the tes
 run on a deep value, so its test compares how deeply the bytes nest instead. The two
 `copied-for-each` mutants lose nothing. They bring back a cost that grew with the
 square of the length, and their tests count how often the storage moves.
+
+**`field-comparison` guards how one field is compared after a round trip** (issue
+#181), for `.partial(fields:)` and for the near-misses. Its mutants go wrong in both
+directions: a lost field passes, or an unchanged one is reported.
+`nan-search-follows-a-circle` overflows the stack, so it ends the test run instead of
+failing its test by name.
