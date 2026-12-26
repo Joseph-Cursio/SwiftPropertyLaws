@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Internal/FieldComparison.swift
++++ b/Sources/PropertyLawKit/Internal/FieldComparison.swift
+@@ -57,7 +57,6 @@
+         }
+         var level: Mirror? = Mirror(reflecting: value)
+         while let mirror = level {
+-            if mirror.children.contains(where: { holdsAPartUnequalToItself($0.value, seen: &seen) }) { return true }
+             level = mirror.superclassMirror
+         }
+         return false

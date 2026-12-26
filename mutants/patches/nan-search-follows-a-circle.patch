@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/FieldComparison.swift
++++ b/Sources/PropertyLawKit/Internal/FieldComparison.swift
+@@ -52,7 +52,7 @@
+     /// Objects can hold each other in a circle, so each is looked into once.
+     private static func holdsAPartUnequalToItself(_ value: Any, seen: inout Set<ObjectIdentifier>) -> Bool {
+         if equality(value, value) == .unequal { return true }
+-        if type(of: value) is AnyClass, !seen.insert(ObjectIdentifier(value as AnyObject)).inserted {
++        if Mirror(reflecting: value).displayStyle == .class, !seen.insert(ObjectIdentifier(value as AnyObject)).inserted {
+             return false
+         }
+         var level: Mirror? = Mirror(reflecting: value)

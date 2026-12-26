@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/FieldComparison.swift
++++ b/Sources/PropertyLawKit/Internal/FieldComparison.swift
+@@ -22,7 +22,7 @@
+ 
+         case .unequal:
+             var seen: Set<ObjectIdentifier> = []
+-            return printsTheSame && Self.holdsAPartUnequalToItself(original, seen: &seen)
++            return false
+ 
+         case .noneInCommon:
+             return printsTheSame

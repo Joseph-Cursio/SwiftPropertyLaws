@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Internal/FieldComparison.swift
++++ b/Sources/PropertyLawKit/Internal/FieldComparison.swift
+@@ -67,6 +67,6 @@
+     /// don't show the reader any difference, so this says that there is one.
+     func difference(separator: String) -> String {
+         let texts = "\"\(original)\"\(separator)\"\(restored)\""
+-        return printsTheSame ? texts + " (they print the same, but are not equal)" : texts
++        return texts
+     }
+ }

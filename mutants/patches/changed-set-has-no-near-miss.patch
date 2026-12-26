@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/CodableLaws.swift
++++ b/Sources/PropertyLawKit/Public/CodableLaws.swift
+@@ -110,7 +110,7 @@
+ ) where Value: Equatable & Sendable {
+     let mirror = Mirror(reflecting: original)
+     let isUnordered = mirror.displayStyle == .set || mirror.displayStyle == .dictionary
+-    if isUnordered, original == restored { return }
++    if isUnordered { return }
+     let originalChildren = Array(mirror.children)
+     let restoredChildren = Array(Mirror(reflecting: restored).children)
+     let count = Swift.min(originalChildren.count, restoredChildren.count)

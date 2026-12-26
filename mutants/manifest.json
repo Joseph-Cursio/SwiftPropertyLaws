@@ -1163,6 +1163,86 @@
       "label": "A violation made by hand can leave its own failure out of the full list, and a carrier walk then passes."
     },
     {
+      "id": "partial-field-compared-by-text",
+      "patch": "patches/partial-field-compared-by-text.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "aLossTheTextDoesNotShowIsAChange",
+      "label": "A field that prints the same is taken to be the same, so a date that lost its fraction of a second passes `.partial`."
+    },
+    {
+      "id": "equal-field-reported-for-its-text",
+      "patch": "patches/equal-field-reported-for-its-text.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "partialPassesAnUnchangedSet",
+      "label": "An unchanged Set is reported under `.partial` when it prints in another order."
+    },
+    {
+      "id": "nan-field-reported-as-lost",
+      "patch": "patches/nan-field-reported-as-lost.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "aNaNIsTheSameAsANaNOnly",
+      "label": "A NaN that came back unchanged is reported as lost, because it is not equal to itself."
+    },
+    {
+      "id": "nan-inside-a-field-overlooked",
+      "patch": "patches/nan-inside-a-field-overlooked.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "aNaNIsTheSameAsANaNOnly",
+      "label": "An array that holds a NaN is reported as lost, because an array is equal to itself whatever it holds."
+    },
+    {
+      "id": "subclass-field-compared-one-way",
+      "patch": "patches/subclass-field-compared-one-way.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "aSubclassIsComparedAsItsSuperclass",
+      "label": "A subclass decoded as its superclass is compared by its text, though `==` calls the two equal."
+    },
+    {
+      "id": "hidden-difference-not-said",
+      "patch": "patches/hidden-difference-not-said.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "theDifferenceSaysWhenBothPrintTheSame",
+      "label": "A report shows the same text twice and does not say that the two differ."
+    },
+    {
+      "id": "unchanged-set-listed-as-near-misses",
+      "patch": "patches/unchanged-set-listed-as-near-misses.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "anUnchangedSetOrDictionaryHasNoNearMiss",
+      "label": "The elements of an unchanged Set are paired by position, which differs, and listed as near-misses."
+    },
+    {
+      "id": "nan-search-follows-a-circle",
+      "patch": "patches/nan-search-follows-a-circle.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "objectsThatHoldEachOtherAreCompared",
+      "label": "The search for a NaN does not see that a value is an object when its own `Mirror` does not say so, and never ends when two of them hold each other."
+    },
+    {
+      "id": "nan-in-a-superclass-overlooked",
+      "patch": "patches/nan-in-a-superclass-overlooked.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "aNaNIsTheSameAsANaNOnly",
+      "label": "A NaN in a property that an object inherits is overlooked, so the unchanged object is reported as lost."
+    },
+    {
+      "id": "changed-set-has-no-near-miss",
+      "patch": "patches/changed-set-has-no-near-miss.patch",
+      "shape": "field-comparison",
+      "expected": "killed",
+      "test": "aChangedSetHasANearMiss",
+      "label": "A Set or Dictionary that did change has no near-miss."
+    },
+    {
       "id": "integers-in-a-type-that-adds-are-full",
       "patch": "patches/integers-in-a-type-that-adds-are-full.patch",
       "shape": "derived-integer-range",

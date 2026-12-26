@@ -13,12 +13,13 @@
 ///   schemas with intentionally lossy representational round-trip
 ///   (canonicalised dates, normalised whitespace, …).
 /// - `.partial(fields:)` — round-trip preserves a named subset of fields, for
-///   versioned schemas with default-bearing additions. Field equality is
-///   compared via `String(describing:)` of each value at each `PartialKeyPath`,
-///   which is type-safe (key paths can't drift on rename) and works for any
-///   field whose `String(describing:)` is stable. Values whose `String(describing:)`
-///   is non-deterministic (Sets, Dictionaries with non-stable order) should
-///   use `.semantic(equivalent:)` instead.
+///   versioned schemas with default-bearing additions. A field that is
+///   `Equatable` is compared with `==`. Any other field, and one that is or
+///   holds a NaN, which isn't equal to itself, is compared by the text it
+///   prints. Then a loss the text doesn't show is missed, and an unchanged field
+///   that prints in another order, such as a `Set` that holds a NaN, is
+///   reported. Use `.semantic(equivalent:)` for those, and for a codec that
+///   rounds: a `Date` written as seconds since 1970 can lose its last few bits.
 public enum CodableRoundTripMode<T: Sendable>: @unchecked Sendable {
     case strict
     case semantic(equivalent: @Sendable (T, T) -> Bool)

@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/FieldComparison.swift
++++ b/Sources/PropertyLawKit/Internal/FieldComparison.swift
+@@ -38,7 +38,7 @@
+     private static func equality(_ lhs: Any, _ rhs: Any) -> Equality {
+         guard let field = lhs as? any Equatable else { return .noneInCommon }
+         let forwards = equality(of: field, to: rhs)
+-        guard forwards == .noneInCommon, let other = rhs as? any Equatable else { return forwards }
++        guard forwards == .noneInCommon, let other = rhs as? any Equatable, false else { return forwards }
+         return equality(of: other, to: lhs)
+     }
+ 

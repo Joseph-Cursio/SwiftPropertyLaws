@@ -448,6 +448,12 @@ run on a deep value, so its test compares how deeply the bytes nest instead. The
 `copied-for-each` mutants lose nothing. They bring back a cost that grew with the
 square of the length, and their tests count how often the storage moves.
 
+**`field-comparison` guards how one field is compared after a round trip** (issue
+#181), for `.partial(fields:)` and for the near-misses. Its mutants go wrong in both
+directions: a lost field passes, or an unchanged one is reported.
+`nan-search-follows-a-circle` overflows the stack, so it ends the test run instead of
+failing its test by name.
+
 **`derived-integer-range` guards how large the integers in a derived generator
 are.** Two of its mutants bring the crash of issue #140 back and end their own
 test run, and most of the others leave part of a type unbounded. No law notices
