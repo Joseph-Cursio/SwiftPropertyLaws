@@ -206,9 +206,13 @@ struct SingleValueContainer: SingleValueEncodingContainer {
     let codingPath: [any CodingKey]
     let box: EncodedBox
 
-    mutating func encodeNil() throws { box.content = .value(.null) }
+    mutating func encodeNil() throws {
+        try requireNothingBefore(MinimalCodableValue.null)
+        box.content = .value(.null)
+    }
 
     mutating func encode(_ value: some Encodable) throws {
+        try requireNothingBefore(value)
         if let leaf = value as? any MinimalLeaf {
             box.content = .value(leaf.minimalValue)
             return
@@ -217,13 +221,30 @@ struct SingleValueContainer: SingleValueEncodingContainer {
         do {
             try value.encode(to: nested)
         } catch {
-            // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder`.
-            if case .unwritten = box.content { box.content = nested.box.content }
+            // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder` from
+            // swift-foundation 6.1 on, and another value can't take its place.
+            box.content = nested.box.content
             throw error
         }
         box.content = nested.box.content
         // Something was written here: the value, though it wrote nothing itself.
         if case .unwritten = box.content { box.becomeDictionary() }
+    }
+
+    /// Refuses a value that would replace what the type wrote before it.
+    ///
+    /// `Encoder` doesn't allow one there. `JSONEncoder` stops the test run, keeps both, or drops one
+    /// of them, which depends on its version and on the type of the value.
+    private func requireNothingBefore(_ value: some Encodable) throws {
+        if case .unwritten = box.content { return }
+        throw EncodingError.invalidValue(value, EncodingError.Context(
+            codingPath: codingPath,
+            debugDescription: """
+            A single value can't follow a container or another single value on the same encoder. \
+            Encode them all in one keyed or unkeyed container instead. To put a value's own fields \
+            beside others, call its encode(to:) with the encoder.
+            """
+        ))
     }
 }
 

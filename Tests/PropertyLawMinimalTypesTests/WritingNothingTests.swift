@@ -94,9 +94,10 @@ struct WritingNothingTests {
         try expectRoundTrip(Wrapping(value: Int?.none), as: .null)
     }
 
-    @Test("what a single value wrote before it threw is kept, as in JSONEncoder")
+    /// `JSONEncoder` does the same from swift-foundation 6.1 on. Before that it refuses this type, so the
+    /// test doesn't ask it.
+    @Test("what a single value wrote before it threw is kept")
     func keptAfterAnError() throws {
-        #expect(try JSONEncoder().encode(Tolerant()) == Data("{}".utf8))
         #expect(try MinimalEncoder.encode(Tolerant()) == .dictionary([:]))
     }
 
