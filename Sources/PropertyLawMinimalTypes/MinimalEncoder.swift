@@ -2,8 +2,9 @@
 /// nested container writes to a box its parent holds, so nothing has to be copied back.
 final class EncodedBox {
     enum Content {
-        /// Nothing was written. It reads as an empty dictionary, as in `JSONEncoder`: a type with
-        /// nothing to write may ask for no container, and still ask for one when it is decoded.
+        /// Nothing was written. Inside another value it reads as an empty dictionary, as in
+        /// `JSONEncoder`: a type with nothing to write may ask for no container, and still ask for
+        /// one when it is decoded. As the whole value it is refused.
         case unwritten
         /// A null or a leaf.
         case value(MinimalCodableValue)
@@ -208,7 +209,21 @@ struct SingleValueContainer: SingleValueEncodingContainer {
     mutating func encodeNil() throws { box.content = .value(.null) }
 
     mutating func encode(_ value: some Encodable) throws {
-        box.content = try PrimitiveEncoding.content(value, codingPath: codingPath)
+        if let leaf = value as? any MinimalLeaf {
+            box.content = .value(leaf.minimalValue)
+            return
+        }
+        let nested = BoxedEncoder(codingPath: codingPath)
+        do {
+            try value.encode(to: nested)
+        } catch {
+            // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder`.
+            if case .unwritten = box.content { box.content = nested.box.content }
+            throw error
+        }
+        box.content = nested.box.content
+        // Something was written here: the value, though it wrote nothing itself.
+        if case .unwritten = box.content { box.becomeDictionary() }
     }
 }
 
@@ -225,6 +240,8 @@ public final class MinimalEncoder {
     }
 
     /// Encodes `value` to a typed tree.
+    ///
+    /// Throws an `EncodingError` for a value that writes nothing, as `JSONEncoder` does.
     public static func encode(_ value: some Encodable) throws -> MinimalCodableValue {
         try MinimalTreeToken.tree(from: tokens(for: value))
     }
@@ -233,6 +250,11 @@ public final class MinimalEncoder {
     static func tokens(for value: some Encodable) throws -> [MinimalTreeToken] {
         let encoder = BoxedEncoder(codingPath: [])
         try value.encode(to: encoder)
+        if case .unwritten = encoder.box.content {
+            throw EncodingError.invalidValue(value, EncodingError.Context(
+                codingPath: [], debugDescription: "Top-level \(type(of: value)) did not encode any values."
+            ))
+        }
         return MinimalTreeToken.list(for: encoder.box)
     }
 }

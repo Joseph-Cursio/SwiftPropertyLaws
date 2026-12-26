@@ -15,6 +15,16 @@ The costs: a poor hash now costs up to 100 calls of `==` for each draw, where th
 
 Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-distribution` shape, all killed. 1,675 tests in all, counting the six that run the specs.
 
+**The `.minimal` codec refuses a value that writes nothing, as `JSONEncoder` does (2026-12-26, unreleased).** In 4.15.0 such a value encoded as an empty dictionary at the top level too, so a type whose `encode(to:)` does nothing passed its Codable check with `.minimal` and failed it with `.json`. `MinimalEncoder.encode(_:)` now throws `EncodingError.invalidValue`.
+
+What a later change must not undo:
+- **Only the whole value is refused.** Inside an array, a dictionary or a single-value container it is an empty dictionary, and `JSONEncoder` accepts it.
+- **What a value wrote in a single-value container before it threw is kept,** so a type that goes on after the error isn't refused.
+- **A single value still replaces a container written to the same encoder before it,** as in 4.15.0. `JSONEncoder` adds most types to it, but leaves out `[Int]`, `[String]`, `[Double]`, `Data`, `URL` and `Decimal`. Adding them all was tried: a type that loses its `[Int]` in JSON then passed. A fix has to tell these types apart.
+- **An empty container is something written,** and so is a null. `struct NoFields: Codable {}` must go on passing.
+
+Tests: `WritingNothingTests`, which puts each value through `JSONEncoder` too. Three new mutants, all killed. 1,674 tests in all, counting the six that run the specs.
+
 **`.partial(fields:)` compares a listed field with `==`, not by the text it prints (2026-12-26, issue #181, unreleased).** A `Date` prints whole seconds, so one that lost its fraction passed. An unchanged `Set` prints in any order, so it was usually reported. The near-misses had the same fault. `FieldComparison` now does both, and a difference the text doesn't show says so: `(they print the same, but are not equal)`.
 
 What a later change must not undo:
@@ -89,7 +99,7 @@ What a later change must not undo:
 - **`JSONEncoder` decides what is allowed.** Each rule below is what it does, and a stricter one fails a correct type.
 - **The same container asked for twice is the same container,** also over a value that was encoded before, so `PrimitiveEncoding` returns boxes and not a finished tree. A nested container over something of another kind stops the test run.
 - **A later `encode` for a key replaces an earlier one.** A subclass may write over its superclass's key. A type that writes two fields under one key is still reported, because it doesn't come back equal.
-- **What writes nothing is an empty dictionary** (`EncodedBox.Content.unwritten`), not a null.
+- **What writes nothing is an empty dictionary** (`EncodedBox.Content.unwritten`), not a null. As the whole value it is refused (2026-12-26, see above).
 - **`superEncoder()` writes under `super`,** the key the standard library documents. `superDecoder()` doesn't throw for a missing key: a type may leave out a superclass that has nothing to read.
 
 Tests: `NestedContainerTests` and `SuperclassEncodingTests`, whose types also go through JSON to show that they are correct, and a scenario in `codable.feature`. Nine mutants in a new `minimal-codec` shape, all killed. 1,594 tests in all.
