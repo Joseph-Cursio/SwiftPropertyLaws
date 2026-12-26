@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/IntegerRange.swift b/Sources/PropertyLawCore/IntegerRange.swift
+index a791214..3477daf 100644
+--- a/Sources/PropertyLawCore/IntegerRange.swift
++++ b/Sources/PropertyLawCore/IntegerRange.swift
+@@ -59,7 +59,6 @@ extension KnownProtocol {
+     private static let arithmetic: Set<Self> = [
+         .additiveArithmetic, .numeric, .signedNumeric,
+         .binaryInteger, .signedInteger, .unsignedInteger, .fixedWidthInteger,
+-        .strideable,
+         .semigroup, .monoid, .commutativeMonoid, .group, .ring,
+     ]
+ }

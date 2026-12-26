@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/DerivationStrategist+InitializerBased.swift b/Sources/PropertyLawCore/DerivationStrategist+InitializerBased.swift
+index a911956..3e9874d 100644
+--- a/Sources/PropertyLawCore/DerivationStrategist+InitializerBased.swift
++++ b/Sources/PropertyLawCore/DerivationStrategist+InitializerBased.swift
+@@ -349,7 +349,7 @@ extension DerivationStrategist {
+             let later = shape.initializers.dropFirst(index + 1)
+             if let collection = collectionAlternative(to: initializer, among: later),
+                !isDeclined(collection, in: shape, from: emissionSite),
+-               let collectionArguments = derivedArguments(collection, resolve: resolve, integers: integers) {
++               let collectionArguments = derivedArguments(collection, resolve: resolve, integers: .full) {
+                 return .initializerBased(arguments: collectionArguments)
+             }
+             return .initializerBased(arguments: arguments)

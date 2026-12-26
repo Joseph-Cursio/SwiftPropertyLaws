@@ -74,10 +74,12 @@ Feature: What a generated test draws its values from
         Gen<Character>.letterOrNumber.string(of: 0...8).map { Tag(text: $0) }
         """
 
-    # Both draw from every Int. Two of them soon add up to more than an Int holds, and `+` then stops the whole test run.
-    # Counter is the example in the documentation of `Monoid`. The PRD (§4.3) names this generator for such numbers.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/140
-    @wip
+  Rule: A type that adds is made from integers small enough to add
+
+    `Gen<Int>.int()` draws from every Int. Two of those soon add up to more than an Int holds, and `+` then stops the
+    whole test run. `boundedForArithmetic()` draws numbers small enough to multiply three of them.
+
+    # Counter is the example in the documentation of `Monoid`.
     Scenario: The numbers in a type that adds are small enough to add
       Given the source file:
         """swift
@@ -92,6 +94,86 @@ Feature: What a generated test draws its values from
       Then discovery and the macro both make Counter from:
         """
         Gen<Int>.boundedForArithmetic().map { Counter(count: $0) }
+        """
+
+    # `max` and `|` make a Semilattice, and `+` never does. Floating-point numbers don't stop the run when they get too
+    # large. The default `<` of a Strideable type subtracts.
+    Scenario Outline: A type that is <protocols>
+      Given the source file:
+        """swift
+        struct Amount: <protocols> { let value: <type> }
+        """
+      Then discovery and the macro both make Amount from:
+        """
+        <values>.map { Amount(value: $0) }
+        """
+
+      Examples:
+        | protocols                      | type   | values                                           |
+        | AdditiveArithmetic             | Int    | Gen<Int>.boundedForArithmetic()                  |
+        | Hashable, SignedNumeric        | Int8   | Gen<Int8>.boundedForArithmetic()                 |
+        | UnsignedInteger                | UInt64 | Gen<UInt64>.boundedForArithmetic()               |
+        | Equatable, Ring                | [Int]  | Gen<Int>.boundedForArithmetic().array(of: 0...8) |
+        | Strideable                     | Int?   | Gen<Int>.boundedForArithmetic().optional         |
+        | Equatable, Group               | Double | Gen<Double>.double(in: -1_000_000...1_000_000)   |
+        | Equatable, Comparable          | Int    | Gen<Int>.int()                                   |
+        | Equatable, Monoid, Semilattice | Int    | Gen<Int>.int()                                   |
+        | BinaryFloatingPoint            | UInt32 | Gen<UInt32>.uint32()                             |
+
+    Scenario: The conformance is in an extension
+      Given the source file "Score.swift":
+        """swift
+        struct Score: Equatable { let points: Int }
+        """
+      And the source file "Score+Monoid.swift":
+        """swift
+        extension Score: Monoid {
+            static let identity = Score(points: 0)
+            static func combine(_ left: Score, _ right: Score) -> Score { Score(points: left.points + right.points) }
+        }
+        """
+      Then discovery makes Score from:
+        """
+        Gen<Int>.boundedForArithmetic().map { Score(points: $0) }
+        """
+
+    Scenario: What a type that adds is made of is added too
+      Given the source file:
+        """swift
+        struct Line: Equatable { let amount: Int }
+        struct Basket: Semigroup, Equatable {
+            let line: Line
+            static func combine(_ left: Basket, _ right: Basket) -> Basket {
+                Basket(line: Line(amount: left.line.amount + right.line.amount))
+            }
+        }
+        """
+      Then discovery makes Basket from:
+        """
+        Gen<Int>.boundedForArithmetic().map { Line(amount: $0) }.map { Basket(line: $0) }
+        """
+      And discovery makes Line from:
+        """
+        Gen<Int>.int().map { Line(amount: $0) }
+        """
+
+    Scenario: A type that holds one that adds
+      Price may do arithmetic in its `==`, which the laws of Receipt call. The number of the receipt is never added.
+
+      Given the source file:
+        """swift
+        struct Price: AdditiveArithmetic {
+            let cents: Int
+            static let zero = Price(cents: 0)
+            static func + (left: Price, right: Price) -> Price { Price(cents: left.cents + right.cents) }
+            static func - (left: Price, right: Price) -> Price { Price(cents: left.cents - right.cents) }
+        }
+        struct Receipt: Equatable { let number: Int; let total: Price }
+        """
+      Then discovery makes Receipt from:
+        """
+        zip(Gen<Int>.int(), Gen<Int>.boundedForArithmetic().map { Price(cents: $0) })
+        .map { Receipt(number: $0.0, total: $0.1) }
         """
 
   Rule: A struct with its own `init` is made through that

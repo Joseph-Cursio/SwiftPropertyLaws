@@ -1,0 +1,14 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
+index bfe499a..16ffdd8 100644
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
+@@ -262,8 +262,7 @@ enum ModuleScanner {
+         // referenced type still resolves when it isn't itself a test target.
+         let resolver = GeneratorResolver(
+             types: Array(shapesByName.values),
+-            aliases: aliases,
+-            integers: .boundedInTypesThatAdd
++            aliases: aliases
+         )
+         // Skipped types stay in `shapesByName` above — a `private` helper
+         // struct is still a fine *member* type for a public type's generator,

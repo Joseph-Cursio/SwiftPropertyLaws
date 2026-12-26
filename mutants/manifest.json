@@ -1161,6 +1161,134 @@
       "expected": "killed",
       "test": "anIncompleteList",
       "label": "A violation made by hand can leave its own failure out of the full list, and a carrier walk then passes."
+    },
+    {
+      "id": "integers-in-a-type-that-adds-are-full",
+      "patch": "patches/integers-in-a-type-that-adds-are-full.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "EndToEndMonoidPropertyLawTests",
+      "label": "The generator of a type that adds draws from every Int again, so + overflows and ends the test run (issue #140)."
+    },
+    {
+      "id": "integers-bounded-in-every-type",
+      "patch": "patches/integers-bounded-in-every-type.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "everyInteger",
+      "label": "A type that doesn't add is given small integers too, and a bug in a large value goes unseen."
+    },
+    {
+      "id": "semilattice-counts-as-adding",
+      "patch": "patches/semilattice-counts-as-adding.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "combinations",
+      "label": "A type spelled Monoid, Semilattice is given small integers, though + is never a semilattice."
+    },
+    {
+      "id": "floating-point-counts-as-adding",
+      "patch": "patches/floating-point-counts-as-adding.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "combinations",
+      "label": "A floating-point type that stores its bits in an integer is drawn only as tiny subnormals."
+    },
+    {
+      "id": "strideable-does-not-count-as-adding",
+      "patch": "patches/strideable-does-not-count-as-adding.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "EndToEndDayPropertyLawTests",
+      "label": "A Strideable type draws from every Int, and its default < overflows in distance(to:)."
+    },
+    {
+      "id": "parts-of-a-type-that-adds-are-full",
+      "patch": "patches/parts-of-a-type-that-adds-are-full.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "partsOfTheRoot",
+      "label": "A type nested in one that adds is drawn from every Int, though its integers are added too."
+    },
+    {
+      "id": "type-that-adds-is-full-inside-another",
+      "patch": "patches/type-that-adds-is-full-inside-another.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "partsOfANestedTypeThatAdds",
+      "label": "A line in a cart that adds is drawn from every Int once the cart is inside a type that doesn't add."
+    },
+    {
+      "id": "generator-kept-by-name-alone",
+      "patch": "patches/generator-kept-by-name-alone.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "nestedInATypeThatAdds",
+      "label": "The first range asked for wins, so a type gets the same integers inside a type that adds and outside it."
+    },
+    {
+      "id": "alias-kept-by-name-alone",
+      "patch": "patches/alias-kept-by-name-alone.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "aliasInATypeThatAdds",
+      "label": "The first range asked for wins for an alias, so it gets the same integers inside a type that adds and outside it."
+    },
+    {
+      "id": "parts-of-an-alias-are-full",
+      "patch": "patches/parts-of-an-alias-are-full.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "aliasForAStruct",
+      "label": "A type reached through an alias is drawn from every Int, though the type that holds it adds."
+    },
+    {
+      "id": "recursive-helpers-share-a-name",
+      "patch": "patches/recursive-helpers-share-a-name.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "recursion",
+      "label": "The bounded and the full helper of a recursive type have one name, so a file that needs both doesn't compile."
+    },
+    {
+      "id": "collection-initializer-draws-every-integer",
+      "patch": "patches/collection-initializer-draws-every-integer.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "initializers",
+      "label": "A type made from an array through its own init draws from every Int, though it adds."
+    },
+    {
+      "id": "enum-payload-draws-every-integer",
+      "patch": "patches/enum-payload-draws-every-integer.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "enumPayload",
+      "label": "An enum that adds draws the integers in its cases from every Int."
+    },
+    {
+      "id": "macro-does-not-bound-integers",
+      "patch": "patches/macro-does-not-bound-integers.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "semigroupConformanceEmitsPeerSuite",
+      "label": "@PropertyLawSuite writes a generator that overflows, where the discovery plugin writes a bounded one."
+    },
+    {
+      "id": "discovery-does-not-bound-parts",
+      "patch": "patches/discovery-does-not-bound-parts.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "integersInATypeThatAdds",
+      "label": "The discovery plugin bounds a type's own integers but not those of the types it is made of."
+    },
+    {
+      "id": "scaffold-does-not-bound-integers",
+      "patch": "patches/scaffold-does-not-bound-integers.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "boundsTheIntegersOfATypeThatAdds",
+      "label": "A scaffolded gen() draws the integers of a type that adds from every Int."
     }
   ]
 }

@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index a7fdc12..f908507 100644
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -284,7 +284,7 @@ public final class GeneratorResolver {
+                     self.resolve(
+                         inner,
+                         from: declaringScope.isEmpty ? nil : declaringScope,
+-                        integers: integers,
++                        integers: self.integers,
+                         visiting: visiting.union([target])
+                     )
+                 }

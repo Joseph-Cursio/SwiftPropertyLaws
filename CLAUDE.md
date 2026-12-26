@@ -4,6 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A derived generator draws small integers for a type that adds (2026-12-25, issue #140, unreleased).** `Gen<Int>.int()` draws from every `Int`, so `+` overflowed and the trap ended the test run, even for the documentation's own `Monoid`. The macro and the discovery plugin now write `boundedForArithmetic()` for the integers in a type that declares an arithmetic protocol, `Strideable`, or `Semigroup` through `Ring` (`TypeShape.doesArithmetic`). PRD §5.7 has the rules and what still needs a `gen()`.
+
+What a later change must not undo:
+- **Every other type keeps the full range.** Small integers would hide a bug that only shows in a large value. `Semilattice` keeps it too, since `+` never is one, and so does `FloatingPoint`, which doesn't trap.
+- **The range belongs to the type that adds, and everything inside follows it.** `Line` is bounded inside a `Basket` that adds and not inside an `Order` that doesn't, so `GeneratorResolver` keys what it built by name and range. A type that adds stays bounded inside one that doesn't, because the outer type's laws call its `==`.
+- **The strategist and the resolver get the same `integers:`.** One without the other bounds a type's own integers but not its parts'.
+- **The default is `.full`.** `boundedForArithmetic()` lives in `PropertyLawKit`, which SwiftInferProperties' `verify` stubs don't import.
+
+The costs: a type that wraps with `&+` or takes a `max`, and isn't a `Semilattice`, is bounded for nothing. An 8-bit or 16-bit type that adds has so few values now that `Hashable.distribution` may warn. A type that multiplies more than three values still traps.
+
+Tests: `ArithmeticProtocolTests`, `BoundedIntegerDerivationTests`, `BoundedIntegerAliasTests`, `BoundedForArithmeticTests`, `ArithmeticOverflowTests` (the documentation's examples, compiled and run), and a rule in `generators.feature`. 16 mutants in a new `derived-integer-range` shape, all killed. 1,656 tests in all.
+
 **The `.minimal` codec encodes a long array or a large dictionary in time in line with its length (2026-12-25, 4.15.0).** Each write took the container out of its `EncodedBox` while the box still held it, so it copied everything written before. In a debug build 40,000 numbers took 4 to 5 seconds and 40,000 keys took 9 to 18, longer keys more; they now take about 0.02 and 0.08. What is encoded is the same.
 
 What a later change must not undo:

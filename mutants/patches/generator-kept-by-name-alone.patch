@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index a7fdc12..97b9da5 100644
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -307,7 +307,7 @@ public final class GeneratorResolver {
+         visiting: Set<Target>,
+         compute: () -> DerivationStrategist.ComposedGenerator?
+     ) -> DerivationStrategist.ComposedGenerator? {
+-        if let cached = memo[target] { return cached }       // already fully resolved
++        if let cached = memo.first(where: { $0.key.name == target.name })?.value { return cached }       // already fully resolved
+ 
+         // A recursive cycle. This used to `return nil`, pinning every
+         // self-referential type at `.todo` — and the referencing law was still

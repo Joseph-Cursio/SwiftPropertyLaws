@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index a7fdc12..33d0987 100644
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -272,7 +272,7 @@ public final class GeneratorResolver {
+             return nil
+ 
+         case let .alias(key, underlying):
+-            let target = Target(name: key, integers: integers)
++            let target = Target(name: key, integers: .full)
+             return memoized(target, visiting: visiting) {
+                 // A user typealias → derive from its underlying type spelling,
+                 // read where the alias was declared: `Account.ID = Handle`

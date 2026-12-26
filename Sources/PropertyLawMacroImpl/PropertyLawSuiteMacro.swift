@@ -55,7 +55,11 @@ public struct PropertyLawSuiteMacro: PeerMacro {
         // memberwise init is in reach here even though it isn't for the
         // discovery plugin's separate test file. `EndToEndTests` compiles a
         // `fileprivate`-member type through this path as the proof.
-        let strategy = DerivationStrategist.strategy(for: shape, emissionSite: .sameFile)
+        let strategy = DerivationStrategist.strategy(
+            for: shape,
+            emissionSite: .sameFile,
+            integers: .boundedInTypesThatAdd
+        )
         if case .todo(let reason) = strategy {
             context.diagnose(Diagnostic(
                 node: declaration,

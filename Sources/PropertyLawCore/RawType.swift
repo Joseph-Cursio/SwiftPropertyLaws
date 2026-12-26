@@ -102,6 +102,20 @@ public enum RawType: String, Sendable, Equatable, CaseIterable {
         }
     }
 
+    /// ``generatorExpression``, or for an integer that must be bounded,
+    /// `PropertyLawKit`'s `Gen<T>.boundedForArithmetic()`. It draws up to
+    /// `2^(bitWidth / 4)`, small enough to multiply three of them.
+    public func generatorExpression(integers: IntegerRange) -> String {
+        integers == .bounded && isInteger ? "Gen<\(rawValue)>.boundedForArithmetic()" : generatorExpression
+    }
+
+    private var isInteger: Bool {
+        switch self {
+        case .int, .int8, .int16, .int32, .int64, .uint, .uint8, .uint16, .uint32, .uint64: return true
+        case .string, .bool, .double, .float: return false
+        }
+    }
+
     /// v3.2 — an *edge-biased* generator expression for the `String` raw
     /// type, or `nil` for every other case. `generatorExpression`'s String
     /// arm (`Gen<Character>.letterOrNumber.string`) is alphanumeric-only, so

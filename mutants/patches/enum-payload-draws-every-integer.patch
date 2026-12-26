@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/DerivationStrategy.swift b/Sources/PropertyLawCore/DerivationStrategy.swift
+index ff6f313..f52c004 100644
+--- a/Sources/PropertyLawCore/DerivationStrategy.swift
++++ b/Sources/PropertyLawCore/DerivationStrategy.swift
+@@ -122,7 +122,7 @@ public enum DerivationStrategist {
+         // (`Gen.oneOf(Gen.always(T.a), Gen.always(T.b), …)`) — terminating,
+         // uniform, and total over the enum. A raw-valued enum that also declares
+         // `CaseIterable` never reaches either arm; it short-circuits above.
+-        if let enumStrategy = enumCasesStrategy(for: shape, resolve: resolve, integers: range) {
++        if let enumStrategy = enumCasesStrategy(for: shape, resolve: resolve) {
+             return enumStrategy
+         }
+         if shape.kind == .enum, let rawType = rawType(in: shape.inheritedTypes) {
