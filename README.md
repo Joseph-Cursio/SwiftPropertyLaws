@@ -70,21 +70,33 @@ Inheritance is implicit: `checkComparable…` runs Equatable's laws automaticall
 
 ## Installation
 
-```swift
-// Package.swift
-.package(url: "https://github.com/Joseph-Cursio/SwiftPropertyLaws.git", from: "1.0.0")
-```
+Add the package to `dependencies` in `Package.swift`:
 
 ```swift
-.target(
-    name: "MyApp",
-    dependencies: [
-        .product(name: "PropertyLawKit", package: "SwiftPropertyLaws"),
-        // Optional — for the @PropertyLawSuite macro:
-        .product(name: "PropertyLawMacro", package: "SwiftPropertyLaws"),
-    ]
-),
+.package(url: "https://github.com/Joseph-Cursio/SwiftPropertyLaws.git", from: "4.15.0")
 ```
+
+Then add the products to a **test target**:
+
+```swift
+.testTarget(
+    name: "MyAppTests",
+    dependencies: [
+        "MyApp",
+        .product(name: "PropertyLawKit", package: "SwiftPropertyLaws"),
+        // Only for `@PropertyLawSuite` and the kit's other macros:
+        .product(name: "PropertyLawMacro", package: "SwiftPropertyLaws")
+    ]
+)
+```
+
+**Don't add them to your app's target, or to a library that the app links.** Both products use Swift Testing, which is only there while tests run. On macOS such an app builds, then stops at launch with `Library not loaded: @rpath/Testing.framework`.
+
+| Way to use it | What it needs |
+|---|---|
+| [Manual call](#1-manual-call) | `PropertyLawKit` in the test target. |
+| [`@PropertyLawSuite`](#2-propertylawsuite-peer-macro) | `PropertyLawMacro` in the target that declares the type, because the macro writes the tests beside the type. So use it for types declared in a test target. |
+| [Whole-module discovery](#3-whole-module-discovery-swift-package-plugin) | `PropertyLawKit` in the test target. The target that is scanned needs nothing. |
 
 Requires Swift 6.1+ tools, macOS 14+ at runtime.
 
