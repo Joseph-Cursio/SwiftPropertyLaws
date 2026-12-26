@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
-**`Hashable.distribution` compares hashes with different values, not with trials (2026-12-26, issue #179, unreleased).** Three cases can't give more than three hashes, so a correct enum was warned about at the default 1,000 trials, and `.strict` threw. The law now fails when the different values drawn give fewer than a tenth as many hashes.
+**`Hashable.distribution` compares hashes with different values, not with trials (2026-12-26, issue #179, 4.16.0).** Three cases can't give more than three hashes, so a correct enum was warned about at the default 1,000 trials, and `.strict` threw. The law now fails when the different values drawn give fewer than a tenth as many hashes.
 
 What a later change must not undo:
 - **The values are never put in a `Set`** (`HashSpread`). Swift stops the process when a type's `==` and hash disagree, which is what this suite is there to report.
@@ -15,7 +15,7 @@ The costs: a poor hash now costs up to 100 calls of `==` for each draw, where th
 
 Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-distribution` shape, all killed. 1,691 tests in all, counting the six that run the specs.
 
-**The `.minimal` codec says so when a type encodes a single value after a container (2026-12-26, unreleased).** The value replaced what the type had written, so its Codable check failed with a decode error that named a missing key and not the cause. `MinimalEncoder` now throws an `EncodingError` that says what to write instead. A second single value is refused in the same way.
+**The `.minimal` codec says so when a type encodes a single value after a container (2026-12-26, 4.16.0).** The value replaced what the type had written, so its Codable check failed with a decode error that named a missing key and not the cause. `MinimalEncoder` now throws an `EncodingError` that says what to write instead. A second single value is refused in the same way.
 
 What a later change must not undo:
 - **The two are not joined, although the newest `JSONEncoder` joins some.** `Encoder` says that `singleValueContainer()` must not be called after a container. What `JSONEncoder` does then depends on its version: with swift-foundation 6.0 it stops the process, and since then the list of types it drops has changed twice. Joining them was built and taken out: a type that crashes or loses data on another system passed.
@@ -24,7 +24,7 @@ What a later change must not undo:
 
 Tests: `SingleValueTests`. Three new mutants and two regenerated, all killed. 1,680 tests in all.
 
-**The `.minimal` codec refuses a value that writes nothing, as `JSONEncoder` does (2026-12-26, unreleased).** In 4.15.0 such a value encoded as an empty dictionary at the top level too, so a type whose `encode(to:)` does nothing passed its Codable check with `.minimal` and failed it with `.json`. `MinimalEncoder.encode(_:)` now throws `EncodingError.invalidValue`.
+**The `.minimal` codec refuses a value that writes nothing, as `JSONEncoder` does (2026-12-26, 4.16.0).** In 4.15.0 such a value encoded as an empty dictionary at the top level too, so a type whose `encode(to:)` does nothing passed its Codable check with `.minimal` and failed it with `.json`. `MinimalEncoder.encode(_:)` now throws `EncodingError.invalidValue`.
 
 What a later change must not undo:
 - **Only the whole value is refused.** Inside an array, a dictionary or a single-value container it is an empty dictionary, and `JSONEncoder` accepts it.
@@ -33,7 +33,7 @@ What a later change must not undo:
 
 Tests: `WritingNothingTests`, which puts most of its values through `JSONEncoder` too. Three new mutants, all killed. 1,674 tests in all, counting the six that run the specs.
 
-**`.partial(fields:)` compares a listed field with `==`, not by the text it prints (2026-12-26, issue #181, unreleased).** A `Date` prints whole seconds, so one that lost its fraction passed. An unchanged `Set` prints in any order, so it was usually reported. The near-misses had the same fault. `FieldComparison` now does both, and a difference the text doesn't show says so: `(they print the same, but are not equal)`.
+**`.partial(fields:)` compares a listed field with `==`, not by the text it prints (2026-12-26, issue #181, 4.16.0).** A `Date` prints whole seconds, so one that lost its fraction passed. An unchanged `Set` prints in any order, so it was usually reported. The near-misses had the same fault. `FieldComparison` now does both, and a difference the text doesn't show says so: `(they print the same, but are not equal)`.
 
 What a later change must not undo:
 - **Text still decides for a field with no `==`, and for one that is or holds a NaN.** With `==` alone, every NaN that came back unchanged would be reported.
@@ -44,7 +44,7 @@ Apart from those two cases, a listed field is now judged as `.strict` judges it:
 
 Tests: `FieldComparisonTests`, and a scenario in `codable.feature`. Ten new mutants, all killed. 1,669 tests in all, counting the six that run the specs.
 
-**A derived generator draws small integers for a type that adds (2026-12-25, issue #140, unreleased).** `Gen<Int>.int()` draws from every `Int`, so `+` overflowed and the trap ended the test run, even for the documentation's own `Monoid`. The macro and the discovery plugin now write `boundedForArithmetic()` for the integers in a type that declares an arithmetic protocol, `Strideable`, or `Semigroup` through `Ring` (`TypeShape.doesArithmetic`). PRD §5.7 has the rules and what still needs a `gen()`.
+**A derived generator draws small integers for a type that adds (2026-12-25, issue #140, 4.16.0).** `Gen<Int>.int()` draws from every `Int`, so `+` overflowed and the trap ended the test run, even for the documentation's own `Monoid`. The macro and the discovery plugin now write `boundedForArithmetic()` for the integers in a type that declares an arithmetic protocol, `Strideable`, or `Semigroup` through `Ring` (`TypeShape.doesArithmetic`). PRD §5.7 has the rules and what still needs a `gen()`.
 
 What a later change must not undo:
 - **Every other type keeps the full range.** Small integers would hide a bug that only shows in a large value. `Semilattice` keeps it too, since `+` never is one, and so does `FloatingPoint`, which doesn't trap.
