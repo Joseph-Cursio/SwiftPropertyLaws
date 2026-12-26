@@ -84,7 +84,7 @@ There are also checks for a comparator that you pass to `sorted(by:)` (`checkStr
 Add the package to `dependencies` in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/Joseph-Cursio/SwiftPropertyLaws.git", from: "4.15.0")
+.package(url: "https://github.com/Joseph-Cursio/SwiftPropertyLaws.git", from: "4.16.0")
 ```
 
 Then add the products to a **test target**:
@@ -224,7 +224,7 @@ struct Bookmark: Hashable, Codable {
 ```
 
 Write one when the derived values don't suit the type:
-- **Its laws add or multiply integers,** as a `Monoid`'s or a `Numeric` type's may. In 4.15.0 and earlier, derived integers come from the whole range, so `+` overflows and ends the test run. Draw them from `Gen<Int>.boundedForArithmetic()` instead. On `main`, not released yet, derived integers are already that small for most such types.
+- **Its laws add or multiply integers,** as a `Monoid`'s or a `Numeric` type's may. In 4.15.0 and earlier, derived integers come from the whole range, so `+` overflows and ends the test run. Draw them from `Gen<Int>.boundedForArithmetic()` instead. From 4.16.0 on, derived integers are already that small for most such types.
 - **Its values follow a rule** that its `init` doesn't state, such as a percentage from 0 to 100.
 - **It cares about text.** Derived strings are up to 8 letters and digits.
 - **Its integers are rarely equal.** See [Laws that need equal values](#laws-that-need-equal-values).
