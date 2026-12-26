@@ -1040,7 +1040,7 @@
       "shape": "minimal-codec",
       "expected": "killed",
       "test": "addingToAnEncodedValue",
-      "label": "What a value wrote is stored as a finished tree, so a container over it loses the value's fields."
+      "label": "What a value wrote under a key is stored as a finished tree, so a nested container over it stops the test run."
     },
     {
       "id": "minimal-super-decoder-reads-the-subclass",
@@ -1121,6 +1121,30 @@
       "expected": "killed",
       "test": "dictionaryGrowsInPlace",
       "label": "The same copying for a dictionary."
+    },
+    {
+      "id": "minimal-codec-accepts-a-value-that-writes-nothing",
+      "patch": "patches/minimal-codec-accepts-a-value-that-writes-nothing.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "codableCheckFails",
+      "label": "A whole value that writes nothing encodes as an empty dictionary, so the Codable check passes for a type that JSONEncoder refuses."
+    },
+    {
+      "id": "minimal-single-value-that-writes-nothing-is-refused",
+      "patch": "patches/minimal-single-value-that-writes-nothing-is-refused.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "allowedInside",
+      "label": "A value that writes nothing in a single-value container counts as nothing written, so a type that JSONEncoder accepts is refused."
+    },
+    {
+      "id": "minimal-single-value-that-throws-counts-as-nothing",
+      "patch": "patches/minimal-single-value-that-throws-counts-as-nothing.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "keptAfterAnError",
+      "label": "What a value wrote in a single-value container before it threw is dropped, so a type that goes on after the error is refused, though JSONEncoder accepts it."
     },
     {
       "id": "violation-lists-only-the-failures",

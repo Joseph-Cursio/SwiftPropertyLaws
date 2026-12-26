@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -250,7 +250,7 @@
+     static func tokens(for value: some Encodable) throws -> [MinimalTreeToken] {
+         let encoder = BoxedEncoder(codingPath: [])
+         try value.encode(to: encoder)
+-        if case .unwritten = encoder.box.content {
++        if false {
+             throw EncodingError.invalidValue(value, EncodingError.Context(
+                 codingPath: [], debugDescription: "Top-level \(type(of: value)) did not encode any values."
+             ))
