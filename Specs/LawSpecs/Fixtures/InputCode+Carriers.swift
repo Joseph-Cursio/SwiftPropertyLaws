@@ -23,9 +23,10 @@ extension InputCode {
             }
         },
         ShownCode {
-            let customers = Every.elements("customer", in: ["Ana", "Ben", "Cy"])
-            return try await checkEveryCarrier(of: customers) { customer, options in
-                try await checkHashablePropertyLaws(using: Gen.always(customer), options: options, laws: .ownOnly)
+            let aisles = Every.elements("aisle", in: [1, 2, 3])
+            return try await checkEveryCarrier(of: aisles) { aisle, options in
+                let places = Gen<Int>.int(in: 0 ... 1_000).map { WarehousePlace(aisle: aisle, shelf: $0) }
+                return try await checkHashablePropertyLaws(using: places, options: options, laws: .ownOnly)
             }
         },
         ShownCode {

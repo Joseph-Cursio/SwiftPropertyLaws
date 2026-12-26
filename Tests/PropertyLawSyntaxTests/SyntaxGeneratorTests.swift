@@ -53,7 +53,7 @@ struct SyntaxGeneratorTests {
     func distributionStaysHealthy(_ trials: Int) {
         let values = sample(Gen<Syntax>.syntax(), count: trials)
         let ratio = Double(Set(values.map(\.hashValue)).count) / Double(trials)
-        #expect(ratio > 0.10, "ratio \(ratio) at \(trials) trials would trip Hashable.distribution")
+        #expect(ratio > 0.10, "ratio \(ratio) at \(trials) trials: too few different nodes")
     }
 
     /// **Retention is the mechanism, and a ratio alone would not pin it.** Every
@@ -156,7 +156,7 @@ struct SyntaxGeneratorTests {
             == SyntaxNodePool.source(template: 0, discriminator: 3))
     }
 
-    // MARK: - The pooled generator and its cost
+    // MARK: - The pooled generator
 
     @Test("the pooled generator produces equal pairs at roughly 1/size")
     func pooledProducesEqualPairs() {
@@ -166,13 +166,15 @@ struct SyntaxGeneratorTests {
         #expect(pairs < 300, "values are barely distinct — got \(pairs)/1000")
     }
 
-    /// The documented cost, pinned. A doc comment claiming this would rot; a
-    /// test fails when it stops being true.
-    @Test("the pooled generator trips the distribution threshold")
-    func pooledTripsDistribution() {
-        let values = sample(Gen<Syntax>.pooled(size: 32), count: 1_000)
-        let ratio = Double(Set(values.map(\.hashValue)).count) / Double(1_000)
-        #expect(ratio < 0.10, "ratio \(ratio) — the documented pooled/distribution conflict is gone")
+    /// The law used to report a small pool, because it compared the hashes with
+    /// the number of trials (issue #179).
+    @Test("the pooled generator passes the distribution law")
+    func pooledPassesDistribution() async throws {
+        let results = try await checkHashablePropertyLaws(
+            using: Gen<Syntax>.pooled(size: 32), laws: .ownOnly
+        )
+        let distribution = try #require(results.first { $0.protocolLaw == "Hashable.distribution" })
+        #expect(distribution.outcome == .passed)
     }
 
     @Test("the pool honours its size")

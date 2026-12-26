@@ -46,6 +46,15 @@ struct Playlist: Collection {
 
 struct DatabaseIsLocked: Error {}
 
+struct WarehousePlace: Hashable {
+    let aisle: Int
+    let shelf: Int
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(aisle)
+    }
+}
+
 struct Contact: Equatable {
     let email: String
     let addedOn: Int
@@ -70,5 +79,6 @@ extension KitFixtures {
         KitFixture("Appointment", checks: [:]),
         KitFixture("Contact", checks: [:]),
         KitFixture("Playlist", checks: [:]),
+        KitFixture("WarehousePlace", checks: [:]),
     ]
 }

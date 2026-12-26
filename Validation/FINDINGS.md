@@ -85,9 +85,9 @@ The copy keeps its `Package.resolved` between runs, so the pin holds until the c
 
 | Test file | Type | Suite | Suppressions | Result |
 |---|---|---|---|---|
-| `ExternalPackageTests` | `ArgumentParser.ExitCode` | Hashable (full chain) | `Hashable.distribution` (skipped) | passed |
+| `ExternalPackageTests` | `ArgumentParser.ExitCode` | Hashable (full chain) | none | passed |
 | | `ArgumentParser.ExitCode` | RawRepresentable | none | passed |
-| | `ArgumentParser.ArgumentVisibility` | Hashable (full chain) | `Hashable.distribution` (skipped) | passed |
+| | `ArgumentParser.ArgumentVisibility` | Hashable (full chain) | none | passed |
 | | `ArgumentParser.CompletionShell` | RawRepresentable | none | passed |
 | `StdlibNumericLawsTests` | `Int32` | FixedWidthInteger (with BinaryInteger, Numeric, AdditiveArithmetic), SignedInteger | none | passed |
 | | `UInt` | FixedWidthInteger, UnsignedInteger | none | passed |
@@ -101,11 +101,9 @@ The copy keeps its `Package.resolved` between runs, so the pin holds until the c
 
 That is 21 law-suite tests, all at `.standard` (1,000 trials), plus `complexCommutativityIsExactOnNonFiniteInputs`, a plain assertion that `Complex` addition and multiplication commute exactly even on non-finite values. All 22 pass on Swift 6.2.4, 6.3.3 and 6.4.2, and Pass 3's two pass on 6.2.4 and 6.3.3.
 
-### Why two Hashable checks skip `Hashable.distribution`
+### Two Hashable checks used to skip `Hashable.distribution`
 
-`Hashable.distribution` is the Heuristic law that fails when fewer than 10% of the draws produce distinct hash values. `ArgumentVisibility` has exactly three values, and the `ExitCode` generator draws from ten fixed codes, so 1,000 draws can give at most 3 and 10 distinct hashes. The ratio is capped by the size of the domain, not by the quality of the hash, so the law is skipped for these two types, with that reason recorded. Every Strict Hashable and Equatable law still runs on both.
-
-**These two tests used to pass only because the kit was silent.** Until `6025bd6` (2026-07-13), a Conventional or Heuristic violation under `.default` was dropped without a word, so this one went unseen. Now it is recorded: as a warning on Swift 6.3 and later, and as an error that fails the test on Swift 6.2, where Swift Testing has no warning severity. On 6.2.4 the two tests failed until the law was skipped. The heuristic has no notion of a small domain, so any closed-set type will trip it the same way.
+`ArgumentVisibility` has exactly three values, and the `ExitCode` generator draws from ten fixed codes. `Hashable.distribution` used to compare the number of different hashes with the number of draws, so it reported both types, and every other type with few values, however good its hash was. The two tests skipped the law for that reason. Since issue #179 it compares the hashes with the number of different values, and both types pass it.
 
 ### Finding: `BigUInt`'s bitwise NOT does not satisfy De Morgan's law
 

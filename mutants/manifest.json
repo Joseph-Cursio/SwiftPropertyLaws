@@ -1369,6 +1369,38 @@
       "expected": "killed",
       "test": "boundsTheIntegersOfATypeThatAdds",
       "label": "A scaffolded gen() draws the integers of a type that adds from every Int."
+    },
+    {
+      "id": "distribution-counts-draws",
+      "patch": "patches/distribution-counts-draws.patch",
+      "shape": "hash-distribution",
+      "expected": "killed",
+      "test": "fewValues",
+      "label": "Hashable.distribution counts a repeated value each time, so a correct enum with three cases is reported."
+    },
+    {
+      "id": "distribution-counts-nan-as-values",
+      "patch": "patches/distribution-counts-nan-as-values.patch",
+      "shape": "hash-distribution",
+      "expected": "killed",
+      "test": "notEqualToThemselves",
+      "label": "A value that is not equal to itself counts as a new one each time, so a type with a few numbers and NaN is reported."
+    },
+    {
+      "id": "distribution-never-reports",
+      "patch": "patches/distribution-never-reports.patch",
+      "shape": "hash-distribution",
+      "expected": "killed",
+      "test": "constantHash",
+      "label": "Hashable.distribution never fails, so a hash that is always the same passes."
+    },
+    {
+      "id": "distribution-compares-every-pair",
+      "patch": "patches/distribution-compares-every-pair.patch",
+      "shape": "hash-distribution",
+      "expected": "killed",
+      "test": "fewComparisons",
+      "label": "Every value that shares a hash is compared with every other, so a poor hash costs the square of the number of draws."
     }
   ]
 }

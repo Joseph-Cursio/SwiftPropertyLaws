@@ -182,9 +182,9 @@ Transitivity is conditional: it tests something only when two draws are equal. I
 |---|---|---|
 | Hash/equality consistency | Strict | `x == y` implies `x.hashValue == y.hashValue` |
 | Hash stability within a process | Conventional | `x.hashValue` constant across calls in one program run |
-| Hash distribution | Heuristic | Hashes don't collapse to a small set across the generator |
+| Hash distribution | Heuristic | The different values drawn give at least a tenth as many hashes |
 
-`hashValue` is explicitly *not* required to be stable across runs (Swift randomizes hashing per launch); PropertyLawKit does not check cross-run stability. Hash/equality consistency is conditional like `Equatable.transitivity`, and reports its applications. The walked entry `checkHashablePropertyLaws(overEvery:)` (§4.4) runs every law except `distribution`, which is a statistic about a sample budget rather than a property of a space.
+`hashValue` is explicitly *not* required to be stable across runs (Swift randomizes hashing per launch); PropertyLawKit does not check cross-run stability. Hash/equality consistency is conditional like `Equatable.transitivity`, and reports its applications. The walked entry `checkHashablePropertyLaws(overEvery:)` (§4.4) runs every law except `distribution`, which judges a sample as a whole.
 
 #### `Comparable` (extends `Equatable` protocol laws)
 

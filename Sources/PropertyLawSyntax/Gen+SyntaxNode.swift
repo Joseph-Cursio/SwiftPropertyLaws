@@ -13,10 +13,9 @@ import SwiftSyntax
 /// other node the discovery plugin finds still asking for a generator, for no
 /// saving.
 ///
-/// **The same identity-equality constraint applies**, and for the same reason
-/// the resolution is the same: a fresh tree per draw, so
-/// `Hashable.distribution` stays healthy at any budget. See
-/// `Gen<Syntax>.syntax()` for the measurement that settled it.
+/// **Equality is identity here too**, so the nodes are drawn from the same
+/// retained pool. See `Gen<Syntax>.syntax()` for the measurements that settled
+/// it.
 ///
 /// **`RawTokenSyntax` is deliberately absent.** It is `@_spi(RawSyntax)` —
 /// swift-syntax's explicitly unstable interface — and its initializer is

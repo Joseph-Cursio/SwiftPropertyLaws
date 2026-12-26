@@ -145,11 +145,11 @@ extension DerivationStrategist {
     /// `.Values` alike. The negative-capacity trap from the original measurement is present
     /// here too.
     ///
-    /// **The distribution failure is the symptom, not the cost.** It is Heuristic-tier, so it
-    /// does not fail a suite by itself — meanwhile the Equatable and Hashable laws over that
-    /// carrier were *passing over a single value*. A vacuous pass is indistinguishable from a
-    /// real one in a count of passing laws, which is the `f(x) == f(x)` failure mode wearing a
-    /// generator.
+    /// **The distribution failure was the symptom, not the cost**, and since issue #179 the law
+    /// accepts a generator with a single value, so nothing reports one now. Meanwhile the
+    /// Equatable and Hashable laws over that carrier were *passing over a single value*. A
+    /// vacuous pass is indistinguishable from a real one in a count of passing laws, which is
+    /// the `f(x) == f(x)` failure mode wearing a generator.
     ///
     /// Scoped to `Bool` deliberately, rather than "any parameter that is not a collection". A
     /// numeric alongside a capacity hint may well be a real component (`init(capacity:seed:)`

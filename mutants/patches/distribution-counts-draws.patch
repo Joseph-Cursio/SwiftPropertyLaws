@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Internal/HashSpread.swift
++++ b/Sources/PropertyLawKit/Internal/HashSpread.swift
+@@ -22,8 +22,7 @@
+             // swiftlint:disable:next identical_operands
+             guard value == value else { return }
+             if different.count < Self.most {
+-                guard !different.contains(value) else { return }
+-                different.append(value)
++                if !different.contains(value) { different.append(value) }
+             }
+             valueCount += 1
+         }
