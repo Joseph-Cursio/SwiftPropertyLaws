@@ -1163,6 +1163,38 @@
       "label": "A single value that threw before it wrote anything counts as written, so a type that falls back on another value is refused."
     },
     {
+      "id": "minimal-container-after-a-number-writes-nowhere",
+      "patch": "patches/minimal-container-after-a-number-writes-nowhere.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "containerAfterASingleValue",
+      "label": "What a type writes in a container after something of another kind is dropped without an error."
+    },
+    {
+      "id": "minimal-super-encoder-conflict-goes-unseen",
+      "patch": "patches/minimal-super-encoder-conflict-goes-unseen.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "insideAnother",
+      "label": "A superclass encoded under a key that asks for a container it can't have is encoded without an error, and what it wrote there is lost."
+    },
+    {
+      "id": "minimal-refusal-hidden-by-a-later-error",
+      "patch": "patches/minimal-refusal-hidden-by-a-later-error.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "anErrorOfItsOwnLater",
+      "label": "A type that throws an error of its own after a refused container hides the refusal, which is the cause."
+    },
+    {
+      "id": "minimal-refusal-blames-a-later-value",
+      "patch": "patches/minimal-refusal-blames-a-later-value.patch",
+      "shape": "minimal-codec",
+      "expected": "killed",
+      "test": "valueEncodedLater",
+      "label": "The error for a refused container names a value that was encoded after it, which is not at fault."
+    },
+    {
       "id": "minimal-single-value-that-throws-counts-as-nothing",
       "patch": "patches/minimal-single-value-that-throws-counts-as-nothing.patch",
       "shape": "minimal-codec",

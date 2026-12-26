@@ -4,6 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `.minimal` codec refuses a container after something of another kind (2026-12-26, unreleased).** A keyed container after a number, or after an unkeyed one, replaced what the type had written. `JSONEncoder` stops the process there. `MinimalEncoder` now throws an `EncodingError`.
+
+What a later change must not undo:
+- **The error comes at the end.** `container(keyedBy:)` can't throw, so one `RefusalRecord`, shared by a whole `encode` call, keeps the refusal. Thrown from the value it happened in, it was lost when the type around it used `try?`, or wrote over the value.
+- **The error names the type at fault.** Values encoded after the refusal finish before that type does, so `hadPending` leaves the refusal to it.
+- **`value.encode(to:)` is called straight from `PrimitiveEncoding.content` and `SingleValueContainer.encode`.** With one more call for each level, a struct with an array of enums went about 105 levels deep on a 512 KB stack, instead of 115.
+- **What was written first stays, and the container that is refused writes nowhere.** A container that the type made earlier can still write, and used to stop the test run.
+- **One key for two kinds of nested container still stops the test run,** as in `JSONEncoder`, unless something was refused before it.
+
+Not refused: a container of the same kind after a value that `JSONEncoder` writes whole, such as an unkeyed one after an `[Int]` or a keyed one after a `URL`. This codec can't tell it from a container, and `JSONEncoder` stops there. The other way round, a container after a value that wrote something and then threw is refused, though `JSONEncoder` in swift-foundation 6.0 allows some of these.
+
+Tests: `OtherContainerTests`. Four new mutants and eight regenerated, all killed. 1,701 tests in all.
+
 **`Hashable.distribution` compares hashes with different values, not with trials (2026-12-26, issue #179, 4.16.0).** Three cases can't give more than three hashes, so a correct enum was warned about at the default 1,000 trials, and `.strict` threw. The law now fails when the different values drawn give fewer than a tenth as many hashes.
 
 What a later change must not undo:
@@ -20,7 +33,7 @@ Tests: `HashDistributionTests`, and two scenarios. Four mutants in a new `hash-d
 What a later change must not undo:
 - **The two are not joined, although the newest `JSONEncoder` joins some.** `Encoder` says that `singleValueContainer()` must not be called after a container. What `JSONEncoder` does then depends on its version: with swift-foundation 6.0 it stops the process, and since then the list of types it drops has changed twice. Joining them was built and taken out: a type that crashes or loses data on another system passed.
 - **A single value may follow one that threw, but only one that had written nothing.** What the first had written is kept, and a fallback can't replace it. From swift-foundation 6.1 on, `JSONEncoder` drops such a fallback, mixes it in, or stops the process.
-- **A container after a single value is still allowed.** A subclass does that after `super.encode(to:)`. It adds to a value that wrote a container of the same kind. Anything else, such as a number, is still replaced with no error, where `JSONEncoder` stops the process.
+- **A container after a single value is still allowed.** A subclass does that after `super.encode(to:)`. It adds to a value that wrote a container of the same kind. Anything else is refused too: see "a container after something of another kind".
 
 Tests: `SingleValueTests`. Three new mutants and two regenerated, all killed. 1,680 tests in all.
 

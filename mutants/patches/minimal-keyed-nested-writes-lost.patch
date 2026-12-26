@@ -1,7 +1,7 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -115,7 +115,7 @@
+@@ -172,7 +172,7 @@
          if let existing = entries[key.stringValue] { return existing }
          let nested = EncodedBox()
          store(nested, for: key)
@@ -9,4 +9,4 @@ diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/Prop
 +        return EncodedBox()
      }
  
-     private func superEncoder(under key: any CodingKey) -> BoxedEncoder {
+     /// Stops the test run when `key` holds something else already, unless there is an error to throw.

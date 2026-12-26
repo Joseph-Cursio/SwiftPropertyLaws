@@ -46,7 +46,7 @@ struct WideContainerTests {
 
     @Test("an array is not copied for each item")
     func arrayGrowsInPlace() throws {
-        let encoder = BoxedEncoder(codingPath: [])
+        let encoder = BoxedEncoder(codingPath: [], refusals: RefusalRecord())
         var container = encoder.unkeyedContainer()
         #expect(try moves(of: encoder.box) { try container.encode($0) } <= Self.movesAllowed)
         #expect(container.count == Self.writes)
@@ -54,7 +54,7 @@ struct WideContainerTests {
 
     @Test("an array is not copied for each nested container")
     func arrayOfContainersGrowsInPlace() {
-        let encoder = BoxedEncoder(codingPath: [])
+        let encoder = BoxedEncoder(codingPath: [], refusals: RefusalRecord())
         var container = encoder.unkeyedContainer()
         #expect(moves(of: encoder.box) { _ in _ = container.nestedUnkeyedContainer() } <= Self.movesAllowed)
         #expect(container.count == Self.writes)
@@ -62,14 +62,14 @@ struct WideContainerTests {
 
     @Test("a dictionary is not copied for each value")
     func dictionaryGrowsInPlace() throws {
-        let encoder = BoxedEncoder(codingPath: [])
+        let encoder = BoxedEncoder(codingPath: [], refusals: RefusalRecord())
         var container = encoder.container(keyedBy: NumberKey.self)
         #expect(try moves(of: encoder.box) { try container.encode($0, forKey: NumberKey($0)) } <= Self.movesAllowed)
     }
 
     @Test("a dictionary is not copied for each nested container")
     func dictionaryOfContainersGrowsInPlace() {
-        let encoder = BoxedEncoder(codingPath: [])
+        let encoder = BoxedEncoder(codingPath: [], refusals: RefusalRecord())
         var container = encoder.container(keyedBy: NumberKey.self)
         #expect(moves(of: encoder.box) { index in
             _ = container.nestedUnkeyedContainer(forKey: NumberKey(index))

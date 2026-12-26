@@ -166,6 +166,10 @@ Requires a clean working tree.
 | `minimal-single-value-replaces-a-container` | minimal-codec | killed | `afterAContainer` |
 | `minimal-second-single-value-replaces-the-first` | minimal-codec | killed | `afterASingleValue` |
 | `minimal-single-value-refused-after-an-error` | minimal-codec | killed | `afterAnError` |
+| `minimal-container-after-a-number-writes-nowhere` | minimal-codec | killed | `containerAfterASingleValue` |
+| `minimal-super-encoder-conflict-goes-unseen` | minimal-codec | killed | `insideAnother` |
+| `minimal-refusal-hidden-by-a-later-error` | minimal-codec | killed | `anErrorOfItsOwnLater` |
+| `minimal-refusal-blames-a-later-value` | minimal-codec | killed | `valueEncodedLater` |
 | `minimal-single-value-that-throws-counts-as-nothing` | minimal-codec | killed | `keptAfterAnError` |
 | `violation-lists-only-the-failures` | enforcement-reporting | killed | `everyLawIsThere` |
 | `carrier-violation-claims-the-passes` | carrier-walk | killed | `aWalkThatStoppedAtTheEnd` |
@@ -456,11 +460,14 @@ of the kit notices: the codec is what a law compares with, so a correct type is
 reported instead (issues #183 and #184). `minimal-codec-bytes-nest` ends the test
 run on a deep value, so its test compares how deeply the bytes nest instead. The two
 `copied-for-each` mutants lose nothing. They bring back a cost that grew with the
-square of the length, and their tests count how often the storage moves. Three err the other
+square of the length, and their tests count how often the storage moves. Five err the other
 way: with `minimal-codec-accepts-a-value-that-writes-nothing`,
-`minimal-single-value-replaces-a-container` or
-`minimal-second-single-value-replaces-the-first`, a type can pass its check although
-`JSONEncoder` refuses it, loses its data or stops the process.
+`minimal-single-value-replaces-a-container`,
+`minimal-second-single-value-replaces-the-first`,
+`minimal-container-after-a-number-writes-nowhere` or
+`minimal-super-encoder-conflict-goes-unseen`, a type can pass its check although
+`JSONEncoder` refuses it, loses its data or stops the process. The two `minimal-refusal`
+mutants lose nothing either: the type is refused, but the error points to the wrong cause.
 
 **`field-comparison` guards how one field is compared after a round trip** (issue
 #181), for `.partial(fields:)` and for the near-misses. Its mutants go wrong in both

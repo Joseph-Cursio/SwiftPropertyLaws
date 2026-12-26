@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+--- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
++++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
+@@ -76,7 +76,7 @@
+     var isEmpty: Bool { pending == nil && error == nil }
+ 
+     func add(_ context: EncodingError.Context) {
+-        if isEmpty { pending = context }
++        _ = context
+     }
+ 
+     /// Ties a refusal that has no value yet to `value`, which has been encoded or has thrown.

@@ -21,22 +21,22 @@ final class EncodedBox {
     /// Makes this a dictionary, keeping what it holds if it is one already: a type may add to what
     /// was written before, as a subclass does to its superclass's fields.
     ///
-    /// Returns whether nothing was lost: something of another kind is replaced.
+    /// Returns whether it is one now: something of another kind stays as it is.
     @discardableResult
     func becomeDictionary() -> Bool {
         if case .dictionary = content { return true }
-        defer { content = .dictionary([:]) }
-        if case .unwritten = content { return true }
-        return false
+        guard case .unwritten = content else { return false }
+        content = .dictionary([:])
+        return true
     }
 
     /// Makes this an array, in the same way.
     @discardableResult
     func becomeArray() -> Bool {
         if case .array = content { return true }
-        defer { content = .array([]) }
-        if case .unwritten = content { return true }
-        return false
+        guard case .unwritten = content else { return false }
+        content = .array([])
+        return true
     }
 
     /// Adds an item to the array this is.
@@ -63,6 +63,33 @@ final class EncodedBox {
     }
 }
 
+/// The containers that one call of `MinimalEncoder.encode` refused. Every encoder and container of the
+/// call shares it. `Encoder` can't throw where a container is asked for, so the call throws at the end,
+/// whatever the types in between do.
+final class RefusalRecord {
+    /// A container was refused while a value was being encoded that hasn't finished.
+    private var pending: EncodingError.Context?
+    /// The first refusal, with the innermost value it happened in.
+    private(set) var error: EncodingError?
+
+    var isPending: Bool { pending != nil }
+    var isEmpty: Bool { pending == nil && error == nil }
+
+    func add(_ context: EncodingError.Context) {
+        if isEmpty { pending = context }
+    }
+
+    /// Ties a refusal that has no value yet to `value`, which has been encoded or has thrown.
+    ///
+    /// `hadPending` is what `isPending` was before `value` was encoded. If it was true, the refusal
+    /// belongs to the type that encoded `value`.
+    func settle(_ value: some Encodable, hadPending: Bool = false) {
+        guard !hadPending, let context = pending else { return }
+        pending = nil
+        error = .invalidValue(value, context)
+    }
+}
+
 /// The key a superclass is encoded under when the type doesn't name one.
 enum SuperclassKey: String, CodingKey {
     case superclass = "super"
@@ -72,24 +99,36 @@ final class BoxedEncoder: Encoder {
     let codingPath: [any CodingKey]
     var userInfo: [CodingUserInfoKey: Any] { [:] }
     let box: EncodedBox
+    let refusals: RefusalRecord
 
-    init(codingPath: [any CodingKey], box: EncodedBox = EncodedBox()) {
+    init(codingPath: [any CodingKey], refusals: RefusalRecord, box: EncodedBox = EncodedBox()) {
         self.codingPath = codingPath
+        self.refusals = refusals
         self.box = box
     }
 
     func container<Key: CodingKey>(keyedBy _: Key.Type) -> KeyedEncodingContainer<Key> {
-        box.becomeDictionary()
-        return KeyedEncodingContainer(KeyedContainer<Key>(codingPath: codingPath, box: box))
+        let place = box.becomeDictionary() ? box : refuse("A keyed", after: "an unkeyed", .dictionary([:]))
+        return KeyedEncodingContainer(KeyedContainer<Key>(codingPath: codingPath, refusals: refusals, box: place))
     }
 
     func unkeyedContainer() -> any UnkeyedEncodingContainer {
-        box.becomeArray()
-        return UnkeyedContainer(codingPath: codingPath, box: box)
+        let place = box.becomeArray() ? box : refuse("An unkeyed", after: "a keyed", .array([]))
+        return UnkeyedContainer(codingPath: codingPath, refusals: refusals, box: place)
     }
 
     func singleValueContainer() -> any SingleValueEncodingContainer {
-        SingleValueContainer(codingPath: codingPath, box: box)
+        SingleValueContainer(codingPath: codingPath, refusals: refusals, box: box)
+    }
+
+    /// Notes that the type asked for a container after it wrote something of another kind, where
+    /// `JSONEncoder` stops the test run. What it writes there goes to the box returned, and nowhere else.
+    private func refuse(_ kind: String, after other: String, _ content: EncodedBox.Content) -> EncodedBox {
+        refusals.add(EncodingError.Context(codingPath: codingPath, debugDescription: """
+            \(kind) container can't follow a single value or \(other) container on the same encoder. \
+            Encode everything in one container instead.
+            """))
+        return EncodedBox(content)
     }
 }
 
@@ -97,9 +136,14 @@ final class BoxedEncoder: Encoder {
 /// and signedness a value was encoded with survive into the tree.
 enum PrimitiveEncoding {
     /// What `value` wrote, still as boxes, so that a container can add to it.
-    static func content(_ value: some Encodable, codingPath: [any CodingKey]) throws -> EncodedBox.Content {
+    static func content(
+        _ value: some Encodable, codingPath: [any CodingKey], refusals: RefusalRecord
+    ) throws -> EncodedBox.Content {
         if let leaf = value as? any MinimalLeaf { return .value(leaf.minimalValue) }
-        let nested = BoxedEncoder(codingPath: codingPath)
+        let nested = BoxedEncoder(codingPath: codingPath, refusals: refusals)
+        let hadPending = refusals.isPending
+        // Called from here and not from a helper: a deep value would run out of stack sooner.
+        defer { refusals.settle(value, hadPending: hadPending) }
         try value.encode(to: nested)
         return nested.box.content
     }
@@ -107,6 +151,7 @@ enum PrimitiveEncoding {
 
 struct KeyedContainer<Key: CodingKey>: KeyedEncodingContainerProtocol {
     let codingPath: [any CodingKey]
+    let refusals: RefusalRecord
     let box: EncodedBox
 
     private var entries: [String: EncodedBox] {
@@ -130,16 +175,24 @@ struct KeyedContainer<Key: CodingKey>: KeyedEncodingContainerProtocol {
         return nested
     }
 
+    /// Stops the test run when `key` holds something else already, unless there is an error to throw.
+    private func requireRoom(_ isKept: Bool, for key: any CodingKey) {
+        precondition(
+            isKept || !refusals.isEmpty, "MinimalEncoder: key '\(key.stringValue)' already holds something else"
+        )
+    }
+
     private func superEncoder(under key: any CodingKey) -> BoxedEncoder {
         let nested = EncodedBox()
         store(nested, for: key)
-        return BoxedEncoder(codingPath: codingPath + [key], box: nested)
+        return BoxedEncoder(codingPath: codingPath + [key], refusals: refusals, box: nested)
     }
 
     mutating func encodeNil(forKey key: Key) throws { store(EncodedBox(.value(.null)), for: key) }
 
     mutating func encode(_ value: some Encodable, forKey key: Key) throws {
-        store(EncodedBox(try PrimitiveEncoding.content(value, codingPath: codingPath + [key])), for: key)
+        let path = codingPath + [key]
+        store(EncodedBox(try PrimitiveEncoding.content(value, codingPath: path, refusals: refusals)), for: key)
     }
 
     mutating func nestedContainer<NestedKey: CodingKey>(
@@ -147,17 +200,19 @@ struct KeyedContainer<Key: CodingKey>: KeyedEncodingContainerProtocol {
     ) -> KeyedEncodingContainer<NestedKey> {
         let nested = nestedBox(for: key)
         let isKept = nested.becomeDictionary()
-        precondition(isKept, "MinimalEncoder: key '\(key.stringValue)' already holds something else")
+        requireRoom(isKept, for: key)
+        let place = isKept ? nested : EncodedBox(.dictionary([:]))
         return KeyedEncodingContainer(
-            KeyedContainer<NestedKey>(codingPath: codingPath + [key], box: nested)
+            KeyedContainer<NestedKey>(codingPath: codingPath + [key], refusals: refusals, box: place)
         )
     }
 
     mutating func nestedUnkeyedContainer(forKey key: Key) -> any UnkeyedEncodingContainer {
         let nested = nestedBox(for: key)
         let isKept = nested.becomeArray()
-        precondition(isKept, "MinimalEncoder: key '\(key.stringValue)' already holds something else")
-        return UnkeyedContainer(codingPath: codingPath + [key], box: nested)
+        requireRoom(isKept, for: key)
+        let place = isKept ? nested : EncodedBox(.array([]))
+        return UnkeyedContainer(codingPath: codingPath + [key], refusals: refusals, box: place)
     }
 
     mutating func superEncoder() -> any Encoder { superEncoder(under: SuperclassKey.superclass) }
@@ -166,6 +221,7 @@ struct KeyedContainer<Key: CodingKey>: KeyedEncodingContainerProtocol {
 
 struct UnkeyedContainer: UnkeyedEncodingContainer {
     let codingPath: [any CodingKey]
+    let refusals: RefusalRecord
     let box: EncodedBox
 
     var count: Int {
@@ -184,26 +240,30 @@ struct UnkeyedContainer: UnkeyedEncodingContainer {
     mutating func encodeNil() throws { append(.value(.null)) }
 
     mutating func encode(_ value: some Encodable) throws {
-        append(try PrimitiveEncoding.content(value, codingPath: codingPath))
+        append(try PrimitiveEncoding.content(value, codingPath: codingPath, refusals: refusals))
     }
 
     mutating func nestedContainer<NestedKey: CodingKey>(
         keyedBy _: NestedKey.Type
     ) -> KeyedEncodingContainer<NestedKey> {
-        KeyedEncodingContainer(KeyedContainer<NestedKey>(codingPath: codingPath, box: append(.dictionary([:]))))
+        let item = append(.dictionary([:]))
+        return KeyedEncodingContainer(
+            KeyedContainer<NestedKey>(codingPath: codingPath, refusals: refusals, box: item)
+        )
     }
 
     mutating func nestedUnkeyedContainer() -> any UnkeyedEncodingContainer {
-        Self(codingPath: codingPath, box: append(.array([])))
+        Self(codingPath: codingPath, refusals: refusals, box: append(.array([])))
     }
 
     mutating func superEncoder() -> any Encoder {
-        BoxedEncoder(codingPath: codingPath, box: append(.unwritten))
+        BoxedEncoder(codingPath: codingPath, refusals: refusals, box: append(.unwritten))
     }
 }
 
 struct SingleValueContainer: SingleValueEncodingContainer {
     let codingPath: [any CodingKey]
+    let refusals: RefusalRecord
     let box: EncodedBox
 
     mutating func encodeNil() throws {
@@ -217,7 +277,9 @@ struct SingleValueContainer: SingleValueEncodingContainer {
             box.content = .value(leaf.minimalValue)
             return
         }
-        let nested = BoxedEncoder(codingPath: codingPath)
+        let nested = BoxedEncoder(codingPath: codingPath, refusals: refusals)
+        let hadPending = refusals.isPending
+        defer { refusals.settle(value, hadPending: hadPending) }
         do {
             try value.encode(to: nested)
         } catch {
@@ -262,15 +324,25 @@ public final class MinimalEncoder {
 
     /// Encodes `value` to a typed tree.
     ///
-    /// Throws an `EncodingError` for a value that writes nothing, as `JSONEncoder` does.
+    /// Throws an `EncodingError` for a value that writes nothing, as `JSONEncoder` does. Throws one too
+    /// when a type asks for a container after it wrote something of another kind on the same encoder,
+    /// such as a number. `JSONEncoder` stops the process there.
     public static func encode(_ value: some Encodable) throws -> MinimalCodableValue {
         try MinimalTreeToken.tree(from: tokens(for: value))
     }
 
     /// Encodes `value` to the same tree, as a flat list.
     static func tokens(for value: some Encodable) throws -> [MinimalTreeToken] {
-        let encoder = BoxedEncoder(codingPath: [])
-        try value.encode(to: encoder)
+        let refusals = RefusalRecord()
+        let encoder = BoxedEncoder(codingPath: [], refusals: refusals)
+        do {
+            try value.encode(to: encoder)
+            refusals.settle(value)
+        } catch {
+            refusals.settle(value)
+            throw refusals.error ?? error
+        }
+        if let refusal = refusals.error { throw refusal }
         if case .unwritten = encoder.box.content {
             throw EncodingError.invalidValue(value, EncodingError.Context(
                 codingPath: [], debugDescription: "Top-level \(type(of: value)) did not encode any values."

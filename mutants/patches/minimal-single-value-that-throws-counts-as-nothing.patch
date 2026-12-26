@@ -1,7 +1,7 @@
 diff --git a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 --- a/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
 +++ b/Sources/PropertyLawMinimalTypes/MinimalEncoder.swift
-@@ -223,7 +223,6 @@
+@@ -285,7 +285,6 @@
          } catch {
              // A type may go on after this. Then what the value wrote counts, as in `JSONEncoder` from
              // swift-foundation 6.1 on, and another value can't take its place.
