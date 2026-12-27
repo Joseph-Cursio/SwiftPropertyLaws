@@ -124,7 +124,11 @@ struct StrictWeakOrderingLawsTests {
         // transitivity laws ternary (15 625).
         #expect(Set(walked.compactMap { $0.coverage?.spaceSize }) == [25, 625, 15_625])
 
-        let sampled = try await checkStrictWeakOrderingLaws(over: decls(), by: byLineThenColumn, options: sanity)
+        // 1,000 trials, because in 100 a run now and then draws no x < y < z, and
+        // below Swift 6.3 that warning fails the test.
+        let sampled = try await checkStrictWeakOrderingLaws(
+            over: decls(), by: byLineThenColumn, options: LawCheckOptions(budget: .standard)
+        )
         #expect(sampled.allSatisfy { $0.coverage == nil })
     }
 
@@ -270,8 +274,9 @@ struct StrictWeakOrderingLawsTests {
 
         var results: [CheckResult] = []
         let warnings = try await recordedWarnings {
+            // One triple in six shows the fault, so 1,000 of them always do.
             results = try await checkComparatorIsCongruent(
-                over: generator, by: { $0.tag < $1.tag }, options: sanity
+                over: generator, by: { $0.tag < $1.tag }, options: LawCheckOptions(budget: .standard)
             )
         }
         #expect(failed(results, "StrictWeakOrdering.congruence"),
@@ -354,8 +359,9 @@ struct StrictWeakOrderingLawsTests {
     func congruenceWithoutEqualPairsIsVacuous() async throws {
         // A domain wide enough that two draws colliding is vanishingly unlikely,
         // which is the realistic case: `congruence` needs an equal pair, and over
-        // any ordinary value type the generator will not produce one.
-        let allDistinct = Gen<Int>.int(in: 0...1_000_000).map { Decl(line: 0, column: $0) }
+        // any ordinary value type the generator will not produce one. It is every
+        // `Int`, because in 0...1_000_000 one run in 10,000 did draw a pair.
+        let allDistinct = Gen<Int>.int().map { Decl(line: 0, column: $0) }
         var results: [CheckResult] = []
         let warnings = try await recordedWarnings {
             results = try await checkComparatorIsCongruent(

@@ -126,10 +126,11 @@ struct RareAntecedentTests {
 
     /// **The number that makes the gap visible.** A wide generator gives a
     /// passing `Equatable.transitivity` that applied zero times, and until now
-    /// nothing said so.
+    /// nothing said so. The generator draws from every `Int`, so that no run
+    /// gets the same value three times.
     @Test func aConditionalLawReportsHowOftenItApplied() async throws {
         let wide = try await checkEquatablePropertyLaws(
-            using: Gen<Int>.int(in: 0 ... 100_000),
+            using: Gen<Int>.int(),
             options: LawCheckOptions(budget: .standard)
         )
         let transitivity = try #require(wide.first { $0.protocolLaw == "Equatable.transitivity" })

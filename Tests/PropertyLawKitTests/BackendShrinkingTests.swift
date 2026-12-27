@@ -23,6 +23,12 @@ private struct BrokenAboveThreshold: Equatable, Sendable {
 @Suite
 struct BackendShrinkingTests {
 
+    /// Every value drawn from here fails at a threshold of 1,000 and is above
+    /// it, so there is always something to shrink. A range that held 1,000
+    /// itself drew it first about once in a million runs, and the tests that
+    /// ask for a shrink step failed.
+    private static let aboveThreshold = 1_001...1_000_000
+
     /// A LawCheck<Int> whose property fails for values ≥ `threshold`, sampled
     /// from a wide range so the first failure is large, with an integer
     /// shrinker that halves toward zero.
@@ -31,7 +37,7 @@ struct BackendShrinkingTests {
         shrink: (@Sendable (Int) -> [Int])?
     ) -> LawCheck<Int> {
         LawCheck(
-            sample: { rng in Int.random(in: 0...1_000_000, using: &rng) },
+            sample: { rng in Int.random(in: Self.aboveThreshold, using: &rng) },
             property: { value in value < threshold },
             formatCounterexample: { value, _ in "\(value)" },
             shrink: shrink
@@ -52,8 +58,6 @@ struct BackendShrinkingTests {
 
     @Test
     func shrinkingReducesToASmallerStillFailingInput() async throws {
-        // Force a failure by setting a tiny budget that still samples large
-        // ints; threshold 1000 fails on almost every draw from 0...1_000_000.
         let result = await run(
             failingIntCheck(threshold: 1_000, shrink: halveTowardZero),
             options: LawCheckOptions(budget: .standard)
@@ -151,7 +155,7 @@ struct BackendShrinkingTests {
         do {
             _ = try await checkEquatablePropertyLaws(
                 for: BrokenAboveThreshold.self,
-                using: Gen<Int>.int(in: 0...1_000_000).map(BrokenAboveThreshold.init),
+                using: Gen<Int>.int(in: Self.aboveThreshold).map(BrokenAboveThreshold.init),
                 options: LawCheckOptions(budget: .standard, enforcement: .default)
             ) { value in value.raw.shrink(towards: 0).map(BrokenAboveThreshold.init) }
             Issue.record("expected the broken Equatable to throw a PropertyLawViolation")

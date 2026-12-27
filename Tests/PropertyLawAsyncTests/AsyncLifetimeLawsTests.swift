@@ -63,8 +63,13 @@ struct AsyncLifetimeLawsTests {
     }
 
     /// A consumer that waits forever is reported as a hang, not awaited.
+    ///
+    /// Only a source of one element hangs, since a second one would be waiting
+    /// in the queue. So half of the samples have one element, and none has more
+    /// than two.
     @Test func ignoringCancellationInNextIsReportedAsAHang() async throws {
-        let failed = try await LifetimeLawResults.failures { source, _ in
+        let shortSamples = Gen<Int>.int(in: -100 ... 100).array(of: 1 ... 2)
+        let failed = try await LifetimeLawResults.failures(using: shortSamples) { source, _ in
             ForwardingSequence(base: source, defect: .ignoresCancellationInNext)
         }
         #expect(Set(failed.keys) == [.cancellationReachesUpstream], "\(failed)")

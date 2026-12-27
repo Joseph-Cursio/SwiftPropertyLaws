@@ -65,8 +65,11 @@ struct SampledSpaceTests {
     }
 
     /// **A denominator, which no other sampled path in the kit reports.**
+    ///
+    /// The space has 16 cases so that 1,000 draws reach them all. With 64, one
+    /// run in 108,000 missed a case.
     @Test func samplingReportsDistinctCoverageWhereTheBridgeReportsNone() async throws {
-        let space = Every.subsets("subset", of: 6)
+        let space = Every.subsets("subset", of: 4)
 
         let bridged = try await checkEquatablePropertyLaws(
             using: space.generator,
@@ -80,8 +83,8 @@ struct SampledSpaceTests {
             options: LawCheckOptions(budget: .standard)
         ) { _ in true }
         let coverage = try #require(sampled.first?.coverage)
-        #expect(coverage.spaceSize == 64)
-        #expect(coverage.casesRun == 64, "1 000 draws should reach all 64 cases")
+        #expect(coverage.spaceSize == 16)
+        #expect(coverage.casesRun == 16, "1 000 draws should reach all 16 cases")
         #expect(coverage.isComplete)
     }
 

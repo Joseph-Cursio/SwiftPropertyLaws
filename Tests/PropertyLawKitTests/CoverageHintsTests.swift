@@ -48,7 +48,7 @@ struct CoverageHintsTests {
     @Test func reflexivityPopulatesCoverageWhenClassifierGiven() async throws {
         let results = try await checkEquatablePropertyLaws(
             for: Int.self,
-            using: TestGen.smallInt(),
+            using: Gen<Int>.int(in: -10...10),
             options: LawCheckOptions(budget: .standard),
             coverage: AnyCoverageClassifier(IntCoverage())
         )
@@ -56,7 +56,8 @@ struct CoverageHintsTests {
             results.first { $0.protocolLaw == "Equatable.reflexivity" }
         )
         let hints = try #require(reflexivity.coverageHints)
-        // 1,000 trials over -100...100 should cover all three sign classes.
+        // 1,000 draws from 21 values reach all three sign classes. The range is
+        // this narrow for the zero: from -100...100, 1 run in 147 never drew one.
         let totalClassified = hints.inputClasses.values.reduce(0, +)
         #expect(totalClassified == 1_000)
         #expect(hints.inputClasses["zero"] != nil)
