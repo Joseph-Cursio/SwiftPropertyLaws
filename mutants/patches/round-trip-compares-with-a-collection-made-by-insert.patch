@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/JoinedElements.swift
++++ b/Sources/PropertyLawKit/Internal/JoinedElements.swift
+@@ -27,7 +27,5 @@
+ /// It is filled with `replaceSubrange`. `init(_:)` calls `insert(_:at:)` for each element unless the type has its own,
+ /// and a faulty `insert(_:at:)` would then agree with itself.
+ func elements<C: RangeReplaceableCollection>(ofNew _: C.Type, madeFrom elements: [C.Element]) -> [C.Element] {
+-    var collection = C()
+-    collection.replaceSubrange(collection.startIndex..<collection.endIndex, with: elements)
+-    return Array(collection)
++    Array(C(elements))
+ }

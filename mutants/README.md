@@ -38,6 +38,17 @@ Requires a clean working tree.
 | `collection-laws-stop-at-the-count` | law-detection | killed | `anElementPastTheCountIsReported` |
 | `collection-laws-ask-for-the-count-first` | law-detection | killed | `aCountThatRewindsTheIteratorsHidesNothing` |
 | `collection-laws-believe-a-low-count` | law-detection | killed | `aCountThatIsTooLowIsNotBlamedOnTheIndices` |
+| `round-trip-demands-the-original` | law-detection | killed | `charactersMayJoin` |
+| `round-trip-counts-what-is-left` | law-detection | killed | `flagsMayPairUpAnew` |
+| `round-trip-reports-elements-that-cancel-out` | law-detection | killed | `elementsMayCancelOut` |
+| `round-trip-inserts-past-the-end` | law-detection | killed | `aRemovalThatLeavesTooLittleIsReported` |
+| `round-trip-trusts-the-returned-element` | law-detection | killed | `theWrongCharacterReturnedWhereOthersJoinIsReported` |
+| `round-trip-trusts-the-removal` | law-detection | killed | `aCharacterLostWhereOthersJoinIsReported` |
+| `round-trip-trusts-the-insert` | law-detection | killed | `anInsertInTheWrongPlaceWhereOthersJoinIsReported` |
+| `round-trip-compares-with-a-collection-made-by-insert` | law-detection | killed | `anInsertInTheWrongPlaceWhereOthersJoinIsReported` |
+| `round-trip-excuses-what-did-not-join` | law-detection | killed | `aListThatRearrangesOrDropsItsElementsIsReported` |
+| `round-trip-ignores-the-elements-before` | law-detection | killed | `aListThatRearrangesOrDropsItsElementsIsReported` |
+| `round-trip-ignores-the-elements-after` | law-detection | killed | `aListThatRearrangesOrDropsItsElementsIsReported` |
 | `product-orders-row-major` | enumeration-machinery | killed | `productWalkMatchesABruteForceSummedSizeOrdering` |
 | `prefix-forgets-full-count` | enumeration-machinery | killed | `prefixTruncatesButRemembersTheFullSpace` |
 | `walk-does-not-stop-at-first-failure` | enumeration-machinery | killed | `aWalkStopsAtTheFirstFailure` |
@@ -276,6 +287,10 @@ against that call too wide, so that it fails `Double`.
 correct collection of more than 100,000 elements is reported. With `count` as the limit
 an element past it is missed. The other two ask for `count` too early, which changes the
 verdict on small collections whose `count` is broken.
+
+**Eleven more guard what the round trip of `remove(at:)` and `insert(_:at:)` makes of
+elements that join** (issue #188), as characters of a `String` can. Three report a correct
+type. Seven let a wrong type pass. `round-trip-inserts-past-the-end` stops the test run.
 
 **The `enumeration-machinery` shape is different, and deliberately so.** A law
 mutant asks *does the suite still catch this bug?* A machinery mutant asks *does

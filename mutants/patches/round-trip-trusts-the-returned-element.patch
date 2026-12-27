@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Internal/JoinedElements.swift
++++ b/Sources/PropertyLawKit/Internal/JoinedElements.swift
+@@ -15,8 +15,7 @@
+ ) -> Bool where C.Element: Equatable {
+     let before = Array(original[..<position])
+     let after = Array(original[(position + 1)...])
+-    return removed == original[position]
+-        && left != before + after
++    return left != before + after
+         && left == elements(ofNew: C.self, madeFrom: before + after)
+         && before == elements(ofNew: C.self, madeFrom: before)
+         && after == elements(ofNew: C.self, madeFrom: after)

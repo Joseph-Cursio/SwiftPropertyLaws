@@ -12,7 +12,9 @@ import PropertyBased
 /// the most common derived shapes:
 /// - `emptyInitIsEmpty` — `Self()` produces an empty collection.
 /// - `removeAtInsertRoundTrip` — for any valid position `p`, `remove(at:p)`
-///   followed by `insert(removed, at: p)` reproduces the original.
+///   followed by `insert(removed, at: p)` reproduces the original. Where taking
+///   an element out makes its neighbors join, as characters of a `String` can,
+///   the two calls must give what a new collection of the same elements holds.
 /// - `removeAllMakesEmpty` — `removeAll()` produces an empty collection.
 /// - `replaceSubrangeAppliesEdit` — replacing `[startIndex..<endIndex]` with
 ///   an empty collection clears the range. This catches a no-op
@@ -159,21 +161,28 @@ private func removeInsertCounterexample<C: RangeReplaceableCollection>(
     for sample: C
 ) -> String?
 where C.Element: Equatable {
-    let originalSnapshot = Array(sample)
-    let count = originalSnapshot.count
-    if count == 0 { return nil }
-    for position in 0..<count {
+    let original = Array(sample)
+    for position in original.indices {
         var copy = sample
-        let removeIdx = copy.index(copy.startIndex, offsetBy: position)
-        let removed = copy.remove(at: removeIdx)
-        let insertIdx = copy.index(copy.startIndex, offsetBy: position)
-        copy.insert(removed, at: insertIdx)
-        let after = Array(copy)
-        if after != originalSnapshot {
-            return "remove(at: pos \(position)) + insert at pos \(position) "
-                + "on \(originalSnapshot.prefix(8))… yielded "
-                + "\(after.prefix(8))…"
+        let removed = copy.remove(at: copy.index(copy.startIndex, offsetBy: position))
+        let left = Array(copy)
+        func joined() -> Bool {
+            neighborsJoined(in: C.self, afterRemoving: removed, at: position, from: original, leaving: left)
         }
+        guard position <= left.count else {
+            if joined() { continue }
+            return "remove(at: pos \(position)) on \(original.prefix(8))… left "
+                + "\(left.prefix(8))…, so there is no pos \(position) to insert at"
+        }
+        copy.insert(removed, at: copy.index(copy.startIndex, offsetBy: position))
+        let after = Array(copy)
+        if after == original { continue }
+        var expected = left
+        expected.insert(removed, at: position)
+        if joined(), after == elements(ofNew: C.self, madeFrom: expected) { continue }
+        return "remove(at: pos \(position)) + insert at pos \(position) "
+            + "on \(original.prefix(8))… yielded "
+            + "\(after.prefix(8))…"
     }
     return nil
 }

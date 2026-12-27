@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/RangeReplaceableCollectionLaws.swift
++++ b/Sources/PropertyLawKit/Public/RangeReplaceableCollectionLaws.swift
+@@ -179,7 +179,7 @@
+         if after == original { continue }
+         var expected = left
+         expected.insert(removed, at: position)
+-        if joined(), after == elements(ofNew: C.self, madeFrom: expected) { continue }
++        if left.count < original.count - 1, joined(), after == elements(ofNew: C.self, madeFrom: expected) { continue }
+         return "remove(at: pos \(position)) + insert at pos \(position) "
+             + "on \(original.prefix(8))… yielded "
+             + "\(after.prefix(8))…"

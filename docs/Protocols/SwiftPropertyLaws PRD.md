@@ -336,6 +336,8 @@ The laws check value equivalence of the random-access methods against walking vi
 
 `RangeReplaceableCollection`'s only mutating requirement is `replaceSubrange(_:with:)`; every other method (`append`, `insert`, `remove(at:)`, `removeAll(keepingCapacity:)`) has a default implementation routed through it. The kit's `replaceSubrangeAppliesEdit` law specifically guards against a no-op `replaceSubrange` — the round-trip and `removeAll` laws miss that case (the default `removeAll(keepingCapacity: false)` does `self = Self()` rather than calling `replaceSubrange`, and a no-op `remove(at:)` plus a no-op `insert(_:at:)` are compensating). The kit deliberately does *not* require an element generator; tests use the collection's own elements (snapshotted as `Array(sample)`) when a replacement sequence is needed.
 
+In some collections, elements that come to stand next to each other join. Taking the `a` out of the `String` `"\ra\n"` leaves one character, `"\r\n"`, and putting it back at position 1 gives `"\r\na"`. So where the original doesn't come back, the round-trip law passes if the elements on each side of the removed one are fine by themselves, and both steps gave what a new collection of the same elements holds.
+
 The four refinements are independent siblings except for the `RandomAccessCollection → BidirectionalCollection → Collection` chain. A type that conforms to all four (e.g. `Array`) surfaces all four checks under the discovery plugin's most-specific dedupe; the user passes `.ownOnly` per call to avoid running Collection's three laws four times in CI.
 
 #### `SetAlgebra`

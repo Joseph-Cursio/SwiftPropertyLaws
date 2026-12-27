@@ -4,6 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A `String` whose characters can join passes the round-trip law (2026-12-27, issue #188, unreleased).** `RangeReplaceableCollection.removeAtInsertRoundTrip` takes the `a` out of `"\ra\n"`, which leaves the one character `"\r\n"`, so putting it back at position 1 gave another string and the Strict law threw. When the original doesn't come back, the law now asks whether the removed element's neighbors joined (`neighborsJoined`), and passes if both steps gave what a new collection of the same elements holds.
+
+What a later change must not undo:
+- **The elements before the removed one, and those after it, must be fine by themselves.** Without that, a list that rearranges or drops elements at every change, such as a heap, passed. It agrees with every new collection, since all of them follow its rule.
+- **Joined elements aren't told by how many are left.** Taking the hyphen out of `"🇦-🇧🇨🇩🇪"` pairs the letters up anew, and the count falls by one as usual. A count also hides a `remove(at:)` that takes out too much.
+- **The new collection is made with `replaceSubrange`, not `init(_:)`.** The default `init(_:)` calls `insert(_:at:)` for each element, so a faulty insert agreed with itself.
+- **The law stops when too little is left to insert at the same position.** It used to go on, and the insert stopped the test run. That is a fault unless the neighbors joined, as in a list where a number and its opposite cancel out.
+
+Not covered: a `replaceSubrange` that changes elements only where two sides meet looks the same as joining, and passes. The law now also reads the collection between the two steps, so a wrong type that can't be read there, such as one whose own `remove(at:)` forgets to lower a stored count, can stop the test run.
+
+Tests: `JoiningElementsTests`, and the scenario "A string whose characters can join passes". Eleven new mutants, all killed. 1,771 tests in all.
+
 **The interleaving law passes a correct struct whose changes can't be repeated (2026-12-27, unreleased).** `copyMutationDoesNotLeakUnderInterleaving` gives the original and its twin the same changes and compares them. A change that stores a new `UUID`, a NaN, a random number, `Date()` or the order of a `Set` makes them differ with nothing shared, and the Strict law threw. When the two differ, `interleavedLeak` now replays the changes with no copy. If those replays differ too, it tries again without the changes at fault.
 
 What a later change must not undo:

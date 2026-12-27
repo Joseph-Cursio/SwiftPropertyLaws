@@ -299,6 +299,94 @@
       "label": "The collection laws read no further than `count` + 1 at any size, so indexValidity blames the indices for a `count` that is too low."
     },
     {
+      "id": "round-trip-demands-the-original",
+      "patch": "patches/round-trip-demands-the-original.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "charactersMayJoin",
+      "label": "The round trip has to give the original back, so a correct String is reported when its characters can join."
+    },
+    {
+      "id": "round-trip-counts-what-is-left",
+      "patch": "patches/round-trip-counts-what-is-left.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "flagsMayPairUpAnew",
+      "label": "Joined elements are told by a count that fell by more than one, so a correct String is reported when flags pair up anew."
+    },
+    {
+      "id": "round-trip-reports-elements-that-cancel-out",
+      "patch": "patches/round-trip-reports-elements-that-cancel-out.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "elementsMayCancelOut",
+      "label": "Too little left is always a fault, so a correct list is reported when a number and its opposite cancel out."
+    },
+    {
+      "id": "round-trip-inserts-past-the-end",
+      "patch": "patches/round-trip-inserts-past-the-end.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aRemovalThatLeavesTooLittleIsReported",
+      "label": "The element is put back at a position that is no longer there, which stops the test run."
+    },
+    {
+      "id": "round-trip-trusts-the-returned-element",
+      "patch": "patches/round-trip-trusts-the-returned-element.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "theWrongCharacterReturnedWhereOthersJoinIsReported",
+      "label": "Where elements join, a remove(at:) that returns the wrong one passes."
+    },
+    {
+      "id": "round-trip-trusts-the-removal",
+      "patch": "patches/round-trip-trusts-the-removal.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aCharacterLostWhereOthersJoinIsReported",
+      "label": "Where elements join, a remove(at:) that takes out the joined one too passes."
+    },
+    {
+      "id": "round-trip-trusts-the-insert",
+      "patch": "patches/round-trip-trusts-the-insert.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anInsertInTheWrongPlaceWhereOthersJoinIsReported",
+      "label": "Where elements join, an insert(_:at:) that ignores the position passes."
+    },
+    {
+      "id": "round-trip-compares-with-a-collection-made-by-insert",
+      "patch": "patches/round-trip-compares-with-a-collection-made-by-insert.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anInsertInTheWrongPlaceWhereOthersJoinIsReported",
+      "label": "The new collection is made with init(_:), which calls insert(_:at:), so a faulty insert agrees with itself."
+    },
+    {
+      "id": "round-trip-excuses-what-did-not-join",
+      "patch": "patches/round-trip-excuses-what-did-not-join.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aListThatRearrangesOrDropsItsElementsIsReported",
+      "label": "A list that sorts itself at every change passes, though nothing joined."
+    },
+    {
+      "id": "round-trip-ignores-the-elements-before",
+      "patch": "patches/round-trip-ignores-the-elements-before.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aListThatRearrangesOrDropsItsElementsIsReported",
+      "label": "A list that drops zeros at its end passes."
+    },
+    {
+      "id": "round-trip-ignores-the-elements-after",
+      "patch": "patches/round-trip-ignores-the-elements-after.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aListThatRearrangesOrDropsItsElementsIsReported",
+      "label": "A list that moves its smallest number to the front, or drops zeros there, passes."
+    },
+    {
       "id": "comparable-antisymmetry-never-counts",
       "patch": "patches/comparable-antisymmetry-never-counts.patch",
       "shape": "rare-antecedent",

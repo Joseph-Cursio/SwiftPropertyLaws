@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Internal/JoinedElements.swift
++++ b/Sources/PropertyLawKit/Internal/JoinedElements.swift
+@@ -19,7 +19,6 @@
+         && left != before + after
+         && left == elements(ofNew: C.self, madeFrom: before + after)
+         && before == elements(ofNew: C.self, madeFrom: before)
+-        && after == elements(ofNew: C.self, madeFrom: after)
+ }
+ 
+ /// What a new collection holds after it was given `elements`.

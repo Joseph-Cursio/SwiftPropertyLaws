@@ -229,8 +229,6 @@ Feature: What the sequence, collection and set laws catch
 
     # Taking out the "a" joins the return and the line feed into one character, so putting it back at the same position
     # gives another string. `String` is right: characters join.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/188
-    @wip
     Scenario: A string whose characters can join passes
       Given the value:
         """swift

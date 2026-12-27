@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/RangeReplaceableCollectionLaws.swift
++++ b/Sources/PropertyLawKit/Public/RangeReplaceableCollectionLaws.swift
+@@ -169,7 +169,7 @@
+         func joined() -> Bool {
+             neighborsJoined(in: C.self, afterRemoving: removed, at: position, from: original, leaving: left)
+         }
+-        guard position <= left.count else {
++        guard position <= left.count || true else {
+             if joined() { continue }
+             return "remove(at: pos \(position)) on \(original.prefix(8))… left "
+                 + "\(left.prefix(8))…, so there is no pos \(position) to insert at"

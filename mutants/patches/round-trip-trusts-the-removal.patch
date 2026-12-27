@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Internal/JoinedElements.swift
++++ b/Sources/PropertyLawKit/Internal/JoinedElements.swift
+@@ -17,7 +17,6 @@
+     let after = Array(original[(position + 1)...])
+     return removed == original[position]
+         && left != before + after
+-        && left == elements(ofNew: C.self, madeFrom: before + after)
+         && before == elements(ofNew: C.self, madeFrom: before)
+         && after == elements(ofNew: C.self, madeFrom: after)
+ }
