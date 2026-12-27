@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/CollectionLaws.swift
++++ b/Sources/PropertyLawKit/Public/CollectionLaws.swift
+@@ -228,7 +228,7 @@
+         while collected.count < cap, let element = iterator.next() { collected.append(element) }
+     }
+     readOn(to: alwaysRead)
+-    if collected.count == alwaysRead { readOn(to: sample.count &+ 1) }
++    if collected.count == alwaysRead { readOn(to: sample.count) }
+     return collected
+ }
+ 

@@ -214,14 +214,21 @@ private func nonMutationCounterexample<C: Collection>(
 /// against runaway iterators. Avoids `Array(c)` which traps when `c.count`
 /// disagrees with iteration — the precise condition `countConsistency`
 /// exists to catch.
-private func manualCollect<S: Sequence>(from sample: S, cap: Int = 100_000) -> [S.Element] {
+///
+/// The cap grows with `count`, so a correct collection is read to its end at
+/// any size. With a fixed cap, `indexValidity` compared part of a large
+/// collection with all of its indices and reported it. A collection with fewer
+/// elements isn't asked for its `count` here, because in a broken one that call
+/// can hide a fault.
+private func manualCollect<C: Collection>(from sample: C) -> [C.Element] {
+    let alwaysRead = 100_000
     var iterator = sample.makeIterator()
-    var collected: [S.Element] = []
-    var pulled = 0
-    while pulled < cap, let element = iterator.next() {
-        collected.append(element)
-        pulled += 1
+    var collected: [C.Element] = []
+    func readOn(to cap: Int) {
+        while collected.count < cap, let element = iterator.next() { collected.append(element) }
     }
+    readOn(to: alwaysRead)
+    if collected.count == alwaysRead { readOn(to: sample.count &+ 1) }
     return collected
 }
 

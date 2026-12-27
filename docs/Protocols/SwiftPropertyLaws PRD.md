@@ -294,6 +294,8 @@ The codec is `.json`, `.binaryPlist`, or any `CodableCodec(identifier:encode:dec
 
 `checkCollectionPropertyLaws` runs the `Sequence` and `IteratorProtocol` suites first per the §4.3 inheritance convention.
 
+The three laws above read a collection to its end, however large it is. They stop one element past `count`, or at a fixed limit of at least 10,000 when that is more, so an iterator that never ends is reported, as long as `count` itself returns. The default `count` of a collection whose `index(after:)` never advances does not.
+
 #### `BidirectionalCollection` (extends `Collection` protocol laws)
 
 | Protocol Law | Tier | Description |

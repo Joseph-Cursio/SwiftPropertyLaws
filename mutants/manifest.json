@@ -267,6 +267,38 @@
       "label": "The guard takes an exponent of 0 for a fraction's, so the law fails for `Double` when it draws 1 or -1."
     },
     {
+      "id": "collection-laws-read-a-fixed-number",
+      "patch": "patches/collection-laws-read-a-fixed-number.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aCorrectCollectionPassesAtAnySize",
+      "label": "The collection laws read at most 100,000 elements, so indexValidity reports a correct collection with more."
+    },
+    {
+      "id": "collection-laws-stop-at-the-count",
+      "patch": "patches/collection-laws-stop-at-the-count.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anElementPastTheCountIsReported",
+      "label": "The collection laws read no further than `count`, so indexValidity misses an iterator that goes on past the last index of a large collection."
+    },
+    {
+      "id": "collection-laws-ask-for-the-count-first",
+      "patch": "patches/collection-laws-ask-for-the-count-first.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aCountThatRewindsTheIteratorsHidesNothing",
+      "label": "The collection laws ask for `count` before reading, so a small collection whose `count` rewinds its iterators passes indexValidity."
+    },
+    {
+      "id": "collection-laws-believe-a-low-count",
+      "patch": "patches/collection-laws-believe-a-low-count.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aCountThatIsTooLowIsNotBlamedOnTheIndices",
+      "label": "The collection laws read no further than `count` + 1 at any size, so indexValidity blames the indices for a `count` that is too low."
+    },
+    {
       "id": "comparable-antisymmetry-never-counts",
       "patch": "patches/comparable-antisymmetry-never-counts.patch",
       "shape": "rare-antecedent",

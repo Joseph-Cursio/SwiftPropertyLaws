@@ -4,6 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A correct collection passes the index law at any size (2026-12-27, issue #187, unreleased).** `Collection.indexValidity` read at most 100,000 elements from the iterator and walked every index, so `0 ..< 100_001` threw. `nonMutation` had the same limit and never saw the rest. `manualCollect` now reads 100,000 and, if there may be more, goes on to `count + 1`.
+
+What a later change must not undo:
+- **A limit stays.** An `index(after:)` that never advances gives a default iterator that never ends, and `indexValidity` must report it.
+- **It is one more than `count`.** With `count` itself, `indexValidity` misses an iterator that goes on past the last index.
+- **`count` is asked for only after 100,000 elements.** Before that it changes verdicts on small broken collections: one that rewinds a shared iterator hid the fault, and one that is too low was blamed on the indices.
+
+Not covered: `IteratorProtocol.singlePassYield` still reports a long sequence, or a long lazy filter, whose `underestimatedCount` is low (issue #185). A collection of more than 100,000 elements whose `count` is two or more too low fails `indexValidity` as well as `countConsistency`. A `count` that never returns hangs the check, and now does so with `countConsistency` skipped too. The cost: the two laws hold the whole collection in memory, twice.
+
+Tests: `LargeCollectionTests`, and the scenario "A range of 150,000 numbers passes". Four new mutants, all killed. 1,738 tests in all.
+
 **A zero whose `isZero` is false no longer stops the test run (2026-12-26, unreleased).** `BinaryFloatingPoint.convertingFromIntegerExactness` asked `Int(exactly:)` about it. The standard library then subtracts from the zero's exponent, which is `Int.min`, and the overflow stops the process. The planted `BrokenFloat` makes such a zero of -1, so about one run of its test in 2,049 crashed. The law now fails that value without the conversion.
 
 What a later change must not undo:

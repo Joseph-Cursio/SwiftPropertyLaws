@@ -34,6 +34,10 @@ Requires a clean working tree.
 | `integer-report-converts-a-zero-that-denies-it` | law-detection | killed | `aZeroThatSaysItIsNotZeroIsReported` |
 | `integer-law-fails-an-honest-zero` | law-detection | killed | `theIntegersNextToZeroPassForDouble` |
 | `integer-law-takes-one-for-a-fraction` | law-detection | killed | `theIntegersNextToZeroPassForDouble` |
+| `collection-laws-read-a-fixed-number` | law-detection | killed | `aCorrectCollectionPassesAtAnySize` |
+| `collection-laws-stop-at-the-count` | law-detection | killed | `anElementPastTheCountIsReported` |
+| `collection-laws-ask-for-the-count-first` | law-detection | killed | `aCountThatRewindsTheIteratorsHidesNothing` |
+| `collection-laws-believe-a-low-count` | law-detection | killed | `aCountThatIsTooLowIsNotBlamedOnTheIndices` |
 | `product-orders-row-major` | enumeration-machinery | killed | `productWalkMatchesABruteForceSummedSizeOrdering` |
 | `prefix-forgets-full-count` | enumeration-machinery | killed | `prefixTruncatesButRemembersTheFullSpace` |
 | `walk-does-not-stop-at-first-failure` | enumeration-machinery | killed | `aWalkStopsAtTheFirstFailure` |
@@ -237,6 +241,11 @@ so it fails every `Double`. Only a test over NaN tells the two spellings apart.
 Two bring back a call to `Int(exactly:)` that stops the process, once in the law and once
 in its report. Their test runs in a process of its own. The other two make the guard
 against that call too wide, so that it fails `Double`.
+
+**Four more guard how far the collection laws read** (issue #187). With a fixed limit a
+correct collection of more than 100,000 elements is reported. With `count` as the limit
+an element past it is missed. The other two ask for `count` too early, which changes the
+verdict on small collections whose `count` is broken.
 
 **The `enumeration-machinery` shape is different, and deliberately so.** A law
 mutant asks *does the suite still catch this bug?* A machinery mutant asks *does

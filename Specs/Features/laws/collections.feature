@@ -218,9 +218,6 @@ Feature: What the sequence, collection and set laws catch
       When the Sequence laws are checked
       Then no law is broken
 
-    # The law reads at most 100,000 elements from the iterator, then compares them with all the indices.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/187
-    @wip
     Scenario: A range of 150,000 numbers passes
       Given the value:
         """swift
