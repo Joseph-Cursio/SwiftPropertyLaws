@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -162,7 +162,7 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
+         check: LawCheck(
+             sample: { rng in
+                 let beforeCopy = scriptGen.run(using: &rng)
+-                return beforeCopy.isEmpty ? [CopyRun()] : [CopyRun(), CopyRun(beforeCopy: beforeCopy)]
++                return beforeCopy.isEmpty ? [CopyRun()] : [CopyRun(beforeCopy: beforeCopy)]
+             },
+             property: { trial in
+                 trial.allSatisfy { run in copyIsEqual(of: Value.self, in: run) }

@@ -32,7 +32,7 @@ public enum CommutativeMonoidLaw: String, Sendable, Hashable, CaseIterable {
 }
 
 public enum DefensiveCopyLaw: String, Sendable, Hashable, CaseIterable {
-    case copyIsDistinctInstance, copyIsIndependent
+    case copyEqualsSource, copyIsDistinctInstance, copyIsIndependent
 }
 
 public enum FixedWidthIntegerLaw: String, Sendable, Hashable, CaseIterable {

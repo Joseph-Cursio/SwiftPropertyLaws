@@ -1585,6 +1585,70 @@
       "expected": "killed",
       "test": "storageMadeByTheFirstChangeIsCaughtByBothValueLaws",
       "label": "The minimal reproduction leaves out the changes made before the copy, so following it shows no leak."
+    },
+    {
+      "id": "copy-equality-always-holds",
+      "patch": "patches/copy-equality-always-holds.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "anEmptyCopyIsReported",
+      "label": "DefensiveCopy.copyEqualsSource never fails, so a copy method that returns an empty object passes (issue #194)."
+    },
+    {
+      "id": "copy-equality-checks-only-a-fresh-object",
+      "patch": "patches/copy-equality-checks-only-a-fresh-object.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyThatLosesOnePropertyIsReported",
+      "label": "Only the copy of a fresh object is compared with its source, so a copy that loses what was changed passes."
+    },
+    {
+      "id": "copy-equality-checks-only-a-changed-object",
+      "patch": "patches/copy-equality-checks-only-a-changed-object.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyThatLosesWhatAFreshObjectHoldsIsReported",
+      "label": "Only the copy of a changed object is compared with its source, so a copy that loses what a fresh one holds passes when no sequence is empty."
+    },
+    {
+      "id": "copy-equality-blames-a-faithful-copy-of-a-nan",
+      "patch": "patches/copy-equality-blames-a-faithful-copy-of-a-nan.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopiedListOfNaNIsNotReported",
+      "label": "A faithful copy of a list that holds a NaN is reported as losing something."
+    },
+    {
+      "id": "copy-equality-lets-off-any-source-with-a-nan",
+      "patch": "patches/copy-equality-lets-off-any-source-with-a-nan.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "anEmptyCopyOfAListOfNaNIsReported",
+      "label": "A copy that loses everything passes when its source holds a NaN."
+    },
+    {
+      "id": "copy-equality-lets-off-copies-that-differ",
+      "patch": "patches/copy-equality-lets-off-copies-that-differ.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyWithANewIDIsReported",
+      "label": "A copy method that gives each copy a new ID passes, although == compares the ID."
+    },
+    {
+      "id": "copy-equality-blames-a-copy-for-its-emptied-source",
+      "patch": "patches/copy-equality-blames-a-copy-for-its-emptied-source.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyMethodThatEmptiesItsSourceIsReportedAsThat",
+      "label": "The report says that the copy lost the value, when it is the source that the copy method emptied."
+    },
+    {
+      "id": "copy-equality-reports-a-run-that-passed",
+      "patch": "patches/copy-equality-reports-a-run-that-passed.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "theUnshrunkReportDescribesTheRunThatFailed",
+      "label": "The report before shrinking describes a run on a changed object, when only the copy of a fresh one lost something."
     }
   ]
 }

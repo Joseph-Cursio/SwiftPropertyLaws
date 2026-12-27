@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -171,7 +171,7 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
+                 guard let failing = trial.first(where: { run in !copyIsEqual(of: Value.self, in: run) }) else {
+                     return formatPassingUnequalCopy(of: Value.self, trial: trial)
+                 }
+-                return formatUnequalCopy(of: Value.self, run: failing)
++                return formatUnequalCopy(of: Value.self, run: trial.last ?? failing)
+             },
+             shrink: { trial in CopyRun.smaller(than: trial) }
+         )

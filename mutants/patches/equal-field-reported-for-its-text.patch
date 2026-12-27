@@ -1,6 +1,7 @@
+diff --git a/Sources/PropertyLawKit/Internal/FieldComparison.swift b/Sources/PropertyLawKit/Internal/FieldComparison.swift
 --- a/Sources/PropertyLawKit/Internal/FieldComparison.swift
 +++ b/Sources/PropertyLawKit/Internal/FieldComparison.swift
-@@ -18,7 +18,7 @@
+@@ -18,7 +18,7 @@ struct FieldComparison {
      var isSame: Bool {
          switch Self.equality(original, restored) {
          case .equal:
@@ -8,4 +9,4 @@
 +            return printsTheSame
  
          case .unequal:
-             var seen: Set<ObjectIdentifier> = []
+             return printsTheSame && Self.holdsAPartUnequalToItself(original)

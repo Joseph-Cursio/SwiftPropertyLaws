@@ -2,9 +2,9 @@
 /// reference-type companion to `ValueSemantic` (pbt-book Chapter 9 §9.3). A
 /// class that vends a `copy()` / `clone()` claims that copy is *equal by value*
 /// but a *distinct object*, and that mutating the copy does not affect the
-/// source. Both halves are testable properties.
+/// source. All of it is testable.
 ///
-/// ## The two laws (`checkDefensiveCopyPropertyLaws`)
+/// ## The three laws (`checkDefensiveCopyPropertyLaws`)
 ///
 ///   - **`copyIsDistinctInstance`** — `x.copyUnderTest() !== x`. Catches the
 ///     `copy()` that accidentally `return self`s (equal by `==`, but the same
@@ -15,6 +15,11 @@
 ///     catches a *shallow* copy that shares a mutable reference member.
 ///     Checked on a fresh probe and on one that has been mutated first, which
 ///     counts only if `apply` gives equal probes equal results.
+///   - **`copyEqualsSource`** — `x.copyUnderTest() == x`. Catches a copy that
+///     loses part of the value. Checked on the same two kinds of probe,
+///     whether or not equal probes give equal results. An unequal copy is let
+///     off only if the source holds something that isn't equal to itself, such
+///     as a NaN, and no two of its copies are equal.
 ///
 /// ## Conformance shape
 ///

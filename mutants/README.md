@@ -209,6 +209,14 @@ Requires a clean working tree.
 | `copy-laws-always-copy-after-one-change` | copy-laws | killed | `storageMadeByTheSecondChangeIsCaught` |
 | `copy-laws-skip-fresh-probes-that-differ` | copy-laws | killed | `probesThatAreNeverEqualAreReported` |
 | `copy-law-reproduction-leaves-out-the-first-changes` | copy-laws | killed | `storageMadeByTheFirstChangeIsCaughtByBothValueLaws` |
+| `copy-equality-always-holds` | copy-laws | killed | `anEmptyCopyIsReported` |
+| `copy-equality-checks-only-a-fresh-object` | copy-laws | killed | `aCopyThatLosesOnePropertyIsReported` |
+| `copy-equality-checks-only-a-changed-object` | copy-laws | killed | `aCopyThatLosesWhatAFreshObjectHoldsIsReported` |
+| `copy-equality-blames-a-faithful-copy-of-a-nan` | copy-laws | killed | `aCopiedListOfNaNIsNotReported` |
+| `copy-equality-lets-off-any-source-with-a-nan` | copy-laws | killed | `anEmptyCopyOfAListOfNaNIsReported` |
+| `copy-equality-lets-off-copies-that-differ` | copy-laws | killed | `aCopyWithANewIDIsReported` |
+| `copy-equality-blames-a-copy-for-its-emptied-source` | copy-laws | killed | `aCopyMethodThatEmptiesItsSourceIsReportedAsThat` |
+| `copy-equality-reports-a-run-that-passed` | copy-laws | killed | `theUnshrunkReportDescribesTheRunThatFailed` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -499,8 +507,9 @@ other way: every check still passes, on small values only.
 Two of its mutants report a correct type and one lets a hash that is always the same
 pass. `distribution-compares-every-pair` changes no verdict, only the cost.
 
-**`copy-laws` guards what the copy laws copy** (issue #193), for `ValueSemantic` and
-`DefensiveCopy`. Six of its mutants let a wrong type pass, because the fault shows only in
-a fresh value, only in a changed one, or only after certain changes. Three err the other
-way: a correct class is reported, or a value gets more changes than `length` allows, which
-ends the test run when a number overflows. The other four change only the report.
+**`copy-laws` guards what the copy laws copy** (issue #193) **and whether a copy equals
+its source** (issue #194), for `ValueSemantic` and `DefensiveCopy`. Eleven of its mutants
+let a wrong type pass, most of them because the fault shows only in a fresh value, only in
+a changed one, or only after certain changes. Four err the other way: a correct class is
+reported, or a value gets more changes than `length` allows, which ends the test run when a
+number overflows. The other six change only the report.

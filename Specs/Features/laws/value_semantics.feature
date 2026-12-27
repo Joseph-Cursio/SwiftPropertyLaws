@@ -192,6 +192,7 @@ Feature: Checking that copies are independent and identities are stable
         | law                                  |
         | DefensiveCopy.copyIsDistinctInstance |
         | DefensiveCopy.copyIsIndependent      |
+        | DefensiveCopy.copyEqualsSource       |
 
     Scenario: The copy is the object itself
       Given the type:
@@ -306,9 +307,6 @@ Feature: Checking that copies are independent and identities are stable
         | DefensiveCopy.copyIsIndependent | Strict |
       And the counterexample to "DefensiveCopy.copyIsIndependent" mentions "applying [add] to a probe, copying it"
 
-    # The documentation calls the copy "equal by value", but no law compares it with the original.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/194
-    @wip
     Scenario: The copy is empty
       Given the type:
         """swift
@@ -337,7 +335,10 @@ Feature: Checking that copies are independent and identities are stable
         }
         """
       When the DefensiveCopy laws are checked on random sequences of 1 to 8 changes
-      Then at least one law fails
+      Then the check throws, naming these laws:
+        | law                            | tier   |
+        | DefensiveCopy.copyEqualsSource | Strict |
+      And the counterexample to "DefensiveCopy.copyEqualsSource" mentions "after applying [add] to a probe, its copy isn't equal to it"
 
   Rule: `makeProbe()` returns an equal but separate value each time
 
@@ -413,6 +414,7 @@ Feature: Checking that copies are independent and identities are stable
         | law                                  |
         | DefensiveCopy.copyIsDistinctInstance |
         | DefensiveCopy.copyIsIndependent      |
+        | DefensiveCopy.copyEqualsSource       |
 
   Rule: Changing an object leaves its hash, and what it equals, as they were
 

@@ -59,7 +59,7 @@ Each is a real production bug class. None is caught by `swift build`.
 | `InteractionInvariant`, and five protocols that refine it | A rule about an app's state holds after every action sent to its reducer. | `@InteractionInvariantTests` |
 | `ValueSemantic` | Changing a copy leaves the original alone. | `@ValueSemanticTests` |
 | `StableIdentity` | Changing an object doesn't change its hash or what it equals, so it is safe in a `Set`. | `@StableIdentityTests` |
-| `DefensiveCopy` | A class's `copy()` gives a new, independent object. | `@DefensiveCopyTests` |
+| `DefensiveCopy` | A class's `copy()` gives a new, equal and independent object. | `@DefensiveCopyTests` |
 
 **Opt-in products**, kept apart so that your build only includes their dependency if you use them ([PRD §4.10](docs/Protocols/SwiftPropertyLaws%20PRD.md#410-opt-in-products)):
 

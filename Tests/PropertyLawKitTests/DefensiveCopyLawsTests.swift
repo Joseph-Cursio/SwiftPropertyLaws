@@ -77,17 +77,18 @@ final class ShallowCopy: DefensiveCopy, @unchecked Sendable {
 /// independence). Fixtures mirror pbt-book Chapter 9 §9.3.
 struct DefensiveCopyLawsTests {
 
-    @Test func correctDeepCopyPassesBothLaws() async throws {
+    @Test func correctDeepCopyPassesEveryLaw() async throws {
         let results = try await checkDefensiveCopyPropertyLaws(
             for: CorrectCopy.self,
             options: LawCheckOptions(budget: .sanity)
         )
-        #expect(results.count == 2)
+        #expect(results.count == 3)
         #expect(results.allSatisfy { $0.isViolation == false })
         #expect(results.allSatisfy { $0.tier == .strict })
         #expect(results.map(\.protocolLaw) == [
             "DefensiveCopy.copyIsDistinctInstance",
             "DefensiveCopy.copyIsIndependent",
+            "DefensiveCopy.copyEqualsSource",
         ])
     }
 

@@ -4,6 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`DefensiveCopy.copyEqualsSource`: a copy equals its source (2026-12-26, issue #194, unreleased).** A copy method that returned an empty object passed both laws, because nothing compared the copy with its source. The new law is Strict and copies a fresh object and a changed one. A class that passed before can now fail, and the release notes must say so.
+
+What a later change must not undo:
+- **The law doesn't use a twin.** The first version skipped a run whose twins differ, as `copyIsIndependent` must, and an empty copy passed when each change stored a `UUID`. It also accepted a copy equal to the twin, and a copy method that empties its source passed with `length: 1...1`.
+- **An unequal copy is let off only if a second copy differs from the first, and the source holds something unequal to itself, such as a NaN.** Two rebuilt lists that hold a NaN are never equal. Without the first condition an empty copy of such a list passes. Without the second a copy that gets a new ID passes.
+- **The report tells a source that lost its value from a copy that did.** The first also fails `copyIsIndependent`. A failure that doesn't repeat says so, and names no run.
+
+Not covered: a copy that rebuilds a NaN and loses something else passes. A NaN that `Mirror` can't see is not found, so a faithful copy that rebuilds it is reported.
+
+Tests: `CopyEqualsSourceTests`, and the scenario "The copy is empty". Eight new mutants in `copy-laws` and three regenerated, all killed. 1,728 tests in all.
+
 **The copy laws copy a changed value as well as a fresh one (2026-12-26, issue #193, unreleased).** A type that makes its storage on the first change, and then shares it, passed `ValueSemantic` and `DefensiveCopy.copyIsIndependent`, because only a fresh value was copied. Each trial now makes two runs (`CopyRun.trial`).
 
 What a later change must not undo:

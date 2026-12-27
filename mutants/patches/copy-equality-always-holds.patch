@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -190,7 +190,7 @@ private func copyIsEqual<Value: DefensiveCopy>(
+ ) -> Bool {
+     let source = changedProbe(of: Value.self, by: run.beforeCopy)
+     let copy = source.copyUnderTest()
+-    if copy == source { return true }
++    if copy == source || copy != source { return true }
+     return copy != source.copyUnderTest() && FieldComparison.holdsAPartUnequalToItself(source)
+ }
+ 

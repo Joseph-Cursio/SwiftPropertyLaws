@@ -21,8 +21,7 @@ struct FieldComparison {
             return true
 
         case .unequal:
-            var seen: Set<ObjectIdentifier> = []
-            return printsTheSame && Self.holdsAPartUnequalToItself(original, seen: &seen)
+            return printsTheSame && Self.holdsAPartUnequalToItself(original)
 
         case .noneInCommon:
             return printsTheSame
@@ -45,6 +44,12 @@ struct FieldComparison {
     private static func equality<Field: Equatable>(of field: Field, to other: Any) -> Equality {
         guard let typed = other as? Field else { return .noneInCommon }
         return field == typed ? .equal : .unequal
+    }
+
+    /// Whether `value` is or holds something that isn't equal to itself, such as a NaN.
+    static func holdsAPartUnequalToItself(_ value: Any) -> Bool {
+        var seen: Set<ObjectIdentifier> = []
+        return holdsAPartUnequalToItself(value, seen: &seen)
     }
 
     /// Looks inside, because an array that holds a NaN is equal to itself:

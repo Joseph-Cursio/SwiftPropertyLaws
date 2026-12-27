@@ -232,7 +232,7 @@ struct CopyAfterChangeTests {
     @Test func aCopyMethodThatEmptiesItsSourceIsCaught() async throws {
         let failures = try await failures(ofObject: EmptiesItsSource.self)
 
-        #expect(failures.keys.sorted() == [Self.copyIsIndependent])
+        #expect(failures.keys.sorted() == ["DefensiveCopy.copyEqualsSource", Self.copyIsIndependent])
         let leak = try #require(failures[Self.copyIsIndependent])
         #expect(leak.contains("copyUnderTest() changes its source"), "\(leak)")
         #expect(leak.contains("after applying [add] to a probe"), "\(leak)")

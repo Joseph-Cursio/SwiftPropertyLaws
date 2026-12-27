@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -209,7 +209,7 @@ private func formatUnequalCopy<Value: DefensiveCopy>(
+     let changes = listed(run.beforeCopy)
+     // The copy has what a second probe with the same changes has, so it is the source that lost it.
+     if changedProbe(of: Value.self, by: run.beforeCopy).copyUnderTest()
+-        == changedProbe(of: Value.self, by: run.beforeCopy) {
++        == changedProbe(of: Value.self, by: run.beforeCopy) && false {
+         let copied = run.beforeCopy.isEmpty ? "copying a fresh probe" : "applying \(changes) to a probe and copying it"
+         return "\(Value.self).copyUnderTest() changes its source: after \(copied), the copy isn't equal "
+             + "to the source (copy != source) but is equal to an untouched twin."

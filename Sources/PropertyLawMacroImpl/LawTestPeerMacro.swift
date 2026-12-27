@@ -22,7 +22,7 @@ public struct ValueSemanticTestsMacro: PeerMacro {
     }
 }
 
-/// v3.9.0 — `@DefensiveCopyTests` (distinct + independent copy, Ch. 9 §9.3.2).
+/// v3.9.0 — `@DefensiveCopyTests` (distinct, independent and equal copy, Ch. 9 §9.3.2).
 public struct DefensiveCopyTestsMacro: PeerMacro {
     public static func expansion(
         of node: AttributeSyntax,

@@ -869,7 +869,7 @@ Three protocols for checking copy and identity behavior. Each conformer describe
 |---|---|---|
 | `ValueSemantic` | `Equatable` | `ValueSemantic.copyMutationDoesNotLeak` — mutating a copy leaves the original unchanged; `copyMutationDoesNotLeakUnderInterleaving` — after a copy is mutated, the original's own later mutations still match an interference-free replay |
 | `StableIdentity` | `AnyObject, Hashable` | `StableIdentity.hashStableUnderMutation`, `equalityStableUnderMutation` — mutation does not change `hashValue` or equality to an independent twin, so the object is safe as a `Set` / `Dictionary` key |
-| `DefensiveCopy` | `AnyObject, Equatable` | `DefensiveCopy.copyIsDistinctInstance` — `copyUnderTest()` returns a new object; `copyIsIndependent` — mutating the copy does not affect the original |
+| `DefensiveCopy` | `AnyObject, Equatable` | `DefensiveCopy.copyIsDistinctInstance` — `copyUnderTest()` returns a new object; `copyIsIndependent` — mutating the copy does not affect the original; `copyEqualsSource` — the copy is equal to the original |
 
 `DefensiveCopy` also requires `func copyUnderTest() -> Self`, which calls the type's real `copy()` / `clone()`. For the two class protocols, `apply` takes the target without `inout`. The entry points are `checkValueSemanticPropertyLaws`, `checkStableIdentityPropertyLaws` and `checkDefensiveCopyPropertyLaws`, each `(for:length:options:)`. A failing mutation script shrinks to the minimal reproduction. None of the three is a `KnownProtocol` case; they are wired by their own peer macros (§5.6).
 
