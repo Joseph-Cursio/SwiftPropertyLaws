@@ -205,6 +205,10 @@ Requires a clean working tree.
 | `copy-laws-draw-the-same-changes-twice` | copy-laws | killed | `theChangeBeforeTheCopyMayDifferFromTheOneAfterIt` |
 | `copy-law-reports-a-run-that-passed` | copy-laws | killed | `theUnshrunkReportDescribesTheRunThatFailed` |
 | `defensive-copy-blames-sharing-for-an-emptied-source` | copy-laws | killed | `aCopyMethodThatEmptiesItsSourceIsCaught` |
+| `copy-laws-never-change-the-original-after-the-copy` | copy-laws | killed | `aLeakIntoAChangedOriginalNeedsAChangeToItAfterTheCopy` |
+| `copy-laws-always-copy-after-one-change` | copy-laws | killed | `storageMadeByTheSecondChangeIsCaught` |
+| `copy-laws-skip-fresh-probes-that-differ` | copy-laws | killed | `probesThatAreNeverEqualAreReported` |
+| `copy-law-reproduction-leaves-out-the-first-changes` | copy-laws | killed | `storageMadeByTheFirstChangeIsCaughtByBothValueLaws` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -496,7 +500,7 @@ Two of its mutants report a correct type and one lets a hash that is always the 
 pass. `distribution-compares-every-pair` changes no verdict, only the cost.
 
 **`copy-laws` guards what the copy laws copy** (issue #193), for `ValueSemantic` and
-`DefensiveCopy`. Three of its mutants let a leak pass, because it shows only in a fresh
-value, only in a changed one, or only between two different changes. Three err the other
+`DefensiveCopy`. Six of its mutants let a wrong type pass, because the fault shows only in
+a fresh value, only in a changed one, or only after certain changes. Three err the other
 way: a correct class is reported, or a value gets more changes than `length` allows, which
-ends the test run when a number overflows. The other three change only the report.
+ends the test run when a number overflows. The other four change only the report.

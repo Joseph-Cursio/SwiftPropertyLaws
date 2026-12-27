@@ -14,7 +14,7 @@ What a later change must not undo:
 
 Not covered: with an upper bound below 2 only fresh values are copied. A class whose every change stores a `UUID` or a NaN is checked on a fresh object only, and the result doesn't show it. A seed stored for one of these three laws replays other changes.
 
-Tests: `CopyAfterChangeTests`, and two scenarios in `value_semantics.feature`. Nine mutants in a new `copy-laws` shape, all killed. 1,711 tests in all.
+Tests: `CopyAfterChangeTests`, `CopyRunTests`, and two scenarios in `value_semantics.feature`. 13 mutants in a new `copy-laws` shape, all killed. 1,715 tests in all.
 
 **The `.minimal` codec refuses a container after something of another kind (2026-12-26, unreleased).** A keyed container after a number, or after an unkeyed one, replaced what the type had written. `JSONEncoder` stops the process there. `MinimalEncoder` now throws an `EncodingError`.
 

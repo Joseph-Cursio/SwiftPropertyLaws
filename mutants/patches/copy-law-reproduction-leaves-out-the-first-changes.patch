@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+--- a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
++++ b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+@@ -221,7 +221,7 @@ private func formatValueSemanticLeak<Value: ValueSemantic>(
+     return "\(Value.self) leaks shared mutable state: after \(copied) and "
+         + "applying \(listed(run.toCopy)) to the copy alone, the original changed "
+         + "(original != an untouched twin). Minimal reproduction: "
+-        + (run.beforeCopy.isEmpty ? "copy" : "apply \(listed(run.beforeCopy)), copy")
++        + "copy"
+         + ", then apply the \(run.toCopy.count) listed mutation(s) to the copy."
+ }
+ 

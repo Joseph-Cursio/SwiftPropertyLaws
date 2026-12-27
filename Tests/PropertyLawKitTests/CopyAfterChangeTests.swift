@@ -212,6 +212,7 @@ struct CopyAfterChangeTests {
         let leak = try #require(failures[Self.copyLeaks])
         #expect(leak.contains("applying [add] to a probe, copying it"), "\(leak)")
         #expect(leak.contains("applying [add] to the copy alone"), "\(leak)")
+        #expect(leak.contains("Minimal reproduction: apply [add], copy, then apply the 1 listed"), "\(leak)")
         let interleaved = try #require(failures[Self.interleavedLeaks])
         #expect(interleaved.contains("applying [add] to a probe first"), "\(interleaved)")
         #expect(interleaved.contains("applying [add] to a copy, then [] to the original"), "\(interleaved)")
@@ -224,6 +225,7 @@ struct CopyAfterChangeTests {
         let leak = try #require(failures[Self.copyIsIndependent])
         #expect(leak.contains("applying [add] to a probe, copying it"), "\(leak)")
         #expect(leak.contains("applying [add] to the copy alone"), "\(leak)")
+        #expect(leak.contains("Minimal reproduction: apply [add], copy, then apply the 1 listed"), "\(leak)")
     }
 
     /// The copy takes the items away from its source. A fresh source has none to lose.
@@ -352,24 +354,5 @@ struct CopyAfterChangeTests {
                 options: LawCheckOptions(budget: .sanity)
             )
         }
-    }
-
-    /// The counterexample of each law that failed, by the law's name.
-    private func counterexamples(
-        _ check: () async throws -> [CheckResult]
-    ) async throws -> [String: String] {
-        let results: [CheckResult]
-        do {
-            results = try await check()
-        } catch let violation as PropertyLawViolation {
-            results = violation.results
-        }
-        var found: [String: String] = [:]
-        for result in results {
-            if case .failed(let counterexample) = result.outcome {
-                found[result.protocolLaw] = counterexample
-            }
-        }
-        return found
     }
 }

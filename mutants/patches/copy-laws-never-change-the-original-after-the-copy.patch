@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Internal/CopyRun.swift b/Sources/PropertyLawKit/Internal/CopyRun.swift
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -30,7 +30,7 @@ struct CopyRun<Mutation: Sendable>: Sendable {
+         let changed = Self(
+             beforeCopy: Array(beforeCopy.prefix(cut)),
+             toCopy: Array(toCopy.prefix(longest - cut)),
+-            toOriginal: Array(toOriginal.prefix(longest - cut))
++            toOriginal: []
+         )
+         return changed.beforeCopy.isEmpty ? [fresh] : [fresh, changed]
+     }

@@ -9,7 +9,7 @@ import Testing
 // Persistence is the CHAMP types' whole point: value copies share structure
 // internally, so a node-sharing bug would leak a copy's mutation back into
 // the original. The kit's ValueSemantic harness (copy-mutate-compare against
-// a pristine twin) is exactly that check. `DefensiveCopy` does not apply —
+// an independent twin) is exactly that check. `DefensiveCopy` does not apply —
 // it is AnyObject-constrained, for reference types with copy()/clone().
 //
 // The probes wrap each type with a deterministic mutation surface rather

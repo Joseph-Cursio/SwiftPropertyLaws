@@ -1553,6 +1553,38 @@
       "expected": "killed",
       "test": "aCopyMethodThatEmptiesItsSourceIsCaught",
       "label": "A copy method that empties its source is reported as sharing storage with the copy, although nothing was applied to the copy."
+    },
+    {
+      "id": "copy-laws-never-change-the-original-after-the-copy",
+      "patch": "patches/copy-laws-never-change-the-original-after-the-copy.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakIntoAChangedOriginalNeedsAChangeToItAfterTheCopy",
+      "label": "After copying a changed value, the original is never changed again, so a leak that shows only on its next change passes."
+    },
+    {
+      "id": "copy-laws-always-copy-after-one-change",
+      "patch": "patches/copy-laws-always-copy-after-one-change.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "storageMadeByTheSecondChangeIsCaught",
+      "label": "A value is only ever changed once before it is copied, so storage that is made by the second change is never shared."
+    },
+    {
+      "id": "copy-laws-skip-fresh-probes-that-differ",
+      "patch": "patches/copy-laws-skip-fresh-probes-that-differ.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "probesThatAreNeverEqualAreReported",
+      "label": "A type whose makeProbe() never gives equal probes passes, because every run is skipped."
+    },
+    {
+      "id": "copy-law-reproduction-leaves-out-the-first-changes",
+      "patch": "patches/copy-law-reproduction-leaves-out-the-first-changes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "storageMadeByTheFirstChangeIsCaughtByBothValueLaws",
+      "label": "The minimal reproduction leaves out the changes made before the copy, so following it shows no leak."
     }
   ]
 }
