@@ -7,12 +7,10 @@ import PropertyBased
 // same reducers. Same laws, same `protocolLaw` strings — only the
 // reducer call is awaited.
 //
-// **Counterexample fidelity caveat.** The sync harnesses re-walk the
-// failing sequence inside `formatCounterexample` to pinpoint the
-// exact failing step; that closure is synchronous, so these overloads
-// cannot replay an async reducer there. They report the full failing
-// sequence + initial state instead — replaying with the run's seed
-// reproduces the step-level detail.
+// The other harnesses run the reducer again inside `formatCounterexample`
+// to find the failing step. That closure is synchronous, so it can't run an
+// async reducer. These laws throw an `InteractionViolation` at the step that
+// breaks the rule instead, and the report is what they threw.
 
 /// Async-reducer overload of `checkInteractionInvariantPropertyLaws`.
 /// One Strict-tier law per call — `invariantHoldsAfterEachStep` —
@@ -113,17 +111,25 @@ where
             property: { actions in
                 var state = initialState
                 if !Invariant.invariantHolds(in: state) { return false }
-                for action in actions {
+                for (index, action) in actions.enumerated() {
                     state = await reducer(state, action)
-                    if !Invariant.invariantHolds(in: state) { return false }
+                    if !Invariant.invariantHolds(in: state) {
+                        let applied = Array(actions.prefix(index + 1))
+                        throw InteractionViolation.lastStep(of: applied, resultingState: state)
+                    }
                 }
                 return true
             },
-            formatCounterexample: { actions, _ in
-                "Invariant \(Invariant.self) violated along actions \(actions) "
-                    + "from initial state \(initialState). (Async reducer: the "
-                    + "sync counterexample re-walk is unavailable; replay with "
-                    + "this run's seed for the step-level detail.)"
+            // The initial state needs no reducer. For a step, only a custom
+            // backend can leave the error out.
+            formatCounterexample: { actions, error in
+                if let error { return error.message }
+                if !Invariant.invariantHolds(in: initialState) {
+                    return InteractionViolation.initialState(initialState).description
+                }
+                return "Invariant violated while applying actions \(actions) "
+                    + "to initial state \(initialState). The backend "
+                    + "didn't pass on the step."
             }
         )
     )
@@ -162,16 +168,20 @@ where
                 for idempotent in Invariant.idempotentActions {
                     let once = await reducer(state, idempotent)
                     let twice = await reducer(once, idempotent)
-                    if once != twice { return false }
+                    if once != twice {
+                        throw InteractionViolation.notIdempotent(
+                            idempotent, on: state, reachedVia: actions, once: once, twice: twice
+                        )
+                    }
                 }
                 return true
             },
-            formatCounterexample: { actions, _ in
-                "An action in \(Invariant.idempotentActions) is NOT double-apply "
-                    + "idempotent on the state reached via \(actions) from initial "
-                    + "state \(initialState). (Async reducer: the sync "
-                    + "counterexample re-walk is unavailable; replay with this "
-                    + "run's seed for the per-action detail.)"
+            // Only a custom backend can leave the error out.
+            formatCounterexample: { actions, error in
+                error?.message
+                    ?? "An action in \(Invariant.idempotentActions) is NOT idempotent "
+                    + "on the state reached via \(actions) from initial state "
+                    + "\(initialState). The backend didn't pass on which."
             }
         )
     )

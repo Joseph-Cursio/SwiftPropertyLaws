@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Public/InteractionInvariantLaws+Async.swift
++++ b/Sources/PropertyLawKit/Public/InteractionInvariantLaws+Async.swift
+@@ -114,8 +114,7 @@
+                 for (index, action) in actions.enumerated() {
+                     state = await reducer(state, action)
+                     if !Invariant.invariantHolds(in: state) {
+-                        let applied = Array(actions.prefix(index + 1))
+-                        throw InteractionViolation.lastStep(of: applied, resultingState: state)
++                        return false
+                     }
+                 }
+                 return true

@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/InteractionViolation.swift
++++ b/Sources/PropertyLawKit/Internal/InteractionViolation.swift
+@@ -17,7 +17,7 @@
+     /// `actions` are the ones applied so far. The last of them broke the rule.
+     static func lastStep<Action, State>(of actions: [Action], resultingState: State) -> Self {
+         Self(
+-            description: "Invariant violated at step \(actions.count) "
++            description: "Invariant violated at step \(actions.count - 1) "
+                 + "after applying actions \(actions); "
+                 + "resulting state: \(resultingState)."
+         )

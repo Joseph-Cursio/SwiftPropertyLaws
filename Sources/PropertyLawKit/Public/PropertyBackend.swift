@@ -8,6 +8,10 @@ import PropertyBased
 /// backend to compose the message.
 public enum BackendCheckResult<Input: Sendable>: Sendable {
     case passed(trialsRun: Int, initialSeed: Seed)
+    /// `thrownError` is `ErrorBox(error)` for the error that `property` threw for
+    /// `failingInput`, and `nil` when it returned `false`. The report of some laws
+    /// is the text of that error, so a backend that shrinks must pass on the error
+    /// of the input it reports, unchanged.
     case failed(trialsRun: Int, initialSeed: Seed, failingInput: Input, thrownError: ErrorBox?)
 }
 

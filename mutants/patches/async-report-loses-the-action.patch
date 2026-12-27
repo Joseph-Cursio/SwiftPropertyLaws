@@ -1,0 +1,13 @@
+--- a/Sources/PropertyLawKit/Public/InteractionInvariantLaws+Async.swift
++++ b/Sources/PropertyLawKit/Public/InteractionInvariantLaws+Async.swift
+@@ -169,9 +169,7 @@
+                     let once = await reducer(state, idempotent)
+                     let twice = await reducer(once, idempotent)
+                     if once != twice {
+-                        throw InteractionViolation.notIdempotent(
+-                            idempotent, on: state, reachedVia: actions, once: once, twice: twice
+-                        )
++                        return false
+                     }
+                 }
+                 return true

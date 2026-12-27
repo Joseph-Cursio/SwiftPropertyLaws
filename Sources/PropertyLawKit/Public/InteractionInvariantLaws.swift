@@ -300,16 +300,13 @@ private func formatInvariantViolation<
 ) -> String {
     var state = initialState
     if !Invariant.invariantHolds(in: state) {
-        return "Invariant violated by initial state \(state) "
-            + "(before any actions applied)."
+        return InteractionViolation.initialState(state).description
     }
     for (index, action) in actions.enumerated() {
         state = reducer(state, action)
         if !Invariant.invariantHolds(in: state) {
-            let prefix = Array(actions.prefix(index + 1))
-            return "Invariant violated at step \(index + 1) "
-                + "after applying actions \(prefix); "
-                + "resulting state: \(state)."
+            let applied = Array(actions.prefix(index + 1))
+            return InteractionViolation.lastStep(of: applied, resultingState: state).description
         }
     }
     return "Unexpected: property returned false but no failing "
@@ -338,10 +335,9 @@ private func formatActionIdempotenceViolation<
         let once = reducer(state, idempotent)
         let twice = reducer(once, idempotent)
         if once != twice {
-            return "Action \(idempotent) is NOT idempotent on state "
-                + "\(state) (reached via \(actions)). "
-                + "reducer(reducer(s, a), a) = \(twice); "
-                + "reducer(s, a) = \(once)."
+            return InteractionViolation.notIdempotent(
+                idempotent, on: state, reachedVia: actions, once: once, twice: twice
+            ).description
         }
     }
     return "Unexpected: property returned false but no failing "

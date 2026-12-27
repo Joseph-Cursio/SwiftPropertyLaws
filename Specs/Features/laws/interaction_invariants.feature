@@ -133,10 +133,6 @@ Feature: Checking that an app's state never breaks a rule
         | InteractionInvariant.invariantHoldsAfterEachStep | Strict |
       And the counterexample to "InteractionInvariant.invariantHoldsAfterEachStep" mentions "Invariant violated at step 1"
 
-    # The check of an async reducer reports every action of the sequence, and says that a replay with the same seed
-    # gives "the step-level detail". A replay prints the same text again.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/198
-    @wip
     Scenario: An async reducer's failure names the step that broke it
       Given the type:
         """swift

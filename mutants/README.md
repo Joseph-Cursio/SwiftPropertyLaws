@@ -298,6 +298,11 @@ Requires a clean working tree.
 | `bounded-recursive-lists-keep-eight` | recursive-helpers | killed | `recursion` |
 | `helper-name-keeps-backticks` | recursive-helpers | killed | `escapedNames` |
 | `alias-answer-is-kept` | recursive-helpers | killed | `anAliasIsNotWhereATypeRepeats` |
+| `async-report-loses-the-step` | interaction-report | killed | `theFailingStepIsNamedAsForAnyOtherReducer` |
+| `async-report-lists-every-action` | interaction-report | killed | `theStepComesFromTheRunThatFailed` |
+| `async-report-loses-the-initial-state` | interaction-report | killed | `theInitialStateIsNamedWhenItBreaksTheRule` |
+| `async-report-loses-the-action` | interaction-report | killed | `theActionThatIsNotIdempotentIsNamedAsForAnyOtherReducer` |
+| `async-report-counts-from-zero` | interaction-report | killed | `theStepComesFromTheRunThatFailed` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -632,3 +637,7 @@ nineteen change only the report.
 Seventeen more guard what the interleaving law makes of a change that can't be repeated,
 such as one that stores a new `UUID`. Six report a correct type, nine miss a
 leak or unequal probes, one names the wrong changes, and one stops the test run.
+
+**`interaction-report` guards what a broken rule about interactions is reported as**
+(issue #198), above all for an async reducer. No verdict changes. The report leaves out
+the step, the action or the initial state at fault, or names the wrong one.

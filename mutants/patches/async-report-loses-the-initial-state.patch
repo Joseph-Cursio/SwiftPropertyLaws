@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/InteractionInvariantLaws+Async.swift
++++ b/Sources/PropertyLawKit/Public/InteractionInvariantLaws+Async.swift
+@@ -124,7 +124,7 @@
+             // backend can leave the error out.
+             formatCounterexample: { actions, error in
+                 if let error { return error.message }
+-                if !Invariant.invariantHolds(in: initialState) {
++                if false {
+                     return InteractionViolation.initialState(initialState).description
+                 }
+                 return "Invariant violated while applying actions \(actions) "

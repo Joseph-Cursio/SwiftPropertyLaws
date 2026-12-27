@@ -2297,6 +2297,46 @@
       "expected": "killed",
       "test": "anAliasIsNotWhereATypeRepeats",
       "label": "What an alias gave inside its type's own function is used outside it too, where `budget` doesn't exist."
+    },
+    {
+      "id": "async-report-loses-the-step",
+      "patch": "patches/async-report-loses-the-step.patch",
+      "shape": "interaction-report",
+      "expected": "killed",
+      "test": "theFailingStepIsNamedAsForAnyOtherReducer",
+      "label": "An async reducer's report no longer says which step broke the rule."
+    },
+    {
+      "id": "async-report-lists-every-action",
+      "patch": "patches/async-report-lists-every-action.patch",
+      "shape": "interaction-report",
+      "expected": "killed",
+      "test": "theStepComesFromTheRunThatFailed",
+      "label": "An async reducer's report takes the last drawn action for the one that broke the rule."
+    },
+    {
+      "id": "async-report-loses-the-initial-state",
+      "patch": "patches/async-report-loses-the-initial-state.patch",
+      "shape": "interaction-report",
+      "expected": "killed",
+      "test": "theInitialStateIsNamedWhenItBreaksTheRule",
+      "label": "An async reducer's report blames the actions for an initial state that breaks the rule."
+    },
+    {
+      "id": "async-report-loses-the-action",
+      "patch": "patches/async-report-loses-the-action.patch",
+      "shape": "interaction-report",
+      "expected": "killed",
+      "test": "theActionThatIsNotIdempotentIsNamedAsForAnyOtherReducer",
+      "label": "An async reducer's report no longer says which action isn't idempotent."
+    },
+    {
+      "id": "async-report-counts-from-zero",
+      "patch": "patches/async-report-counts-from-zero.patch",
+      "shape": "interaction-report",
+      "expected": "killed",
+      "test": "theStepComesFromTheRunThatFailed",
+      "label": "The report on a broken rule names the step before the one that broke it."
     }
   ]
 }
