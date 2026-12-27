@@ -342,10 +342,7 @@ Feature: Checking that copies are independent and identities are stable
 
   Rule: `makeProbe()` returns an equal but separate value each time
 
-    # Every receipt gets an identifier of its own, so no two are equal. The first law says so, but the second reports
-    # shared state that isn't there: "applying [] to a copy, then [] to the original".
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/195
-    @wip
+    # Every receipt gets an identifier of its own, so no two are equal. Nothing is shared.
     Scenario: Both laws say when two of them aren't equal
       Given the type:
         """swift
@@ -369,6 +366,43 @@ Feature: Checking that copies are independent and identities are stable
       When the ValueSemantic laws are checked on random sequences of 0 to 8 changes
       Then the counterexample to "ValueSemantic.copyMutationDoesNotLeak" mentions "two independently-built probes are not equal before any mutation"
       And the counterexample to "ValueSemantic.copyMutationDoesNotLeakUnderInterleaving" mentions "two independently-built probes are not equal before any mutation"
+
+    Scenario: The check of a copy method says so too
+      Given the type:
+        """swift
+        final class NumberedInvoice: DefensiveCopy, @unchecked Sendable {
+            enum Mutation: CaseIterable {
+                case addItem
+            }
+
+            private var id = UUID()
+            private var items = 0
+
+            static func == (left: NumberedInvoice, right: NumberedInvoice) -> Bool {
+                left.id == right.id && left.items == right.items
+            }
+
+            static func makeProbe() -> NumberedInvoice {
+                NumberedInvoice()
+            }
+
+            static func apply(_: Mutation, to invoice: NumberedInvoice) {
+                invoice.items += 1
+            }
+
+            func copyUnderTest() -> NumberedInvoice {
+                let copy = NumberedInvoice()
+                copy.id = id
+                copy.items = items
+                return copy
+            }
+        }
+        """
+      When the DefensiveCopy laws are checked on random sequences of 0 to 8 changes
+      Then the check throws, naming these laws:
+        | law                             | tier   |
+        | DefensiveCopy.copyIsIndependent | Strict |
+      And the counterexample to "DefensiveCopy.copyIsIndependent" mentions "two independently-built probes are not equal before any mutation"
 
     # The songs are shared here too, but the original and the object it is compared with are one and the same, so they
     # are always equal. The documentation asks for separate ones. Should the check make sure?

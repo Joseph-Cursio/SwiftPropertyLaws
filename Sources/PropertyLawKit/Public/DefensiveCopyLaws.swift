@@ -101,7 +101,7 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
             },
             formatCounterexample: { trial, _ in
                 let failing = trial.first { run in !sourceIsUnchanged(of: Value.self, in: run) }
-                return formatDependentCopy(of: Value.self, run: failing ?? trial[0])
+                return formatDependentCopy(of: Value.self, trial: trial, failing: failing)
             },
             shrink: { trial in CopyRun.smaller(than: trial) }
         )
@@ -126,16 +126,39 @@ private func sourceIsUnchanged<Value: DefensiveCopy>(
     return original == reference
 }
 
+/// Whether making the copy is enough to change the source, with nothing applied to the copy. It tries several times,
+/// because some copy methods do so only now and then.
+private func copyingChangesTheSource<Value: DefensiveCopy>(
+    of _: Value.Type,
+    after start: [Value.Mutation]
+) -> Bool {
+    (0..<8).contains { _ in
+        let source = changedProbe(of: Value.self, by: start)
+        let untouched = changedProbe(of: Value.self, by: start)
+        guard source == untouched else { return false }
+        _ = source.copyUnderTest()
+        return source != untouched
+    }
+}
+
+/// `failing` is nil when the trial passed on being repeated.
 private func formatDependentCopy<Value: DefensiveCopy>(
     of _: Value.Type,
-    run: CopyRun<Value.Mutation>
+    trial: [CopyRun<Value.Mutation>],
+    failing: CopyRun<Value.Mutation>?
 ) -> String {
+    let run = failing ?? trial[0]
+    // After changes the twins were seen to be equal, so a run that then only copies blames the copy method for certain.
+    let onlyCopied = run.toCopy.isEmpty && !run.beforeCopy.isEmpty
+    if !onlyCopied, let message = unequalProbes(of: Value.self, makeProbe: Value.makeProbe) { return message }
     let before = listed(run.beforeCopy)
-    // The twins were equal before the copy was made, and nothing was done to it.
-    if run.toCopy.isEmpty, !run.beforeCopy.isEmpty {
-        return "\(Value.self).copyUnderTest() changes its source: after applying \(before) to a probe "
-            + "and copying it, the source changed (source != an untouched twin). Nothing was "
-            + "applied to the copy."
+    if onlyCopied || copyingChangesTheSource(of: Value.self, after: run.beforeCopy) {
+        let copied = run.beforeCopy.isEmpty ? "copying a fresh probe" : "applying \(before) to a probe and copying it"
+        return "\(Value.self).copyUnderTest() changes its source: after \(copied), the source changed "
+            + "(source != an untouched twin). Nothing was applied to the copy."
+    }
+    guard failing != nil, !run.toCopy.isEmpty else {
+        return failureThatDoesNotRepeat(of: Value.self, trial: trial)
     }
     let copied = run.beforeCopy.isEmpty ? "copying" : "applying \(before) to a probe, copying it"
     return "\(Value.self) makes a shallow copy: after \(copied) and applying "

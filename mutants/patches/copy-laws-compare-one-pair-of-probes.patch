@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -73,7 +73,7 @@
+ /// The messages about shared state ask this first. Unequal probes can make those laws fail when nothing is shared, and
+ /// blaming shared state would send the reader after a leak that isn't there.
+ func unequalProbes<Value: Equatable>(of _: Value.Type, makeProbe: () -> Value) -> String? {
+-    let allEqual = (0..<8).allSatisfy { _ in
++    let allEqual = (0..<1).allSatisfy { _ in
+         let first = makeProbe()
+         let second = makeProbe()
+         return first == second

@@ -264,6 +264,34 @@ final class EmptiedPlaylist: DefensiveCopy, @unchecked Sendable {
     }
 }
 
+final class NumberedInvoice: DefensiveCopy, @unchecked Sendable {
+    enum Mutation: CaseIterable {
+        case addItem
+    }
+
+    private var id = UUID()
+    private var items = 0
+
+    static func == (left: NumberedInvoice, right: NumberedInvoice) -> Bool {
+        left.id == right.id && left.items == right.items
+    }
+
+    static func makeProbe() -> NumberedInvoice {
+        NumberedInvoice()
+    }
+
+    static func apply(_: Mutation, to invoice: NumberedInvoice) {
+        invoice.items += 1
+    }
+
+    func copyUnderTest() -> NumberedInvoice {
+        let copy = NumberedInvoice()
+        copy.id = id
+        copy.items = items
+        return copy
+    }
+}
+
 final class MemberByID: StableIdentity, @unchecked Sendable {
     enum Mutation: CaseIterable {
         case rename
@@ -349,7 +377,7 @@ final class SharedProbePlaylist: DefensiveCopy, @unchecked Sendable {
 extension KitFixtures {
     static let forCopies = [
         "PlayQueue", "SketchPad", "TicketMachine", "LazyNotebook", "NumberedReceipt", "CopiedPlaylist",
-        "SamePlaylist", "ShallowPlaylist", "LazyPlaylist", "EmptiedPlaylist", "SharedProbePlaylist", "MemberByID",
-        "MemberByName",
+        "SamePlaylist", "ShallowPlaylist", "LazyPlaylist", "EmptiedPlaylist", "NumberedInvoice",
+        "SharedProbePlaylist", "MemberByID", "MemberByName",
     ].map { KitFixture($0, checks: [:]) }
 }

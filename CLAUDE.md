@@ -4,6 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The copy laws say when `makeProbe()` returns unequal values (2026-12-27, issue #195, unreleased).** `copyMutationDoesNotLeakUnderInterleaving` and `DefensiveCopy.copyIsIndependent` blamed shared state that wasn't there: "applying [] to a copy, then [] to the original". Only messages changed. No verdict did.
+
+What a later change must not undo:
+- **The messages about shared state compare fresh probes first** (`unequalProbes`), eight pairs of them, because some types make an unequal probe only now and then.
+- **A trial that passes when it is repeated names no cause** (`failureThatDoesNotRepeat`). It asks the reader to check `makeProbe()` first, and lists the changes.
+- **Unequal probes are never blamed for a run that made changes and then only copied.** Its probes were seen to be equal, so `copyUnderTest()` changes its source. Otherwise `copyingChangesTheSource` tries the copy method eight times, because some change the source only now and then.
+
+Not covered: probes that are unequal only rarely can still be reported as a leak, when the repeated trial fails too and the eight pairs are equal. A leak that happens only now and then may be reported as a trial that doesn't repeat. `copyEqualsSource` still looks at one new copy, so for a copy method that fails only sometimes it can name the wrong side. A correct struct whose change stores a new `UUID` or a NaN still fails the interleaving law.
+
+Tests: `UnequalProbesTests`, and two scenarios in `value_semantics.feature`. Thirteen new mutants in `copy-laws` and four regenerated, all killed. 1,747 tests in all.
+
 **A correct collection passes the index law at any size (2026-12-27, issue #187, unreleased).** `Collection.indexValidity` read at most 100,000 elements from the iterator and walked every index, so `0 ..< 100_001` threw. `nonMutation` had the same limit and never saw the rest. `manualCollect` now reads 100,000 and, if there may be more, goes on to `count + 1`.
 
 What a later change must not undo:

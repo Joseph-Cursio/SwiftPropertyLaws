@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -132,7 +132,7 @@
+     of _: Value.Type,
+     after start: [Value.Mutation]
+ ) -> Bool {
+-    (0..<8).contains { _ in
++    (0..<1).contains { _ in
+         let source = changedProbe(of: Value.self, by: start)
+         let untouched = changedProbe(of: Value.self, by: start)
+         guard source == untouched else { return false }

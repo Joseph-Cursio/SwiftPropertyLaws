@@ -106,7 +106,7 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
             },
             formatCounterexample: { trial, _ in
                 let failing = trial.first { run in !originalIsUnchanged(of: Value.self, in: run) }
-                return formatValueSemanticLeak(of: Value.self, run: failing ?? trial[0])
+                return formatValueSemanticLeak(of: Value.self, trial: trial, failing: failing)
             },
             shrink: { trial in CopyRun.smaller(than: trial) }
         )
@@ -154,7 +154,7 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
             },
             formatCounterexample: { trial, _ in
                 let failing = trial.first { run in !originalMatchesReplay(of: Value.self, in: run) }
-                return formatInterleavedLeak(of: Value.self, run: failing ?? trial[0])
+                return formatInterleavedLeak(of: Value.self, trial: trial, failing: failing)
             },
             shrink: { trial in CopyRun.smaller(than: trial) }
         )
@@ -203,17 +203,17 @@ private func originalMatchesReplay<Value: ValueSemantic>(
 
 // MARK: - Counterexample formatting
 
-/// v3.3.0 — describe the leaking script. An empty failing script means the two
-/// probes weren't equal to begin with — a non-deterministic `makeProbe()`,
-/// reported as such rather than as a copy-independence leak.
+/// v3.3.0 — describe the leaking script. When the two probes weren't equal to
+/// begin with — a non-deterministic `makeProbe()` — it says that instead.
+/// `failing` is nil when the trial passed on being repeated.
 private func formatValueSemanticLeak<Value: ValueSemantic>(
     of _: Value.Type,
-    run: CopyRun<Value.Mutation>
+    trial: [CopyRun<Value.Mutation>],
+    failing: CopyRun<Value.Mutation>?
 ) -> String {
-    guard !run.toCopy.isEmpty else {
-        return "\(Value.self): two independently-built probes are not equal "
-            + "before any mutation — `makeProbe()` must return an equal-valued, "
-            + "independently-constructed instance on every call."
+    if let message = unequalProbes(of: Value.self, makeProbe: Value.makeProbe) { return message }
+    guard let run = failing, !run.toCopy.isEmpty else {
+        return failureThatDoesNotRepeat(of: Value.self, trial: trial)
     }
     let copied = run.beforeCopy.isEmpty
         ? "copying a probe"
@@ -227,11 +227,17 @@ private func formatValueSemanticLeak<Value: ValueSemantic>(
 
 /// v3.5.0 — describe an interleaving leak: the mutations made to the copy
 /// contaminated shared state that surfaced when the subject then ran its own
-/// script, diverging it from an interference-free control.
+/// script, diverging it from an interference-free control. Unequal probes are
+/// reported as in `formatValueSemanticLeak`.
 private func formatInterleavedLeak<Value: ValueSemantic>(
     of _: Value.Type,
-    run: CopyRun<Value.Mutation>
+    trial: [CopyRun<Value.Mutation>],
+    failing: CopyRun<Value.Mutation>?
 ) -> String {
+    if let message = unequalProbes(of: Value.self, makeProbe: Value.makeProbe) { return message }
+    guard let run = failing, !run.toCopy.isEmpty || !run.toOriginal.isEmpty else {
+        return failureThatDoesNotRepeat(of: Value.self, trial: trial)
+    }
     let first = run.beforeCopy.isEmpty ? "" : "applying \(listed(run.beforeCopy)) to a probe first, then "
     return "\(Value.self) leaks shared mutable state across a copy: \(first)applying "
         + "\(listed(run.toCopy)) to a copy, then \(listed(run.toOriginal)) to the original, "

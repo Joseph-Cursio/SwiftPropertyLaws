@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -150,7 +150,6 @@
+     let run = failing ?? trial[0]
+     // After changes the twins were seen to be equal, so a run that then only copies blames the copy method for certain.
+     let onlyCopied = run.toCopy.isEmpty && !run.beforeCopy.isEmpty
+-    if !onlyCopied, let message = unequalProbes(of: Value.self, makeProbe: Value.makeProbe) { return message }
+     let before = listed(run.beforeCopy)
+     if onlyCopied || copyingChangesTheSource(of: Value.self, after: run.beforeCopy) {
+         let copied = run.beforeCopy.isEmpty ? "copying a fresh probe" : "applying \(before) to a probe and copying it"

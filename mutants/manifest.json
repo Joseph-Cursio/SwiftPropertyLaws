@@ -1616,7 +1616,7 @@
       "shape": "copy-laws",
       "expected": "killed",
       "test": "aCopyMethodThatEmptiesItsSourceIsCaught",
-      "label": "A copy method that empties its source is reported as sharing storage with the copy, although nothing was applied to the copy."
+      "label": "A copy method that empties its source is reported as something else, although nothing was applied to the copy."
     },
     {
       "id": "copy-laws-never-change-the-original-after-the-copy",
@@ -1713,6 +1713,110 @@
       "expected": "killed",
       "test": "theUnshrunkReportDescribesTheRunThatFailed",
       "label": "The report before shrinking describes a run on a changed object, when only the copy of a fresh one lost something."
+    },
+    {
+      "id": "single-copy-law-blames-sharing-for-unequal-probes",
+      "patch": "patches/single-copy-law-blames-sharing-for-unequal-probes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "bothMessagesOfEachLawSayThatTheProbesDiffer",
+      "label": "The single-copy law doesn't say that the probes differ, when no two of them are equal."
+    },
+    {
+      "id": "interleaving-law-blames-sharing-for-unequal-probes",
+      "patch": "patches/interleaving-law-blames-sharing-for-unequal-probes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "bothMessagesOfEachLawSayThatTheProbesDiffer",
+      "label": "The interleaving law doesn't say that the probes differ, when no two of them are equal."
+    },
+    {
+      "id": "defensive-copy-blames-sharing-for-unequal-probes",
+      "patch": "patches/defensive-copy-blames-sharing-for-unequal-probes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "bothMessagesOfEachLawSayThatTheProbesDiffer",
+      "label": "copyIsIndependent doesn't say that the probes differ, when no two of them are equal."
+    },
+    {
+      "id": "interleaving-law-blames-sharing-for-no-changes",
+      "patch": "patches/interleaving-law-blames-sharing-for-no-changes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aRunWithNoChangesIsNotCalledALeak",
+      "label": "The interleaving law reports a leak for a run in which nothing was changed."
+    },
+    {
+      "id": "defensive-copy-blames-sharing-for-no-changes",
+      "patch": "patches/defensive-copy-blames-sharing-for-no-changes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aRunWithNoChangesIsNotCalledALeak",
+      "label": "copyIsIndependent reports a shallow copy for a run in which nothing was changed."
+    },
+    {
+      "id": "single-copy-law-blames-sharing-for-no-repeat",
+      "patch": "patches/single-copy-law-blames-sharing-for-no-repeat.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aFailureThatDoesNotRepeatIsNotCalledALeak",
+      "label": "The single-copy law reports a leak for a trial that passes when it is repeated."
+    },
+    {
+      "id": "interleaving-law-blames-sharing-for-no-repeat",
+      "patch": "patches/interleaving-law-blames-sharing-for-no-repeat.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aFailureThatDoesNotRepeatIsNotCalledALeak",
+      "label": "The interleaving law reports a leak for a trial that passes when it is repeated."
+    },
+    {
+      "id": "defensive-copy-blames-sharing-for-no-repeat",
+      "patch": "patches/defensive-copy-blames-sharing-for-no-repeat.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aFailureThatDoesNotRepeatIsNotCalledALeak",
+      "label": "copyIsIndependent reports a shallow copy for a trial that passes when it is repeated."
+    },
+    {
+      "id": "defensive-copy-clears-an-unsteady-copy-method",
+      "patch": "patches/defensive-copy-clears-an-unsteady-copy-method.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyMethodAtFaultIsNotBlamedOnTheProbes",
+      "label": "A copy method that changed its source in the run that failed, and doesn't when the message is written, isn't named as the cause."
+    },
+    {
+      "id": "defensive-copy-blames-the-copy-method-for-unequal-probes",
+      "patch": "patches/defensive-copy-blames-the-copy-method-for-unequal-probes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "unequalProbesAreNotBlamedOnTheCopyMethod",
+      "label": "A faithful copy method is said to change its source when two probes of the message differ."
+    },
+    {
+      "id": "copy-laws-compare-one-pair-of-probes",
+      "patch": "patches/copy-laws-compare-one-pair-of-probes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "moreThanOnePairOfProbesIsCompared",
+      "label": "Only one pair of probes is compared, so a type whose probes are unequal now and then isn't told so."
+    },
+    {
+      "id": "defensive-copy-hides-the-copy-method-behind-a-probe",
+      "patch": "patches/defensive-copy-hides-the-copy-method-behind-a-probe.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyMethodAtFaultIsNotHiddenByAnUnequalProbe",
+      "label": "One unequal probe hides that the copy method changes its source, although the run that failed had equal probes."
+    },
+    {
+      "id": "defensive-copy-tries-the-copy-method-once",
+      "patch": "patches/defensive-copy-tries-the-copy-method-once.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyMethodIsTriedMoreThanOnce",
+      "label": "A copy method that changes its source on most calls is cleared by a single call that doesn't."
     }
   ]
 }

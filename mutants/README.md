@@ -225,6 +225,19 @@ Requires a clean working tree.
 | `copy-equality-lets-off-copies-that-differ` | copy-laws | killed | `aCopyWithANewIDIsReported` |
 | `copy-equality-blames-a-copy-for-its-emptied-source` | copy-laws | killed | `aCopyMethodThatEmptiesItsSourceIsReportedAsThat` |
 | `copy-equality-reports-a-run-that-passed` | copy-laws | killed | `theUnshrunkReportDescribesTheRunThatFailed` |
+| `single-copy-law-blames-sharing-for-unequal-probes` | copy-laws | killed | `bothMessagesOfEachLawSayThatTheProbesDiffer` |
+| `interleaving-law-blames-sharing-for-unequal-probes` | copy-laws | killed | `bothMessagesOfEachLawSayThatTheProbesDiffer` |
+| `defensive-copy-blames-sharing-for-unequal-probes` | copy-laws | killed | `bothMessagesOfEachLawSayThatTheProbesDiffer` |
+| `single-copy-law-blames-sharing-for-no-repeat` | copy-laws | killed | `aFailureThatDoesNotRepeatIsNotCalledALeak` |
+| `interleaving-law-blames-sharing-for-no-repeat` | copy-laws | killed | `aFailureThatDoesNotRepeatIsNotCalledALeak` |
+| `defensive-copy-blames-sharing-for-no-repeat` | copy-laws | killed | `aFailureThatDoesNotRepeatIsNotCalledALeak` |
+| `interleaving-law-blames-sharing-for-no-changes` | copy-laws | killed | `aRunWithNoChangesIsNotCalledALeak` |
+| `defensive-copy-blames-sharing-for-no-changes` | copy-laws | killed | `aRunWithNoChangesIsNotCalledALeak` |
+| `defensive-copy-clears-an-unsteady-copy-method` | copy-laws | killed | `aCopyMethodAtFaultIsNotBlamedOnTheProbes` |
+| `defensive-copy-blames-the-copy-method-for-unequal-probes` | copy-laws | killed | `unequalProbesAreNotBlamedOnTheCopyMethod` |
+| `copy-laws-compare-one-pair-of-probes` | copy-laws | killed | `moreThanOnePairOfProbesIsCompared` |
+| `defensive-copy-hides-the-copy-method-behind-a-probe` | copy-laws | killed | `aCopyMethodAtFaultIsNotHiddenByAnUnequalProbe` |
+| `defensive-copy-tries-the-copy-method-once` | copy-laws | killed | `aCopyMethodIsTriedMoreThanOnce` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -526,8 +539,9 @@ Two of its mutants report a correct type and one lets a hash that is always the 
 pass. `distribution-compares-every-pair` changes no verdict, only the cost.
 
 **`copy-laws` guards what the copy laws copy** (issue #193) **and whether a copy equals
-its source** (issue #194), for `ValueSemantic` and `DefensiveCopy`. Eleven of its mutants
-let a wrong type pass, most of them because the fault shows only in a fresh value, only in
-a changed one, or only after certain changes. Four err the other way: a correct class is
-reported, or a value gets more changes than `length` allows, which ends the test run when a
-number overflows. The other six change only the report.
+its source** (issue #194), **and whom they blame for unequal probes** (issue #195), for
+`ValueSemantic` and `DefensiveCopy`. Eleven of its mutants let a wrong type pass, most of
+them because the fault shows only in a fresh value, only in a changed one, or only after
+certain changes. Four err the other way: a correct class is reported, or a value gets more
+changes than `length` allows, which ends the test run when a number overflows. The other
+nineteen change only the report.

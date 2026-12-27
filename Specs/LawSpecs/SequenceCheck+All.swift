@@ -56,6 +56,7 @@ extension SequenceCheck {
         defensiveCopy(ShallowPlaylist.self),
         defensiveCopy(LazyPlaylist.self),
         defensiveCopy(EmptiedPlaylist.self),
+        defensiveCopy(NumberedInvoice.self),
         defensiveCopy(SharedProbePlaylist.self),
         stableIdentity(MemberByID.self),
         stableIdentity(MemberByName.self),

@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
++++ b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+@@ -212,7 +212,8 @@
+     failing: CopyRun<Value.Mutation>?
+ ) -> String {
+     if let message = unequalProbes(of: Value.self, makeProbe: Value.makeProbe) { return message }
+-    guard let run = failing, !run.toCopy.isEmpty else {
++    let run = failing ?? trial[0]
++    guard !run.toCopy.isEmpty else {
+         return failureThatDoesNotRepeat(of: Value.self, trial: trial)
+     }
+     let copied = run.beforeCopy.isEmpty

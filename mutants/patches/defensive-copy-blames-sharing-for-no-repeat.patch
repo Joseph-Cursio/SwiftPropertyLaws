@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -157,7 +157,7 @@
+         return "\(Value.self).copyUnderTest() changes its source: after \(copied), the source changed "
+             + "(source != an untouched twin). Nothing was applied to the copy."
+     }
+-    guard failing != nil, !run.toCopy.isEmpty else {
++    guard !run.toCopy.isEmpty else {
+         return failureThatDoesNotRepeat(of: Value.self, trial: trial)
+     }
+     let copied = run.beforeCopy.isEmpty ? "copying" : "applying \(before) to a probe, copying it"

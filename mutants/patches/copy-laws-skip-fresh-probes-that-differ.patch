@@ -1,7 +1,6 @@
-diff --git a/Sources/PropertyLawKit/Internal/CopyRun.swift b/Sources/PropertyLawKit/Internal/CopyRun.swift
 --- a/Sources/PropertyLawKit/Internal/CopyRun.swift
 +++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
-@@ -64,7 +64,7 @@ func twins<Value: Equatable, Mutation>(
+@@ -64,7 +64,7 @@
          apply(mutation, &original)
          apply(mutation, &reference)
      }
@@ -9,4 +8,4 @@ diff --git a/Sources/PropertyLawKit/Internal/CopyRun.swift b/Sources/PropertyLaw
 +    return original == reference ? (original, reference) : nil
  }
  
- /// A list of changes as a counterexample shows it, such as `[open, write]`.
+ /// What a copy law says when fresh probes aren't equal, or nil when they are. It compares several pairs, because some

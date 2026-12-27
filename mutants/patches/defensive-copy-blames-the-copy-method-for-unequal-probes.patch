@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
++++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
+@@ -135,7 +135,6 @@
+     (0..<8).contains { _ in
+         let source = changedProbe(of: Value.self, by: start)
+         let untouched = changedProbe(of: Value.self, by: start)
+-        guard source == untouched else { return false }
+         _ = source.copyUnderTest()
+         return source != untouched
+     }

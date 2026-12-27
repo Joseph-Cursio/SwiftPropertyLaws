@@ -67,6 +67,34 @@ func twins<Value: Equatable, Mutation>(
     return start.isEmpty || original == reference ? (original, reference) : nil
 }
 
+/// What a copy law says when fresh probes aren't equal, or nil when they are. It compares several pairs, because some
+/// types make an unequal probe only now and then.
+///
+/// The messages about shared state ask this first. Unequal probes can make those laws fail when nothing is shared, and
+/// blaming shared state would send the reader after a leak that isn't there.
+func unequalProbes<Value: Equatable>(of _: Value.Type, makeProbe: () -> Value) -> String? {
+    let allEqual = (0..<8).allSatisfy { _ in
+        let first = makeProbe()
+        let second = makeProbe()
+        return first == second
+    }
+    if allEqual { return nil }
+    return "\(Value.self): two independently-built probes are not equal before any mutation — `makeProbe()` must "
+        + "return an equal-valued, independently-constructed instance on every call."
+}
+
+/// For a trial that failed and then passed. What went wrong isn't known, so it names no cause.
+func failureThatDoesNotRepeat<Value, Mutation>(of _: Value.Type, trial: [CopyRun<Mutation>]) -> String {
+    let steps = trial.map { run in
+        (run.beforeCopy.isEmpty ? "copy a probe" : "apply \(listed(run.beforeCopy)) to a probe, copy it")
+            + (run.toCopy.isEmpty ? "" : ", apply \(listed(run.toCopy)) to the copy")
+            + (run.toOriginal.isEmpty ? "" : ", apply \(listed(run.toOriginal)) to the original")
+    }
+    return "\(Value.self): a trial failed, but not every time it was repeated. Check that `makeProbe()` returns an "
+        + "equal value on every call, then look for state that the copy shares, and at `apply`. The trial: "
+        + steps.joined(separator: "; or ") + "."
+}
+
 /// A list of changes as a counterexample shows it, such as `[open, write]`.
 func listed<Mutation>(_ mutations: [Mutation]) -> String {
     "[" + mutations.map { "\($0)" }.joined(separator: ", ") + "]"

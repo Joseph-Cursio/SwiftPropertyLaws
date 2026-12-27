@@ -1,12 +1,11 @@
-diff --git a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
 --- a/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
 +++ b/Sources/PropertyLawKit/Public/DefensiveCopyLaws.swift
-@@ -128,7 +128,7 @@ private func formatDependentCopy<Value: DefensiveCopy>(
- ) -> String {
+@@ -152,7 +152,7 @@
+     let onlyCopied = run.toCopy.isEmpty && !run.beforeCopy.isEmpty
+     if !onlyCopied, let message = unequalProbes(of: Value.self, makeProbe: Value.makeProbe) { return message }
      let before = listed(run.beforeCopy)
-     // The twins were equal before the copy was made, and nothing was done to it.
--    if run.toCopy.isEmpty, !run.beforeCopy.isEmpty {
+-    if onlyCopied || copyingChangesTheSource(of: Value.self, after: run.beforeCopy) {
 +    if false {
-         return "\(Value.self).copyUnderTest() changes its source: after applying \(before) to a probe "
-             + "and copying it, the source changed (source != an untouched twin). Nothing was "
-             + "applied to the copy."
+         let copied = run.beforeCopy.isEmpty ? "copying a fresh probe" : "applying \(before) to a probe and copying it"
+         return "\(Value.self).copyUnderTest() changes its source: after \(copied), the source changed "
+             + "(source != an untouched twin). Nothing was applied to the copy."
