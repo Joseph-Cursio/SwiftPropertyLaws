@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Internal/CopyRun.swift b/Sources/PropertyLawKit/Internal/CopyRun.swift
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -38,7 +38,7 @@ struct CopyRun<Mutation: Sendable>: Sendable {
+     /// Smaller trials to try when `trial` fails: each run by itself, then the run left with one change fewer.
+     static func smaller(than trial: [Self]) -> [[Self]] {
+         guard trial.count == 1, let run = trial.first else { return trial.map { [$0] } }
+-        let parts: [WritableKeyPath<Self, [Mutation]>] = [\.beforeCopy, \.toCopy, \.toOriginal]
++        let parts: [WritableKeyPath<Self, [Mutation]>] = [\.toCopy, \.toOriginal]
+         return parts.flatMap { part in
+             run[keyPath: part].indices.map { index in
+                 var smaller = run

@@ -1481,6 +1481,78 @@
       "expected": "killed",
       "test": "fewComparisons",
       "label": "Every value that shares a hash is compared with every other, so a poor hash costs the square of the number of draws."
+    },
+    {
+      "id": "copy-laws-copy-only-a-fresh-value",
+      "patch": "patches/copy-laws-copy-only-a-fresh-value.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "storageMadeByTheFirstChangeIsCaughtByBothValueLaws",
+      "label": "The copy laws copy only a fresh value, so a type that makes its storage on the first change and then shares it passes (issue #193)."
+    },
+    {
+      "id": "copy-laws-copy-only-a-changed-value",
+      "patch": "patches/copy-laws-copy-only-a-changed-value.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakThatTheFirstChangeEndsIsStillCaught",
+      "label": "The copy laws copy only a changed value, so a leak that the first change ends passes when no sequence is empty."
+    },
+    {
+      "id": "copy-laws-blame-a-change-that-cannot-be-repeated",
+      "patch": "patches/copy-laws-blame-a-change-that-cannot-be-repeated.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aChangeThatMakesANewIDIsNotALeak",
+      "label": "Twins that differ before the copy is made are compared all the same, so a correct class whose changes make a UUID is reported as a shallow copy."
+    },
+    {
+      "id": "copy-laws-change-a-value-too-often",
+      "patch": "patches/copy-laws-change-a-value-too-often.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "noValueGetsMoreChangesThanTheLongestSequence",
+      "label": "A copy gets the changes made before it on top of a whole sequence, so a correct type that overflows beyond the longest sequence ends the test run."
+    },
+    {
+      "id": "interleaving-law-changes-a-value-too-often",
+      "patch": "patches/interleaving-law-changes-a-value-too-often.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "noValueGetsMoreChangesThanTheLongestSequence",
+      "label": "The original gets a whole sequence after the changes made before the copy, so a correct type that overflows beyond the longest sequence ends the test run."
+    },
+    {
+      "id": "copy-laws-keep-needless-first-changes",
+      "patch": "patches/copy-laws-keep-needless-first-changes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "storageMadeByTheFirstChangeIsCaughtInACopyMethod",
+      "label": "The changes made before the copy aren't shrunk, so the counterexample lists some that the leak doesn't need."
+    },
+    {
+      "id": "copy-laws-draw-the-same-changes-twice",
+      "patch": "patches/copy-laws-draw-the-same-changes-twice.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "theChangeBeforeTheCopyMayDifferFromTheOneAfterIt",
+      "label": "The same changes are made before the copy and to the copy, so with a length of two a leak that needs two different ones passes."
+    },
+    {
+      "id": "copy-law-reports-a-run-that-passed",
+      "patch": "patches/copy-law-reports-a-run-that-passed.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "theUnshrunkReportDescribesTheRunThatFailed",
+      "label": "The unshrunk report always describes the run with changes before the copy, also when the leak was in the run on a fresh value."
+    },
+    {
+      "id": "defensive-copy-blames-sharing-for-an-emptied-source",
+      "patch": "patches/defensive-copy-blames-sharing-for-an-emptied-source.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aCopyMethodThatEmptiesItsSourceIsCaught",
+      "label": "A copy method that empties its source is reported as sharing storage with the copy, although nothing was applied to the copy."
     }
   ]
 }

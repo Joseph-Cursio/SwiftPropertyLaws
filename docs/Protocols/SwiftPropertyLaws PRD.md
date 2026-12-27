@@ -863,7 +863,7 @@ An invariant over the states a reducer can reach. The root protocol, `Interactio
 
 #### `ValueSemantic`, `StableIdentity` and `DefensiveCopy`
 
-Three protocols for checking copy and identity behavior. Each conformer describes its own mutation surface as an `associatedtype Mutation: CaseIterable & Sendable` with a static `apply`, and supplies `static func makeProbe() -> Self`, which must return an equal-valued, independently constructed instance on every call. The harness samples a script of mutations through `ActionSequenceFactory` and compares against a second probe, never against a copy of the first, since a leaky type's copies share the storage that leaks.
+Three protocols for checking copy and identity behavior. Each conformer describes its own mutation surface as an `associatedtype Mutation: CaseIterable & Sendable` with a static `apply`, and supplies `static func makeProbe() -> Self`, which must return an equal-valued, independently constructed instance on every call. The harness samples a script of mutations through `ActionSequenceFactory` and compares against a second probe, never against a copy of the first, since a leaky type's copies share the storage that leaks. The copy laws copy both a fresh probe and one that has been changed first, because a type that makes its storage on the first change has nothing to share before that. The changed one counts only if `apply` gives equal probes equal results, which a new `UUID` doesn't. No instance gets more changes than the upper bound of `length`.
 
 | Protocol | Refines | Laws (all Strict) |
 |---|---|---|

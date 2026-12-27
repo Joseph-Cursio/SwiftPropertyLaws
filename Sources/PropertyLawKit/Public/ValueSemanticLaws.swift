@@ -17,25 +17,35 @@ import PropertyBased
 ///
 /// The harness constructs **two** independent, equal-valued probes via
 /// `makeProbe()`: `original` (the instance under observation) and `reference`
-/// (a pristine twin). It copies `original` into `copy`, applies the sampled
+/// (its twin). It copies `original` into `copy`, applies the sampled
 /// mutation script to `copy` *alone*, then checks `original == reference`.
+///
+/// Each trial does this twice: with fresh probes, and with probes that have
+/// both been given the same mutations first. A type that makes its storage on
+/// the first mutation has nothing to share before that. When the same
+/// mutations leave the two probes unequal, as when one stores a new `UUID`,
+/// the trial checks the fresh probes only.
 ///
 /// Comparing against an independent twin — rather than a value-copied snapshot
 /// of `original` — is deliberate: a leaky type shares reference-backed storage
 /// across value copies, so a snapshot `let before = original` would share that
 /// storage and mutate in lockstep, hiding the leak. Two probes built by
 /// separate `makeProbe()` calls hold *separate* storage, so a mutation that
-/// bleeds from `copy` into `original` moves `original` away from the pristine
-/// `reference` and the law fails. A correct value type (or a correct
+/// bleeds from `copy` into `original` moves `original` away from `reference`
+/// and the law fails. A correct value type (or a correct
 /// copy-on-write type whose `isKnownUniquelyReferenced` guard fires on every
 /// mutating path) keeps `original == reference` and passes.
 ///
 /// ## Shrinking (Chapter 9 §9.2.3)
 ///
-/// On failure the driver shrinks the mutation script by dropping cases one at
+/// On failure the driver shrinks the mutation scripts by dropping cases one at
 /// a time, landing on the minimal "copy, then apply *these* mutation(s)"
 /// reproduction — the book's target for making a value-semantics failure
-/// actionable.
+/// actionable. Mutations before the copy are named only if the leak needs them.
+///
+/// - Parameter length: How many mutations a script has. No instance gets more
+///   than the upper bound, before and after the copy together. With an upper
+///   bound below 2, only fresh probes are copied.
 @discardableResult
 public func checkValueSemanticPropertyLaws<Value: ValueSemantic & Sendable>(
     for type: Value.Type = Value.self,
@@ -80,20 +90,25 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
         tier: .strict,
         options: options,
         check: LawCheck(
-            sample: { rng in scriptGen.run(using: &rng) },
-            property: { script in
-                let original = Value.makeProbe()
-                let reference = Value.makeProbe()
-                var copy = original
-                for mutation in script {
-                    Value.apply(mutation, to: &copy)
-                }
-                return original == reference
+            sample: { rng in
+                let toCopy = scriptGen.run(using: &rng)
+                let beforeCopy = scriptGen.run(using: &rng)
+                return CopyRun.trial(
+                    beforeCopy: beforeCopy,
+                    toCopy: toCopy,
+                    toOriginal: [],
+                    longest: length.upperBound,
+                    using: &rng
+                )
             },
-            formatCounterexample: { script, _ in
-                formatValueSemanticLeak(of: Value.self, script: script)
+            property: { trial in
+                trial.allSatisfy { run in originalIsUnchanged(of: Value.self, in: run) }
             },
-            shrink: { script in dropOneAtATime(script) }
+            formatCounterexample: { trial, _ in
+                let failing = trial.first { run in !originalIsUnchanged(of: Value.self, in: run) }
+                return formatValueSemanticLeak(of: Value.self, run: failing ?? trial[0])
+            },
+            shrink: { trial in CopyRun.smaller(than: trial) }
         )
     )
 }
@@ -102,10 +117,11 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
 /// the single-step law because the *copy's* mutation contaminates shared state
 /// that only surfaces on the ORIGINAL's next mutation (pbt-book Ch. 9 §9.1.3 /
 /// Example 3: a stored closure capturing a heap `var`). This law samples two
-/// scripts — an `interference` script applied to a copy, then an `own` script
-/// applied to BOTH the subject and an independent, interference-free control —
-/// and asserts the subject still equals the control. A value-safe type keeps
-/// them equal; a type whose copy leaks shared state into the subject diverges.
+/// scripts — an interference script applied to a copy (`toCopy`), then one
+/// applied to BOTH the subject and an independent, interference-free control
+/// (`toOriginal`) — and asserts the subject still equals the control. A
+/// value-safe type keeps them equal; a type whose copy leaks shared state into
+/// the subject diverges.
 private func checkCopyMutationDoesNotLeakUnderInterleaving<Value: ValueSemantic & Sendable>(
     for _: Value.Type,
     length: ClosedRange<Int>,
@@ -121,51 +137,68 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
         tier: .strict,
         options: options,
         check: LawCheck(
-            sample: { rng in (scriptGen.run(using: &rng), scriptGen.run(using: &rng)) },
-            property: { scripts in
-                let (interference, own) = scripts
-                var subject = Value.makeProbe()
-                var control = Value.makeProbe()
-                var copy = subject
-                for mutation in interference {
-                    Value.apply(mutation, to: &copy)
-                }
-                for mutation in own {
-                    Value.apply(mutation, to: &subject)
-                    Value.apply(mutation, to: &control)
-                }
-                return subject == control
+            sample: { rng in
+                let toCopy = scriptGen.run(using: &rng)
+                let toOriginal = scriptGen.run(using: &rng)
+                let beforeCopy = scriptGen.run(using: &rng)
+                return CopyRun.trial(
+                    beforeCopy: beforeCopy,
+                    toCopy: toCopy,
+                    toOriginal: toOriginal,
+                    longest: length.upperBound,
+                    using: &rng
+                )
             },
-            formatCounterexample: { scripts, _ in
-                formatInterleavedLeak(of: Value.self, interference: scripts.0, own: scripts.1)
+            property: { trial in
+                trial.allSatisfy { run in originalMatchesReplay(of: Value.self, in: run) }
             },
-            shrink: { scripts in dropOneFromPair(scripts) }
+            formatCounterexample: { trial, _ in
+                let failing = trial.first { run in !originalMatchesReplay(of: Value.self, in: run) }
+                return formatInterleavedLeak(of: Value.self, run: failing ?? trial[0])
+            },
+            shrink: { trial in CopyRun.smaller(than: trial) }
         )
     )
 }
 
-/// Shrinker for a mutation script — every subsequence with one element
-/// removed. Greedy descent (`PerLawDriver.minimize`) walks these down to the
-/// minimal still-failing script, the "copy, then this one method" repro.
-private func dropOneAtATime<Mutation: Sendable>(_ script: [Mutation]) -> [[Mutation]] {
-    guard !script.isEmpty else { return [] }
-    return script.indices.map { index in
-        var reduced = script
-        reduced.remove(at: index)
-        return reduced
+/// One run of the single-step law: the original still equals its twin after the
+/// copy was changed.
+private func originalIsUnchanged<Value: ValueSemantic>(
+    of _: Value.Type,
+    in run: CopyRun<Value.Mutation>
+) -> Bool {
+    guard let (original, reference) = twins(
+        after: run.beforeCopy,
+        makeProbe: Value.makeProbe,
+        apply: Value.apply
+    ) else { return true }
+    var copy = original
+    for mutation in run.toCopy {
+        Value.apply(mutation, to: &copy)
     }
+    return original == reference
 }
 
-/// Shrinker for the interleaving law's (interference, own) pair — shrink one
-/// side at a time, holding the other fixed (the standard component-wise tuple
-/// shrink). Greedy descent lands on the minimal interference + own that still
-/// leaks.
-private func dropOneFromPair<Mutation: Sendable>(
-    _ scripts: ([Mutation], [Mutation])
-) -> [([Mutation], [Mutation])] {
-    let shrinkInterference = dropOneAtATime(scripts.0).map { ($0, scripts.1) }
-    let shrinkOwn = dropOneAtATime(scripts.1).map { (scripts.0, $0) }
-    return shrinkInterference + shrinkOwn
+/// One run of the interleaving law: the subject still equals the control after
+/// the copy was changed and both were then given the same mutations.
+private func originalMatchesReplay<Value: ValueSemantic>(
+    of _: Value.Type,
+    in run: CopyRun<Value.Mutation>
+) -> Bool {
+    guard var (subject, control) = twins(
+        after: run.beforeCopy,
+        makeProbe: Value.makeProbe,
+        apply: Value.apply
+    ) else { return true }
+    var copy = subject
+    for mutation in run.toCopy {
+        Value.apply(mutation, to: &copy)
+    }
+    for mutation in run.toOriginal {
+        Value.apply(mutation, to: &subject)
+        Value.apply(mutation, to: &control)
+    }
+    return subject == control
 }
 
 // MARK: - Counterexample formatting
@@ -175,32 +208,34 @@ private func dropOneFromPair<Mutation: Sendable>(
 /// reported as such rather than as a copy-independence leak.
 private func formatValueSemanticLeak<Value: ValueSemantic>(
     of _: Value.Type,
-    script: [Value.Mutation]
+    run: CopyRun<Value.Mutation>
 ) -> String {
-    guard !script.isEmpty else {
+    guard !run.toCopy.isEmpty else {
         return "\(Value.self): two independently-built probes are not equal "
             + "before any mutation — `makeProbe()` must return an equal-valued, "
             + "independently-constructed instance on every call."
     }
-    let steps = script.map { "\($0)" }.joined(separator: ", ")
-    return "\(Value.self) leaks shared mutable state: after copying a probe and "
-        + "applying [\(steps)] to the copy alone, the original changed "
-        + "(original != an untouched twin). Minimal reproduction: copy, then "
-        + "apply the \(script.count) listed mutation(s)."
+    let copied = run.beforeCopy.isEmpty
+        ? "copying a probe"
+        : "applying \(listed(run.beforeCopy)) to a probe, copying it"
+    return "\(Value.self) leaks shared mutable state: after \(copied) and "
+        + "applying \(listed(run.toCopy)) to the copy alone, the original changed "
+        + "(original != an untouched twin). Minimal reproduction: "
+        + (run.beforeCopy.isEmpty ? "copy" : "apply \(listed(run.beforeCopy)), copy")
+        + ", then apply the \(run.toCopy.count) listed mutation(s) to the copy."
 }
 
-/// v3.5.0 — describe an interleaving leak: the copy's `interference` script
-/// contaminated shared state that surfaced when the subject then ran its `own`
+/// v3.5.0 — describe an interleaving leak: the mutations made to the copy
+/// contaminated shared state that surfaced when the subject then ran its own
 /// script, diverging it from an interference-free control.
 private func formatInterleavedLeak<Value: ValueSemantic>(
     of _: Value.Type,
-    interference: [Value.Mutation],
-    own: [Value.Mutation]
+    run: CopyRun<Value.Mutation>
 ) -> String {
-    let interferenceSteps = interference.map { "\($0)" }.joined(separator: ", ")
-    let ownSteps = own.map { "\($0)" }.joined(separator: ", ")
-    return "\(Value.self) leaks shared mutable state across a copy: applying "
-        + "[\(interferenceSteps)] to a copy, then [\(ownSteps)] to the original, "
-        + "diverged the original from an interference-free replay of [\(ownSteps)] "
+    let first = run.beforeCopy.isEmpty ? "" : "applying \(listed(run.beforeCopy)) to a probe first, then "
+    return "\(Value.self) leaks shared mutable state across a copy: \(first)applying "
+        + "\(listed(run.toCopy)) to a copy, then \(listed(run.toOriginal)) to the original, "
+        + "diverged the original from an interference-free replay of "
+        + "\(listed(run.beforeCopy + run.toOriginal)) "
         + "— the copy's mutations contaminated state the original later observed."
 }

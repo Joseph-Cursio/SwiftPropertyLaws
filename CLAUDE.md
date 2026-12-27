@@ -4,6 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The copy laws copy a changed value as well as a fresh one (2026-12-26, issue #193, unreleased).** A type that makes its storage on the first change, and then shares it, passed `ValueSemantic` and `DefensiveCopy.copyIsIndependent`, because only a fresh value was copied. Each trial now makes two runs (`CopyRun.trial`).
+
+What a later change must not undo:
+- **The fresh run stays.** With `length: 4...8` a value would never be copied fresh, and a leak that the first change ends would pass.
+- **No value gets more changes than `length.upperBound`,** before and after the copy together. With a whole sequence before the copy as well, a correct type such as `n *= 10` overflowed at the default length and ended the test run, and the macros give no way to lower it.
+- **A run whose twins differ before the copy is made says nothing, and passes.** A change that stores a new `UUID` or a NaN does that, and a correct class was reported.
+- **The report describes the run that failed.** `shrunkFrom` named changes that had no part in the failure.
+
+Not covered: with an upper bound below 2 only fresh values are copied. A class whose every change stores a `UUID` or a NaN is checked on a fresh object only, and the result doesn't show it. A seed stored for one of these three laws replays other changes.
+
+Tests: `CopyAfterChangeTests`, and two scenarios in `value_semantics.feature`. Nine mutants in a new `copy-laws` shape, all killed. 1,711 tests in all.
+
 **The `.minimal` codec refuses a container after something of another kind (2026-12-26, unreleased).** A keyed container after a number, or after an unkeyed one, replaced what the type had written. `JSONEncoder` stops the process there. `MinimalEncoder` now throws an `EncodingError`.
 
 What a later change must not undo:

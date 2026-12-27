@@ -13,6 +13,8 @@
 ///     `x`. This is the `ValueSemantic` copy-mutate-compare law with the copy
 ///     operation being `copyUnderTest()` instead of a struct value-copy — it
 ///     catches a *shallow* copy that shares a mutable reference member.
+///     Checked on a fresh probe and on one that has been mutated first, which
+///     counts only if `apply` gives equal probes equal results.
 ///
 /// ## Conformance shape
 ///

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+--- a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
++++ b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+@@ -106,7 +106,7 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
+             },
+             formatCounterexample: { trial, _ in
+                 let failing = trial.first { run in !originalIsUnchanged(of: Value.self, in: run) }
+-                return formatValueSemanticLeak(of: Value.self, run: failing ?? trial[0])
++                return formatValueSemanticLeak(of: Value.self, run: trial[trial.count - 1])
+             },
+             shrink: { trial in CopyRun.smaller(than: trial) }
+         )

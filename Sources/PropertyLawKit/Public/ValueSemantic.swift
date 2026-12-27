@@ -56,9 +56,13 @@
 /// `makeProbe()` is called multiple times per check; **each call must return
 /// an equal-valued but independently-constructed instance** (two probes must
 /// be `==` and must not share reference-backed storage). The harness compares
-/// a mutated copy's origin against a pristine twin, so a non-deterministic
+/// a mutated copy's origin against a twin, so a non-deterministic
 /// `makeProbe()` surfaces as a (correctly reported) law failure on the empty
 /// script.
+///
+/// It need not return a changed instance: the harness copies a fresh probe and
+/// one that has been mutated first. For the mutated one to count, `apply` must
+/// give equal probes equal results.
 public protocol ValueSemantic: Equatable {
 
     /// The type's mutation surface — one case per mutating operation a

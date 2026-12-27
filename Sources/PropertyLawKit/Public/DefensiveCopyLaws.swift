@@ -10,8 +10,14 @@ import PropertyBased
 ///     `copyUnderTest()`; catches a shallow copy sharing a mutable reference.
 ///
 /// Leak observation mirrors `ValueSemantic`: two independent, equal-valued
-/// probes (`original`, a pristine `reference`), and a comparison against the
-/// twin — never a snapshot of `original`, which would share the leaked storage.
+/// probes (`original`, `reference`), and a comparison against the twin — never
+/// a snapshot of `original`, which would share the leaked storage. As there,
+/// each trial copies a fresh probe and one that was changed first, and checks
+/// only the fresh one when those changes leave the two probes unequal.
+///
+/// - Parameter length: How many mutations a script has. No instance gets more
+///   than the upper bound, before and after the copy together. With an upper
+///   bound below 2, `copyIsIndependent` copies only fresh probes.
 @discardableResult
 public func checkDefensiveCopyPropertyLaws<Value: DefensiveCopy & Sendable>(
     for type: Value.Type = Value.self,
@@ -75,36 +81,63 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
         tier: .strict,
         options: options,
         check: LawCheck(
-            sample: { rng in scriptGen.run(using: &rng) },
-            property: { script in
-                let original = Value.makeProbe()
-                let reference = Value.makeProbe()
-                let copy = original.copyUnderTest()
-                for mutation in script {
-                    Value.apply(mutation, to: copy)
-                }
-                return original == reference
+            sample: { rng in
+                let toCopy = scriptGen.run(using: &rng)
+                let beforeCopy = scriptGen.run(using: &rng)
+                return CopyRun.trial(
+                    beforeCopy: beforeCopy,
+                    toCopy: toCopy,
+                    toOriginal: [],
+                    longest: length.upperBound,
+                    using: &rng
+                )
             },
-            formatCounterexample: { script, _ in
-                let steps = script.map { "\($0)" }.joined(separator: ", ")
-                return "\(Value.self) makes a shallow copy: after copying and applying "
-                    + "[\(steps)] to the copy alone, the source changed (source != an "
-                    + "untouched twin) — copyUnderTest() shares mutable reference state "
-                    + "with the source. Minimal reproduction: copy, then apply the "
-                    + "\(script.count) listed mutation(s)."
+            property: { trial in
+                trial.allSatisfy { run in sourceIsUnchanged(of: Value.self, in: run) }
             },
-            shrink: { script in defensiveCopyDropOne(script) }
+            formatCounterexample: { trial, _ in
+                let failing = trial.first { run in !sourceIsUnchanged(of: Value.self, in: run) }
+                return formatDependentCopy(of: Value.self, run: failing ?? trial[0])
+            },
+            shrink: { trial in CopyRun.smaller(than: trial) }
         )
     )
 }
 
-/// Every subsequence with one element removed — greedy descent lands on the
-/// minimal "copy, then this one method" reproduction.
-private func defensiveCopyDropOne<Mutation: Sendable>(_ script: [Mutation]) -> [[Mutation]] {
-    guard !script.isEmpty else { return [] }
-    return script.indices.map { index in
-        var reduced = script
-        reduced.remove(at: index)
-        return reduced
+/// One run of `copyIsIndependent`: the source still equals its twin after the
+/// copy was changed.
+private func sourceIsUnchanged<Value: DefensiveCopy>(
+    of _: Value.Type,
+    in run: CopyRun<Value.Mutation>
+) -> Bool {
+    guard let (original, reference) = twins(
+        after: run.beforeCopy,
+        makeProbe: Value.makeProbe,
+        apply: { mutation, probe in Value.apply(mutation, to: probe) }
+    ) else { return true }
+    let copy = original.copyUnderTest()
+    for mutation in run.toCopy {
+        Value.apply(mutation, to: copy)
     }
+    return original == reference
+}
+
+private func formatDependentCopy<Value: DefensiveCopy>(
+    of _: Value.Type,
+    run: CopyRun<Value.Mutation>
+) -> String {
+    let before = listed(run.beforeCopy)
+    // The twins were equal before the copy was made, and nothing was done to it.
+    if run.toCopy.isEmpty, !run.beforeCopy.isEmpty {
+        return "\(Value.self).copyUnderTest() changes its source: after applying \(before) to a probe "
+            + "and copying it, the source changed (source != an untouched twin). Nothing was "
+            + "applied to the copy."
+    }
+    let copied = run.beforeCopy.isEmpty ? "copying" : "applying \(before) to a probe, copying it"
+    return "\(Value.self) makes a shallow copy: after \(copied) and applying "
+        + "\(listed(run.toCopy)) to the copy alone, the source changed (source != an "
+        + "untouched twin) — copyUnderTest() shares mutable reference state "
+        + "with the source. Minimal reproduction: "
+        + (run.beforeCopy.isEmpty ? "copy" : "apply \(before), copy")
+        + ", then apply the \(run.toCopy.count) listed mutation(s) to the copy."
 }

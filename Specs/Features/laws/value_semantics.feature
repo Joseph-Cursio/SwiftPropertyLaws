@@ -118,10 +118,8 @@ Feature: Checking that copies are independent and identities are stable
         | ValueSemantic.copyMutationDoesNotLeakUnderInterleaving | Strict |
       And the counterexample to "ValueSemantic.copyMutationDoesNotLeakUnderInterleaving" mentions "applying [takeTicket] to a copy, then [takeTicket] to the original"
 
-    # The check copies the value before anything has changed it, when there are no pages to share yet. A copy made after
-    # the first page shares them all.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/193
-    @wip
+    # A new notebook has no pages to share. A copy made after the first page shares them all, so the check copies both a
+    # new value and one that has been changed.
     Scenario: A struct that makes its storage when it first needs it
       Given the type:
         """swift
@@ -152,7 +150,11 @@ Feature: Checking that copies are independent and identities are stable
         }
         """
       When the ValueSemantic laws are checked on random sequences of 1 to 8 changes
-      Then at least one law fails
+      Then the check throws, naming these laws:
+        | law                                                    | tier   |
+        | ValueSemantic.copyMutationDoesNotLeak                  | Strict |
+        | ValueSemantic.copyMutationDoesNotLeakUnderInterleaving | Strict |
+      And the counterexample to "ValueSemantic.copyMutationDoesNotLeak" mentions "applying [addPage] to a probe, copying it"
 
   Rule: A copy method returns another object, which shares nothing that can change
 
@@ -262,6 +264,47 @@ Feature: Checking that copies are independent and identities are stable
         | law                             | tier   |
         | DefensiveCopy.copyIsIndependent | Strict |
       And the counterexample to "DefensiveCopy.copyIsIndependent" mentions "applying [add] to the copy alone"
+
+    Scenario: The copy shares a list of songs that the first change makes
+      Given the type:
+        """swift
+        final class LazyPlaylist: DefensiveCopy, @unchecked Sendable {
+            final class Songs {
+                var titles: [String] = []
+            }
+
+            enum Mutation: CaseIterable {
+                case add
+            }
+
+            private var songs: Songs?
+
+            static func == (left: LazyPlaylist, right: LazyPlaylist) -> Bool {
+                left.songs?.titles == right.songs?.titles
+            }
+
+            static func makeProbe() -> LazyPlaylist {
+                LazyPlaylist()
+            }
+
+            static func apply(_: Mutation, to playlist: LazyPlaylist) {
+                let used = playlist.songs ?? Songs()
+                used.titles.append("Intro")
+                playlist.songs = used
+            }
+
+            func copyUnderTest() -> LazyPlaylist {
+                let copy = LazyPlaylist()
+                copy.songs = songs
+                return copy
+            }
+        }
+        """
+      When the DefensiveCopy laws are checked on random sequences of 4 to 8 changes
+      Then the check throws, naming these laws:
+        | law                             | tier   |
+        | DefensiveCopy.copyIsIndependent | Strict |
+      And the counterexample to "DefensiveCopy.copyIsIndependent" mentions "applying [add] to a probe, copying it"
 
     # The documentation calls the copy "equal by value", but no law compares it with the original.
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/194

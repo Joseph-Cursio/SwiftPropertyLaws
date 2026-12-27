@@ -208,6 +208,38 @@ final class ShallowPlaylist: DefensiveCopy, @unchecked Sendable {
     }
 }
 
+final class LazyPlaylist: DefensiveCopy, @unchecked Sendable {
+    final class Songs {
+        var titles: [String] = []
+    }
+
+    enum Mutation: CaseIterable {
+        case add
+    }
+
+    private var songs: Songs?
+
+    static func == (left: LazyPlaylist, right: LazyPlaylist) -> Bool {
+        left.songs?.titles == right.songs?.titles
+    }
+
+    static func makeProbe() -> LazyPlaylist {
+        LazyPlaylist()
+    }
+
+    static func apply(_: Mutation, to playlist: LazyPlaylist) {
+        let used = playlist.songs ?? Songs()
+        used.titles.append("Intro")
+        playlist.songs = used
+    }
+
+    func copyUnderTest() -> LazyPlaylist {
+        let copy = LazyPlaylist()
+        copy.songs = songs
+        return copy
+    }
+}
+
 final class EmptiedPlaylist: DefensiveCopy, @unchecked Sendable {
     enum Mutation: CaseIterable {
         case add
@@ -317,6 +349,7 @@ final class SharedProbePlaylist: DefensiveCopy, @unchecked Sendable {
 extension KitFixtures {
     static let forCopies = [
         "PlayQueue", "SketchPad", "TicketMachine", "LazyNotebook", "NumberedReceipt", "CopiedPlaylist",
-        "SamePlaylist", "ShallowPlaylist", "EmptiedPlaylist", "SharedProbePlaylist", "MemberByID", "MemberByName",
+        "SamePlaylist", "ShallowPlaylist", "LazyPlaylist", "EmptiedPlaylist", "SharedProbePlaylist", "MemberByID",
+        "MemberByName",
     ].map { KitFixture($0, checks: [:]) }
 }

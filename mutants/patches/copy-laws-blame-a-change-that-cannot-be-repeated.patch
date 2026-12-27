@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawKit/Internal/CopyRun.swift b/Sources/PropertyLawKit/Internal/CopyRun.swift
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -64,7 +64,7 @@ func twins<Value: Equatable, Mutation>(
+         apply(mutation, &original)
+         apply(mutation, &reference)
+     }
+-    return start.isEmpty || original == reference ? (original, reference) : nil
++    return (original, reference)
+ }
+ 
+ /// A list of changes as a counterexample shows it, such as `[open, write]`.

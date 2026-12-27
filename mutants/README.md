@@ -196,6 +196,15 @@ Requires a clean working tree.
 | `distribution-counts-nan-as-values` | hash-distribution | killed | `notEqualToThemselves` |
 | `distribution-never-reports` | hash-distribution | killed | `constantHash` |
 | `distribution-compares-every-pair` | hash-distribution | killed | `fewComparisons` |
+| `copy-laws-copy-only-a-fresh-value` | copy-laws | killed | `storageMadeByTheFirstChangeIsCaughtByBothValueLaws` |
+| `copy-laws-copy-only-a-changed-value` | copy-laws | killed | `aLeakThatTheFirstChangeEndsIsStillCaught` |
+| `copy-laws-blame-a-change-that-cannot-be-repeated` | copy-laws | killed | `aChangeThatMakesANewIDIsNotALeak` |
+| `copy-laws-change-a-value-too-often` | copy-laws | killed | `noValueGetsMoreChangesThanTheLongestSequence` |
+| `interleaving-law-changes-a-value-too-often` | copy-laws | killed | `noValueGetsMoreChangesThanTheLongestSequence` |
+| `copy-laws-keep-needless-first-changes` | copy-laws | killed | `storageMadeByTheFirstChangeIsCaughtInACopyMethod` |
+| `copy-laws-draw-the-same-changes-twice` | copy-laws | killed | `theChangeBeforeTheCopyMayDifferFromTheOneAfterIt` |
+| `copy-law-reports-a-run-that-passed` | copy-laws | killed | `theUnshrunkReportDescribesTheRunThatFailed` |
+| `defensive-copy-blames-sharing-for-an-emptied-source` | copy-laws | killed | `aCopyMethodThatEmptiesItsSourceIsCaught` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -485,3 +494,9 @@ other way: every check still passes, on small values only.
 **`hash-distribution` guards what `Hashable.distribution` compares** (issue #179).
 Two of its mutants report a correct type and one lets a hash that is always the same
 pass. `distribution-compares-every-pair` changes no verdict, only the cost.
+
+**`copy-laws` guards what the copy laws copy** (issue #193), for `ValueSemantic` and
+`DefensiveCopy`. Three of its mutants let a leak pass, because it shows only in a fresh
+value, only in a changed one, or only between two different changes. Three err the other
+way: a correct class is reported, or a value gets more changes than `length` allows, which
+ends the test run when a number overflows. The other three change only the report.
