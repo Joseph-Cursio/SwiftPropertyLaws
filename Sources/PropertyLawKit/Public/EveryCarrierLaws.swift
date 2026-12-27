@@ -50,9 +50,11 @@ import Testing
 /// had passed: ``PropertyLawViolation/allResults`` has only the others.
 ///
 /// Of a law's failures the strictest is reported, and of equally strict ones the
-/// first, so its carrier is the smallest one showing it. The counterexample
-/// names it: `deque=[0, 1, 2] — <the law's own explanation>`. When the suite
-/// drew its inputs at random, the report gives that carrier's seed.
+/// first, so its carrier is the smallest one showing it. But a counterexample to
+/// the law comes before an equally strict failure that only says that the law
+/// was not checked or never applied. The report names the carrier:
+/// `deque=[0, 1, 2] — <the law's own explanation>`. When the suite drew its
+/// inputs at random, the report gives that carrier's seed.
 ///
 /// A suite that throws anything other than a `PropertyLawViolation` tested
 /// nothing for that carrier, so the walk stops there and throws

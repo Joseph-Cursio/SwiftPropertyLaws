@@ -24,18 +24,23 @@
 /// that would have decided the question. Draws from a space that happened to
 /// reach every case settle it as a walk does, and the report says that they were
 /// draws.
+///
+/// The law's driver looked at the suppressions while the law still passed, so
+/// they are looked at again for the failure made here (issue #174).
 func requiringApplicableCases(
     _ result: CheckResult,
     _ applications: Applications,
-    needing description: String
+    needing description: String,
+    options: LawCheckOptions
 ) -> CheckResult {
     guard case .passed = result.outcome, applications.recorded == 0 else {
         return result.reporting(applications: applications.recorded)
     }
     var vacuous = result.reporting(applications: 0)
     vacuous.tier = .conventional
+    vacuous.neverApplied = true
     vacuous.outcome = .failed(counterexample: vacuousCounterexample(for: result, needing: description))
-    return vacuous
+    return LawSuppressionPolicy.rewriteIfIntentional(vacuous, in: options.suppressions)
 }
 
 private func vacuousCounterexample(for result: CheckResult, needing description: String) -> String {

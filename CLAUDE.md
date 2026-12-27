@@ -4,6 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A comparator law that never applied can be marked as an intended violation (2026-12-27, issue #174, unreleased).** `StrictWeakOrdering.transitivity`, `.discrimination` and `.congruence` fail when they never met their condition. That failure is made after the law's driver has looked at the suppressions, so `.intentionalViolation` had no effect on it: the check warned, or threw under `.strict`. `requiringApplicableCases` now takes the options and looks at the suppressions again. No verdict changes for a law that isn't marked, but `checkEveryCarrier` may now report another carrier's failure of it, with that one's seed. The release notes must say so.
+
+What a later change must not undo:
+- **A failure made after the driver has run goes through `LawSuppressionPolicy.rewriteIfIntentional`.** This is the only such place today.
+- **In a walk over carriers, a finding that refutes the law replaces one that only says it never applied** (`CheckResult.refutesNothing`). Otherwise a marked law that never applied on one carrier hid a real counterexample from a later one. An unmarked `.discrimination` or `.congruence` had the same fault under `.default`. The total of `applications` can't tell the two apart, because a carrier that passed adds to it. The mark that does, `neverApplied`, is cleared outside a walk, as `isWarnedAbout` is.
+
+Not covered: a check that draws its values and gets a budget of no trials still fails a law that is marked as intended, because the law never ran (`CheckPreflight`). The README says so now. A walk ignores the budget. A mark meant for a comparator with ties on purpose also covers a generator that never gave two distinct values. Both are expected violations. `applications` is 0 for the second, and its counterexample says `vacuous:`.
+
+Tests: `IntendedVacuityTests`, and the scenario "A law that can't apply yet can be marked as intended". Four new mutants and four regenerated, all killed. 1,814 tests in all.
+
 **An async reducer's failure names the step that broke the rule (2026-12-27, issue #198, unreleased).** The checks of an async reducer listed every action and said that a replay with the seed would give the step. A replay printed the same text. They now say what the other checks say: `Invariant violated at step 3 after applying actions ...`, or which action isn't idempotent. Only the text changed. No verdict did.
 
 What a later change must not undo:
@@ -321,7 +331,7 @@ What a later change must not undo:
 
 Not changed: a law skipped for one carrier only is reported as the first carrier had it.
 
-Tests: `MergedCarrierResultsTests`. Four new mutants and one regenerated, all killed. 1,546 tests in all.
+Tests: `MergedCarrierResultsTests`. Four new mutants and four regenerated, all killed. 1,546 tests in all.
 
 **A failure found by drawing from a space prints its seed (2026-12-24, issue #172, 4.15.0).** The formatter took any result with a `coverage` for a walk, so `checkSampledCases`, every `sampling:` entry and `checkEveryCarrier` reported a random failure as a "Deterministic walk", with no seed. `CheckResult.caseSelection` (internal) now says how the cases were chosen: `.walked`, `.drawn` or `.walkedCarriers`. A drawn result's header reads `1 trials, 1 of 1000000 cases drawn`.
 

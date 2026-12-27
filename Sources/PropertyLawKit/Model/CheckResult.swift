@@ -77,6 +77,11 @@ public struct CheckResult: Sendable, Hashable {
     /// carrier that `outcome` comes from.
     public internal(set) var neverRan = false
 
+    /// Whether this failure, or expected violation, only says that the law never
+    /// met its condition. `applications` can't tell once `checkEveryCarrier` has
+    /// added up every carrier's. Kept only inside a `checkEveryCarrier` suite.
+    var neverApplied = false
+
     /// The case that failed, when the walk went on past it: `checkEveryCarrier`
     /// does for a failure that only warns, and `coverage` then counts further
     /// than the failure. `nil` when the walk stopped where it failed.
@@ -156,6 +161,12 @@ public struct CheckResult: Sendable, Hashable {
         }
         named.nearMisses = nearMisses?.map { "\(carrier) — \($0)" }
         return named
+    }
+
+    /// Whether this is a failure, or an expected violation, without a
+    /// counterexample to the law: the law was refused, or never applied.
+    var refutesNothing: Bool {
+        neverApplied || (isViolation && neverRan)
     }
 
     public var isViolation: Bool {

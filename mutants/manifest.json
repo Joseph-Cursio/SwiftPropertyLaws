@@ -2337,6 +2337,38 @@
       "expected": "killed",
       "test": "theStepComesFromTheRunThatFailed",
       "label": "The report on a broken rule names the step before the one that broke it."
+    },
+    {
+      "id": "vacuous-pass-ignores-its-suppression",
+      "patch": "patches/vacuous-pass-ignores-its-suppression.patch",
+      "shape": "enforcement-reporting",
+      "expected": "killed",
+      "test": "nothingIsThrownUnderStrictEnforcement",
+      "label": "A comparator law that never applied is reported although it is marked as an intended violation."
+    },
+    {
+      "id": "carrier-vacuous-pass-hides-a-refutation",
+      "patch": "patches/carrier-vacuous-pass-hides-a-refutation.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aRealCounterexampleOnALaterCarrierIsReported",
+      "label": "A walk over carriers reports the first one on which a law never applied instead of a later one that refutes it."
+    },
+    {
+      "id": "carrier-vacuity-judged-by-the-total",
+      "patch": "patches/carrier-vacuity-judged-by-the-total.patch",
+      "shape": "carrier-walk",
+      "expected": "killed",
+      "test": "aRealCounterexampleOnALaterCarrierIsReported",
+      "label": "A law that never applied is taken for refuted once a carrier that passed has added its applications."
+    },
+    {
+      "id": "vacuity-mark-leaves-the-check",
+      "patch": "patches/vacuity-mark-leaves-the-check.patch",
+      "shape": "enforcement-reporting",
+      "expected": "killed",
+      "test": "theResultEqualsOneMadeOfItsPublicParts",
+      "label": "A result keeps an internal mark that makes it differ from an equal one."
     }
   ]
 }

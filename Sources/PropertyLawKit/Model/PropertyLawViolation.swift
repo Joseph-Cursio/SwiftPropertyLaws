@@ -71,9 +71,12 @@ public struct PropertyLawViolation: Error, Sendable, CustomStringConvertible {
     @discardableResult
     static func throwIfViolations(in results: [CheckResult], enforcement: EnforcementMode) throws -> [CheckResult] {
         var reported = warning(about: results, enforcement: enforcement, carrier: CarrierWalk.carrier)
-        // The mark is for a walk around this check. Without one it would only make equal results differ.
+        // These marks are for a walk around this check. Without one they would only make equal results differ.
         if CarrierWalk.carrier == nil {
-            for index in reported.indices { reported[index].isWarnedAbout = false }
+            for index in reported.indices {
+                reported[index].isWarnedAbout = false
+                reported[index].neverApplied = false
+            }
         }
         let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }
         guard escalating.isEmpty else { throw Self(results: escalating, allResults: reported) }

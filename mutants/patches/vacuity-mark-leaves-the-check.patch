@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
++++ b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
+@@ -75,7 +75,6 @@
+         if CarrierWalk.carrier == nil {
+             for index in reported.indices {
+                 reported[index].isWarnedAbout = false
+-                reported[index].neverApplied = false
+             }
+         }
+         let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }

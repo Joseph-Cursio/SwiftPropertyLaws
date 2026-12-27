@@ -168,10 +168,6 @@ Feature: Checking a comparator you pass to `sorted(by:)`
         | StrictWeakOrdering.discrimination | Conventional | fails  | unknown |
       And the counterexample to "StrictWeakOrdering.discrimination" is "vacuous: across 1000 trials the generator never produced two distinct values, so this law was never applied and its pass means nothing. Widen the generator, or narrow the domain so the case is reachable."
 
-    # The law is marked as an intended violation, which the README says never throws, whatever the enforcement.
-    # It throws, because the report of a law that never applied is written after the mark has been looked at.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/174
-    @wip
     Scenario: A law that can't apply yet can be marked as intended
       When this check runs:
         """swift

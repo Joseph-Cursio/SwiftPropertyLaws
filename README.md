@@ -333,7 +333,7 @@ Two kinds:
 - `.skip` — don't run the check; record `.suppressed(reason:)` in the result with `trials: 0`.
 - `.intentionalViolation` — run the check; if it would fail, record `.expectedViolation(reason:counterexample:)` instead of `.failed`.
 
-Neither kind throws or warns, whatever the `EnforcementMode`. One exception is a bug: a comparator law that never met its condition is still reported ([issue 174](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/174)).
+Neither kind throws or warns, whatever the `EnforcementMode`. The exception is a budget of no trials: a check that draws its values then fails a law marked `.intentionalViolation` too, because the law never ran.
 
 Nothing prints them. They are only in the results that the check returns, so read those if you want to know what is suppressed.
 

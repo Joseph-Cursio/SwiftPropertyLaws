@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Public/StrictWeakOrderingVacuity.swift
++++ b/Sources/PropertyLawKit/Public/StrictWeakOrderingVacuity.swift
+@@ -38,7 +38,6 @@
+     }
+     var vacuous = result.reporting(applications: 0)
+     vacuous.tier = .conventional
+-    vacuous.neverApplied = true
+     vacuous.outcome = .failed(counterexample: vacuousCounterexample(for: result, needing: description))
+     return LawSuppressionPolicy.rewriteIfIntentional(vacuous, in: options.suppressions)
+ }

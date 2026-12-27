@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Model/CheckResult.swift
++++ b/Sources/PropertyLawKit/Model/CheckResult.swift
+@@ -166,7 +166,7 @@
+     /// Whether this is a failure, or an expected violation, without a
+     /// counterexample to the law: the law was refused, or never applied.
+     var refutesNothing: Bool {
+-        neverApplied || (isViolation && neverRan)
++        (counterexample != nil && applications == 0) || (isViolation && neverRan)
+     }
+ 
+     public var isViolation: Bool {

@@ -39,10 +39,10 @@ struct MergedCarrierResults {
         }
     }
 
-    /// Of two equal findings the earlier is kept, whose carrier is the smaller. But a
-    /// failure that refuted the law replaces one that only refused to check it.
+    /// Of two equal findings the earlier is kept, whose carrier is the smaller. But one
+    /// that refuted the law replaces one that refused to check it or never applied it.
     private func merging(_ running: CheckResult, _ next: CheckResult) -> CheckResult {
-        let refutesAtLast = running.isViolation && running.neverRan && !next.neverRan
+        let refutesAtLast = running.refutesNothing && !next.refutesNothing
             && weight(of: next) == weight(of: running)
         let takesNext = weight(of: next) > weight(of: running) || refutesAtLast
         var merged = takesNext ? next : running

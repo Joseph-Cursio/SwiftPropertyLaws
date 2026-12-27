@@ -303,6 +303,10 @@ Requires a clean working tree.
 | `async-report-loses-the-initial-state` | interaction-report | killed | `theInitialStateIsNamedWhenItBreaksTheRule` |
 | `async-report-loses-the-action` | interaction-report | killed | `theActionThatIsNotIdempotentIsNamedAsForAnyOtherReducer` |
 | `async-report-counts-from-zero` | interaction-report | killed | `theStepComesFromTheRunThatFailed` |
+| `vacuous-pass-ignores-its-suppression` | enforcement-reporting | killed | `nothingIsThrownUnderStrictEnforcement` |
+| `carrier-vacuous-pass-hides-a-refutation` | carrier-walk | killed | `aRealCounterexampleOnALaterCarrierIsReported` |
+| `carrier-vacuity-judged-by-the-total` | carrier-walk | killed | `aRealCounterexampleOnALaterCarrierIsReported` |
+| `vacuity-mark-leaves-the-check` | enforcement-reporting | killed | `theResultEqualsOneMadeOfItsPublicParts` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -464,6 +468,11 @@ checked for, and a caller that trusts the list would forget a real failure.
 failure from being hidden: by a carrier that refused to check the law, and by a
 full list that leaves it out.
 
+**Two guard whose counterexample a walk reports (2026-12-27).** With
+`carrier-vacuous-pass-hides-a-refutation`, a carrier on which a law never applied hides
+the counterexample from a later one. `carrier-vacuity-judged-by-the-total` does so only
+when the law applied and passed on a carrier in between. No verdict changes.
+
 **`budget-naming` guards a migration, which is a different risk again.**
 `deprecated-exhaustive-loses-its-argument` is the one worth reading: the
 deprecated `exhaustive(_:)` shim ignores its argument and always yields the
@@ -551,7 +560,8 @@ test, so "nothing is recorded" has to be asserted rather than assumed.
 `unrun-law-reported-as-if-it-ran` (issue #165) is about the text of a report: a
 law that ran no trials is called a pass and given a seed. So is
 `unrun-law-judged-by-its-trials`, which is right for a single check and wrong
-for a law refused on one carrier of a walk.
+for a law refused on one carrier of a walk. `vacuous-pass-ignores-its-suppression` (issue #174)
+reports a comparator law that never applied although the caller marked that as intended.
 
 **`discovery-sendable`, `discovery-namesakes`, `discovery-summary` and
 `discovery-usage` guard the discovery tool rather than the kit.** A law mutant leaves a planted violator

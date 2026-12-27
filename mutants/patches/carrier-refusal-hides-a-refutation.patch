@@ -1,9 +1,8 @@
-diff --git a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
 --- a/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
 +++ b/Sources/PropertyLawKit/Public/MergedCarrierResults.swift
 @@ -44,7 +44,7 @@
      private func merging(_ running: CheckResult, _ next: CheckResult) -> CheckResult {
-         let refutesAtLast = running.isViolation && running.neverRan && !next.neverRan
+         let refutesAtLast = running.refutesNothing && !next.refutesNothing
              && weight(of: next) == weight(of: running)
 -        let takesNext = weight(of: next) > weight(of: running) || refutesAtLast
 +        let takesNext = weight(of: next) > weight(of: running)

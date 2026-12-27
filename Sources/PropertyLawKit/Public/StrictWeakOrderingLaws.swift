@@ -192,7 +192,7 @@ private func checkComparatorDiscriminates<Value: Sendable>(
                     """
                 },
                 tier: .conventional
-            ), applications, needing: "two distinct values"),
+            ), applications, needing: "two distinct values", options: options),
         ]
     }
 }
@@ -288,7 +288,7 @@ private func checkComparatorIsCongruent<Value: Equatable & Sendable>(
                     """
                 },
                 tier: .conventional
-            ), applications, needing: "two values that are equal but not identical"),
+            ), applications, needing: "two values that are equal but not identical", options: options),
         ]
     }
 }
@@ -345,7 +345,7 @@ private func checkOrderTransitivity<Value: Sendable>(
         formatCounterexample: { first, second, third, _ in
             "x = \(first), y = \(second), z = \(third); x < y and y < z but not x < z"
         }
-    ), applications, needing: "a chain x < y < z")
+    ), applications, needing: "a chain x < y < z", options: options)
 }
 
 private func checkIncomparabilityTransitivity<Value: Sendable>(

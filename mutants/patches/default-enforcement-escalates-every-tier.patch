@@ -1,16 +1,15 @@
-diff --git a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
 --- a/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
 +++ b/Sources/PropertyLawKit/Model/PropertyLawViolation.swift
-@@ -72,7 +72,7 @@
-         if CarrierWalk.carrier == nil {
-             for index in reported.indices { reported[index].isWarnedAbout = false }
+@@ -78,7 +78,7 @@
+                 reported[index].neverApplied = false
+             }
          }
 -        let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: $0.tier) }
 +        let escalating = reported.filter { $0.isViolation && enforcement.shouldThrow(for: .strict) }
          guard escalating.isEmpty else { throw Self(results: escalating, allResults: reported) }
          return reported
      }
-@@ -82,7 +82,7 @@
+@@ -88,7 +88,7 @@
          about results: [CheckResult], enforcement: EnforcementMode, carrier: String?
      ) -> [CheckResult] {
          results.map { result in
