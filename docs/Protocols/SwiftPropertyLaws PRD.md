@@ -237,9 +237,9 @@ The Conventional tier reflects that some app architectures legitimately compute 
 
 | Protocol Law | Tier | Description |
 |---|---|---|
-| Exactly-once enumeration | Strict | `Set(allCases).count == allCases.count` — `allCases` lists each case exactly once |
+| Exactly-once enumeration | Strict | `allCases` lists no case twice, and lists every value the generator gives |
 
-For compiler-synthesized conformances on enums this holds by construction. The check exists as the self-test gate against hand-rolled `allCases` getters that accidentally drop or duplicate cases. The law is static (no per-sample property), so the `using:` parameter is accepted for API symmetry but ignored.
+For compiler-synthesized conformances on enums this holds by construction. The check exists for `allCases` getters written by hand, which can list a case twice or leave one out. A case left out is only found if the generator gives it, so the generator should list the cases itself and not draw from `allCases`. A type that leaves a case out on purpose, or lists only some values of a case with an associated value, breaks the law, unless its generator leaves the same values out or the law is suppressed. An empty `allCases` is always reported, without running the generator, which might draw from it and never return.
 
 `CaseIterable` joins `IteratorProtocol` and `Strideable` on the macro/plugin's unemittable list — most `: CaseIterable` adoptions exist to expose `allCases` for list iteration rather than to test protocol-level correctness, and synthesized conformances never violate this law. Users invoke `checkCaseIterablePropertyLaws` manually when they want it.
 

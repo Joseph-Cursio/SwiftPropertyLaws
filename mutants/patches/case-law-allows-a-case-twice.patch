@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/CaseIterableLaws.swift
++++ b/Sources/PropertyLawKit/Public/CaseIterableLaws.swift
+@@ -74,7 +74,7 @@
+     let cases = Array(Value.allCases)
+     let unique = Set(cases)
+     var faults: [String] = []
+-    if unique.count != cases.count {
++    if false {
+         let duplicates = Dictionary(grouping: cases) { $0 }
+             .compactMapValues { $0.count > 1 ? $0.count : nil }
+         faults.append(

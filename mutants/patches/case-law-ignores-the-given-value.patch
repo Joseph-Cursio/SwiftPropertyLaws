@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/CaseIterableLaws.swift
++++ b/Sources/PropertyLawKit/Public/CaseIterableLaws.swift
+@@ -82,7 +82,7 @@
+                 + "\(unique.count) unique values; duplicates: \(duplicates)"
+         )
+     }
+-    if unique.contains(sample) == false {
++    if false {
+         faults.append(
+             "T.allCases has \(cases.count) entries and leaves out \(sample), which the generator gave"
+         )

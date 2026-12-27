@@ -199,10 +199,7 @@ Feature: What the sequence, collection and set laws catch
         | law                      | tier   |
         | CaseIterable.exactlyOnce | Strict |
 
-    # The check's documentation says it guards against an `allCases` that drops a case, but it only looks for one listed
-    # twice. The values it is given, here `samples`, include the missing case, and are not used.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/186
-    @wip
+    # Found because `samples` lists the missing case. A generator that draws from `allCases` would never give it.
     Scenario: A case left out is reported
       Given the type:
         """swift

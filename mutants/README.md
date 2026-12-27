@@ -57,6 +57,9 @@ Requires a clean working tree.
 | `termination-law-gives-up-early` | law-detection | killed | `aLongSequenceThatStartsAgainIsReported` |
 | `termination-law-reads-every-endless-sequence` | law-detection | killed | `anEndlessSequenceIsReadToTheLimitOnlyByTheFirstTrial` |
 | `termination-law-forgets-the-skip` | law-detection | killed | `anEndlessSequenceIsNotReadThatFarWhenTheLawIsSkipped` |
+| `case-law-ignores-the-given-value` | law-detection | killed | `aCaseLeftOutIsReported` |
+| `case-law-allows-a-case-twice` | law-detection | killed | `detectsDuplicatingCasesInAllCases` |
+| `case-law-accepts-an-empty-list` | law-detection | killed | `anEmptyListIsReportedWithoutRunningTheGenerator` |
 | `product-orders-row-major` | enumeration-machinery | killed | `productWalkMatchesABruteForceSummedSizeOrdering` |
 | `prefix-forgets-full-count` | enumeration-machinery | killed | `prefixTruncatesButRemembersTheFullSpace` |
 | `walk-does-not-stop-at-first-failure` | enumeration-machinery | killed | `aWalkStopsAtTheFirstFailure` |
@@ -317,6 +320,9 @@ type. Seven let a wrong type pass. `round-trip-inserts-past-the-end` stops the t
 sequence, or ignore the limit the caller set. `iterator-law-accepts-an-endless-sequence`
 blames the wrong law, and `termination-law-gives-up-early` lets a wrong sequence pass. The
 last two change no verdict, and read far more of an endless sequence than they should.
+
+**Three more blind the `CaseIterable` law** (issue #186): to a case left out of
+`allCases`, to a case listed twice, and to an empty list.
 
 **The `enumeration-machinery` shape is different, and deliberately so.** A law
 mutant asks *does the suite still catch this bug?* A machinery mutant asks *does

@@ -117,11 +117,11 @@ package enum KnownProtocol: String, CaseIterable, Hashable, Sendable {
     /// - `IteratorProtocol`'s check is parameterized over a host `Sequence`.
     /// - `Strideable`'s requires a separate `strideGenerator:` over the
     ///   associated `Stride` type.
-    /// - `CaseIterable`'s law is static (no per-sample property) and most
+    /// - `CaseIterable`'s derived generator draws from `allCases`, so an
+    ///   emitted check could never find a case left out. Most
     ///   `: CaseIterable` adoptions exist to expose `allCases` for list
-    ///   iteration, not to test protocol-level correctness — auto-emitting
-    ///   adds noise without meaningful coverage on synthesized
-    ///   conformances. Users who do want the law check call
+    ///   iteration, and synthesized conformances never violate the law.
+    ///   Users who do want the law check call
     ///   `checkCaseIterablePropertyLaws` manually.
     ///
     /// All callers filter these out *before* applying `mostSpecific` so that

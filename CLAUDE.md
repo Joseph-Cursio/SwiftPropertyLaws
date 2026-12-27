@@ -4,6 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The `CaseIterable` check finds a case that `allCases` leaves out (2026-12-27, issue #186, unreleased).** `CaseIterable.exactlyOnce` only looked for a case listed twice, though its docs said it also caught a dropped one, and it didn't use its generator. It now fails on a value from the generator that isn't in `allCases`. A type that passed can now fail, and the release notes must say so. That includes one that leaves a case such as `unknown` out on purpose, and one whose `allCases` lists only some values of a case with an associated value.
+
+What a later change must not undo:
+- **An empty `allCases` is reported before the generator runs.** The usual generator for an enum draws from `allCases`, and from an empty one it looks for a value for ever. An enum without cases is reported too.
+
+Not covered: a generator that draws from `allCases` never gives the missing case, so the check passes. The docs say to list the cases instead. A case that the generator gives rarely can be missed too.
+
+Tests: four in `CaseIterableLawsTests`, and the scenario "A case left out is reported". Three new mutants, all killed. 1,795 tests in all.
+
 **A long sequence is no longer taken for an endless one (2026-12-27, issue #185, unreleased).** `IteratorProtocol.singlePassYield` gave up after 10,000 elements when `underestimatedCount` was 100 or less, as it is by default, and reported a correct sequence. The limit is now `SequenceLawOptions.elementLimit`, 1,000,000 by default, and the message names it. `checkIteratorProtocolPropertyLaws` takes `sequenceOptions:` too.
 
 What a later change must not undo:

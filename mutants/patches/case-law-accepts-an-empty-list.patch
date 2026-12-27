@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/CaseIterableLaws.swift
++++ b/Sources/PropertyLawKit/Public/CaseIterableLaws.swift
+@@ -64,7 +64,7 @@
+         options: options,
+         check: LawCheck<Void>(
+             sample: { _ in () },
+-            property: { _ in false },
++            property: { _ in true },
+             formatCounterexample: { _, _ in "T.allCases is empty" }
+         )
+     )

@@ -451,6 +451,30 @@
       "label": "terminationStability reads an endless sequence to the limit although singlePassYield is skipped, so one that overflows on the way stops the test run."
     },
     {
+      "id": "case-law-ignores-the-given-value",
+      "patch": "patches/case-law-ignores-the-given-value.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aCaseLeftOutIsReported",
+      "label": "CaseIterable.exactlyOnce doesn't look for the generator's value in `allCases`, so a case left out passes."
+    },
+    {
+      "id": "case-law-allows-a-case-twice",
+      "patch": "patches/case-law-allows-a-case-twice.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "detectsDuplicatingCasesInAllCases",
+      "label": "CaseIterable.exactlyOnce passes an `allCases` that lists a case twice."
+    },
+    {
+      "id": "case-law-accepts-an-empty-list",
+      "patch": "patches/case-law-accepts-an-empty-list.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anEmptyListIsReportedWithoutRunningTheGenerator",
+      "label": "CaseIterable.exactlyOnce passes an empty `allCases`."
+    },
+    {
       "id": "comparable-antisymmetry-never-counts",
       "patch": "patches/comparable-antisymmetry-never-counts.patch",
       "shape": "rare-antecedent",

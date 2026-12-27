@@ -43,7 +43,7 @@ Each is a real production bug class. None is caught by `swift build`.
 | `Equatable`, `Hashable` | `==` is reflexive, symmetric and transitive. Equal values have equal hashes, a hash stays the same while the program runs, and hashes are spread out. |
 | `Comparable`, `Strideable` | `<` never holds between a value and itself, the order is transitive and total, and the other operators agree with it. `advanced(by:)` and `distance(to:)` undo each other. |
 | `Codable`, `RawRepresentable`, `LosslessStringConvertible` | A value comes back the same from its encoded form, its raw value or its text. `Codable` can also compare only the fields you list, or use an equality of yours. |
-| `Identifiable`, `CaseIterable` | `id` is the same each time it is read. `allCases` has no case twice. |
+| `Identifiable`, `CaseIterable` | `id` is the same each time it is read. `allCases` has no case twice, and leaves out none that the generator gives. |
 | `IteratorProtocol`, `Sequence`, `Collection`, `BidirectionalCollection`, `RandomAccessCollection`, `MutableCollection`, `RangeReplaceableCollection` | An iterator that has ended stays ended. The count, the indices and the iterator agree, in both directions. Swaps, insertions and removals do what they say. |
 | `SetAlgebra` | Union, intersection, subtraction and symmetric difference follow the laws of sets, and each mutating form gives the same result as its non-mutating one. |
 | `AdditiveArithmetic`, `Numeric`, `SignedNumeric`, `BinaryInteger`, `SignedInteger`, `UnsignedInteger`, `FixedWidthInteger` | The laws of arithmetic, division with remainder, bitwise operations, and what is reported on overflow. |
