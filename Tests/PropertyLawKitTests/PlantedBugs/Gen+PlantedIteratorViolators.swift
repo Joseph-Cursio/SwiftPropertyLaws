@@ -1,8 +1,8 @@
 import PropertyBased
 
 /// Sequence whose iterator yields elements forever — violates
-/// single-pass-yield. `underestimatedCount` is small so the iterationCap is
-/// small enough to trigger within the test budget.
+/// single-pass-yield, which reports it after `SequenceLawOptions.elementLimit`
+/// elements.
 struct InfiniteCounterSequence: Sequence, Sendable, CustomStringConvertible {
     let underestimated: Int
 

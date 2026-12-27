@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/IteratorProtocolLaws.swift
++++ b/Sources/PropertyLawKit/Public/IteratorProtocolLaws.swift
+@@ -40,7 +40,7 @@
+         kind: .skip,
+         in: options.suppressions
+     ) != nil
+-    let firstLimit = mayBeEndless ? StabilityLimit.lowered(elementLimit) : elementLimit
++    let firstLimit = elementLimit
+     let stabilityLimit = StabilityLimit(firstLimit)
+     return try await runPropertyLawSuite(options: options) {
+         [

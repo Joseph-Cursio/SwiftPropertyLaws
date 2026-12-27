@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Public/SequenceLaws.swift
++++ b/Sources/PropertyLawKit/Public/SequenceLaws.swift
+@@ -96,8 +96,7 @@
+                 try await checkIteratorProtocolPropertyLaws(
+                     for: Value.self,
+                     using: generator,
+-                    options: $0,
+-                    sequenceOptions: sequenceOptions
++                    options: $0
+                 )
+             })
+         }

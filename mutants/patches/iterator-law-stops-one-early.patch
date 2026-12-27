@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/IteratorProtocolLaws.swift
++++ b/Sources/PropertyLawKit/Public/IteratorProtocolLaws.swift
+@@ -116,7 +116,7 @@
+ private func ends<Iterator: IteratorProtocol>(_ iterator: inout Iterator, within limit: Int) -> Bool {
+     var remaining = limit
+     while iterator.next() != nil {
+-        if remaining <= 0 { return false }
++        if remaining <= 1 { return false }
+         remaining -= 1
+     }
+     return true

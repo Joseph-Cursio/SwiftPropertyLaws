@@ -1,0 +1,9 @@
+--- a/Sources/PropertyLawKit/Public/IteratorProtocolLaws.swift
++++ b/Sources/PropertyLawKit/Public/IteratorProtocolLaws.swift
+@@ -125,5 +125,5 @@
+ /// `underestimatedCount` is a lower bound, so a sequence may give many more
+ /// elements than that.
+ private func readingLimit<S: Sequence>(for sample: S, atLeast limit: Int) -> Int {
+-    Swift.max(limit, sample.underestimatedCount &* 100)
++    limit
+ }

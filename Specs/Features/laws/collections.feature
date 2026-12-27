@@ -24,6 +24,28 @@ Feature: What the sequence, collection and set laws catch
         | law                                   | tier         | the check |
         | IteratorProtocol.terminationStability | Conventional | warns     |
 
+    # An iterator that is still going after a million elements is taken for endless. `SequenceLawOptions.elementLimit`
+    # changes that number.
+    Scenario: An iterator that never ends
+      Given the type:
+        """swift
+        struct TicketNumbers: Sequence, IteratorProtocol, Sampled {
+            static let samples = [Self(last: 0)]
+
+            var last: Int
+
+            mutating func next() -> Int? {
+                last += 1
+                return last
+            }
+        }
+        """
+      And a budget of 2 trials
+      When the Sequence laws are checked
+      Then the broken laws are:
+        | law                              | tier         | the check |
+        | IteratorProtocol.singlePassYield | Conventional | warns     |
+
     Scenario: A sequence that promises more elements than it has
       Given the type:
         """swift
@@ -198,9 +220,6 @@ Feature: What the sequence, collection and set laws catch
 
   Rule: A correct type should pass
 
-    # The iterator ends, but the law gives up after 10,000 elements and calls it a suspected infinite loop.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/185
-    @wip
     Scenario: A sequence of 10,000 elements passes
       Given the type:
         """swift

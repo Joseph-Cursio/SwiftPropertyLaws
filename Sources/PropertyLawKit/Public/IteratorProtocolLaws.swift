@@ -10,10 +10,17 @@ import PropertyBased
 ///
 /// Laws (both Conventional tier — see PRD §4.3 IteratorProtocol):
 /// - **Termination stability**: once `next()` returns `nil`, subsequent calls
-///   also return `nil` (the iterator stays exhausted).
-/// - **Single-pass yield**: an iterator over a finite sequence terminates
-///   within a generous cap of its source's `underestimatedCount`. An iterator
-///   that loops forever or resets after `nil` triggers this check.
+///   also return `nil` (the iterator stays exhausted). Once a sequence is still
+///   going at the limit below, the law reads at most 10,000 elements of each
+///   later one, or 100 times its `underestimatedCount`.
+/// - **Single-pass yield**: the iterator ends. One that is still going after
+///   `sequenceOptions.elementLimit` elements, or 100 times the sequence's
+///   `underestimatedCount` when that is more, is reported as endless.
+///
+/// A sequence that is endless on purpose is reported too. Leave the law out
+/// with `.skip(.iteratorProtocol(.singlePassYield), reason: …)`. Then termination
+/// stability reads 10,000 elements from the start. Without the skip, an iterator
+/// that overflows before the limit stops the test run.
 ///
 /// No `Element: Equatable` constraint — both laws observe only nil/non-nil
 /// termination behavior, never element values, so tuple-element carriers
@@ -23,18 +30,33 @@ import PropertyBased
 public func checkIteratorProtocolPropertyLaws<S: Sequence & Sendable, Sh: SendableSequenceType>(
     for _: S.Type = S.self,
     using generator: Generator<S, Sh>,
-    options: LawCheckOptions = LawCheckOptions()
+    options: LawCheckOptions = LawCheckOptions(),
+    sequenceOptions: SequenceLawOptions = SequenceLawOptions()
 ) async throws -> [CheckResult]
 where S.Element: Sendable {
-    try await runPropertyLawSuite(options: options) {
+    let elementLimit = sequenceOptions.elementLimit
+    let mayBeEndless = LawSuppressionPolicy.match(
+        protocolLaw: "IteratorProtocol.singlePassYield",
+        kind: .skip,
+        in: options.suppressions
+    ) != nil
+    let firstLimit = mayBeEndless ? StabilityLimit.lowered(elementLimit) : elementLimit
+    let stabilityLimit = StabilityLimit(firstLimit)
+    return try await runPropertyLawSuite(options: options) {
         [
             await runUnaryLaw(
                 "IteratorProtocol.terminationStability",
                 generator: generator,
                 options: options,
-                property: { sample in iteratorTerminationCounterexample(for: sample) == nil },
+                property: { sample in
+                    iteratorTerminationCounterexample(
+                        for: sample,
+                        limit: stabilityLimit.current,
+                        whenEndless: stabilityLimit.lower
+                    ) == nil
+                },
                 formatCounterexample: { sample, _ in
-                    iteratorTerminationCounterexample(for: sample) ?? "<no counterexample>"
+                    iteratorTerminationCounterexample(for: sample, limit: firstLimit) ?? "<no counterexample>"
                 },
                 tier: .conventional
             ),
@@ -42,9 +64,11 @@ where S.Element: Sendable {
                 "IteratorProtocol.singlePassYield",
                 generator: generator,
                 options: options,
-                property: { sample in iteratorSinglePassCounterexample(for: sample) == nil },
+                property: { sample in
+                    iteratorSinglePassCounterexample(for: sample, limit: elementLimit) == nil
+                },
                 formatCounterexample: { sample, _ in
-                    iteratorSinglePassCounterexample(for: sample) ?? "<no counterexample>"
+                    iteratorSinglePassCounterexample(for: sample, limit: elementLimit) ?? "<no counterexample>"
                 },
                 tier: .conventional
             ),
@@ -56,14 +80,14 @@ where S.Element: Sendable {
 /// else `nil`. Property closure and formatter both call this — on failure
 /// the iteration runs twice, which is fine (one trial path).
 private func iteratorTerminationCounterexample<S: Sequence>(
-    for sample: S
+    for sample: S,
+    limit: Int,
+    whenEndless: () -> Void = {}
 ) -> String? {
     var iterator = sample.makeIterator()
-    let cap = iterationCap(for: sample)
-    var pulled = 0
-    while pulled < cap, iterator.next() != nil { pulled += 1 }
-    if pulled == cap {
+    guard ends(&iterator, within: readingLimit(for: sample, atLeast: limit)) else {
         // Couldn't observe termination — that's single-pass-yield's problem.
+        whenEndless()
         return nil
     }
     let secondNil = iterator.next()
@@ -77,24 +101,29 @@ private func iteratorTerminationCounterexample<S: Sequence>(
 }
 
 private func iteratorSinglePassCounterexample<S: Sequence>(
-    for sample: S
+    for sample: S,
+    limit elementLimit: Int
 ) -> String? {
+    let limit = readingLimit(for: sample, atLeast: elementLimit)
     var iterator = sample.makeIterator()
-    let cap = iterationCap(for: sample)
-    var pulled = 0
-    while pulled < cap, iterator.next() != nil { pulled += 1 }
-    if pulled == cap {
-        return "iterator over \(sample) yielded \(pulled) elements without terminating "
-            + "(cap based on underestimatedCount = \(sample.underestimatedCount)); "
-            + "suspected infinite loop or post-`nil` reset"
-    }
-    return nil
+    if ends(&iterator, within: limit) { return nil }
+    return "iterator over \(sample) was still going after \(limit) elements; suspected infinite "
+        + "loop. If the sequence does end, raise "
+        + "SequenceLawOptions.elementLimit. If it is endless on purpose, skip this law"
 }
 
-/// Generous upper bound on next()-call count per trial. Allows iterators that
-/// produce more than `underestimatedCount` elements (the bound is a *lower*
-/// bound by Sequence's contract) but rejects those that run away.
-private func iterationCap<S: Sequence>(for sample: S) -> Int {
-    let underestimated = sample.underestimatedCount
-    return Swift.max(10_000, underestimated &* 100)
+/// Reads the iterator to its end, or to one element more than `limit`.
+private func ends<Iterator: IteratorProtocol>(_ iterator: inout Iterator, within limit: Int) -> Bool {
+    var remaining = limit
+    while iterator.next() != nil {
+        if remaining <= 0 { return false }
+        remaining -= 1
+    }
+    return true
+}
+
+/// `underestimatedCount` is a lower bound, so a sequence may give many more
+/// elements than that.
+private func readingLimit<S: Sequence>(for sample: S, atLeast limit: Int) -> Int {
+    Swift.max(limit, sample.underestimatedCount &* 100)
 }

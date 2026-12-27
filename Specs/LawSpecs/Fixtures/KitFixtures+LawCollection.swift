@@ -56,6 +56,17 @@ struct LaunchCountdown: Sequence, IteratorProtocol, Sampled {
     }
 }
 
+struct TicketNumbers: Sequence, IteratorProtocol, Sampled {
+    static let samples = [Self(last: 0)]
+
+    var last: Int
+
+    mutating func next() -> Int? {
+        last += 1
+        return last
+    }
+}
+
 struct GuestList: Sequence, Sampled {
     static let samples = [Self(names: ["Ana", "Ben"])]
 
@@ -138,6 +149,7 @@ extension KitFixtures {
             "RangeReplaceableCollection": .rangeReplaceableCollection(samplesOf: WaitingList.self),
         ]),
         KitFixture("LaunchCountdown", checks: ["Sequence": .sequence(samplesOf: LaunchCountdown.self)]),
+        KitFixture("TicketNumbers", checks: ["Sequence": .sequence(samplesOf: TicketNumbers.self)]),
         KitFixture("GuestList", checks: ["Sequence": .sequence(samplesOf: GuestList.self)]),
         KitFixture("PageNumbers", checks: ["Sequence": .sequence(samplesOf: PageNumbers.self)]),
         KitFixture("ProductTags", checks: ["SetAlgebra": .setAlgebra(samplesOf: ProductTags.self)]),

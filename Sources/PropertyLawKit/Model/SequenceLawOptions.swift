@@ -12,7 +12,20 @@ public struct SequenceLawOptions: Sendable, Hashable {
 
     public var passing: Passing
 
-    public init(passing: Passing = .multiPass) {
+    /// The number of elements that the `IteratorProtocol` laws read before they
+    /// take a sequence for endless. Raise it for a longer sequence whose
+    /// `underestimatedCount` is low, such as a long lazy filter. A sequence that
+    /// reports a higher `underestimatedCount` is read further: up to 100 times
+    /// that count.
+    ///
+    /// Lower it for an endless sequence that is slow or overflows early. The
+    /// `Sequence` laws still read 10,000 elements. See
+    /// `checkIteratorProtocolPropertyLaws` for when termination stability reads
+    /// less than this limit.
+    public var elementLimit: Int
+
+    public init(passing: Passing = .multiPass, elementLimit: Int = 1_000_000) {
         self.passing = passing
+        self.elementLimit = elementLimit
     }
 }

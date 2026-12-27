@@ -49,6 +49,14 @@ Requires a clean working tree.
 | `round-trip-excuses-what-did-not-join` | law-detection | killed | `aListThatRearrangesOrDropsItsElementsIsReported` |
 | `round-trip-ignores-the-elements-before` | law-detection | killed | `aListThatRearrangesOrDropsItsElementsIsReported` |
 | `round-trip-ignores-the-elements-after` | law-detection | killed | `aListThatRearrangesOrDropsItsElementsIsReported` |
+| `iterator-law-gives-up-early` | law-detection | killed | `aSequenceThatEndsPasses` |
+| `iterator-law-stops-one-early` | law-detection | killed | `theLimitIsTheLongestSequenceThatPasses` |
+| `iterator-law-accepts-an-endless-sequence` | law-detection | killed | `detectsInfiniteIterator` |
+| `iterator-law-ignores-the-underestimated-count` | law-detection | killed | `aHighUnderestimatedCountRaisesTheLimit` |
+| `iterator-law-loses-the-limit` | law-detection | killed | `aCollectionCheckPassesTheLimitOn` |
+| `termination-law-gives-up-early` | law-detection | killed | `aLongSequenceThatStartsAgainIsReported` |
+| `termination-law-reads-every-endless-sequence` | law-detection | killed | `anEndlessSequenceIsReadToTheLimitOnlyByTheFirstTrial` |
+| `termination-law-forgets-the-skip` | law-detection | killed | `anEndlessSequenceIsNotReadThatFarWhenTheLawIsSkipped` |
 | `product-orders-row-major` | enumeration-machinery | killed | `productWalkMatchesABruteForceSummedSizeOrdering` |
 | `prefix-forgets-full-count` | enumeration-machinery | killed | `prefixTruncatesButRemembersTheFullSpace` |
 | `walk-does-not-stop-at-first-failure` | enumeration-machinery | killed | `aWalkStopsAtTheFirstFailure` |
@@ -304,6 +312,11 @@ verdict on small collections whose `count` is broken.
 **Eleven more guard what the round trip of `remove(at:)` and `insert(_:at:)` makes of
 elements that join** (issue #188), as characters of a `String` can. Three report a correct
 type. Seven let a wrong type pass. `round-trip-inserts-past-the-end` stops the test run.
+
+**Eight more guard how far the iterator laws read** (issue #185). Four report a correct
+sequence, or ignore the limit the caller set. `iterator-law-accepts-an-endless-sequence`
+blames the wrong law, and `termination-law-gives-up-early` lets a wrong sequence pass. The
+last two change no verdict, and read far more of an endless sequence than they should.
 
 **The `enumeration-machinery` shape is different, and deliberately so.** A law
 mutant asks *does the suite still catch this bug?* A machinery mutant asks *does

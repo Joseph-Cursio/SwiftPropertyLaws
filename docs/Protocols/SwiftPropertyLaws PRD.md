@@ -268,9 +268,13 @@ The codec is `.json`, `.binaryPlist`, or any `CodableCodec(identifier:encode:dec
 | Protocol Law | Tier | Description |
 |---|---|---|
 | Termination stability | Conventional | Once `next()` returns `nil`, subsequent calls also return `nil` (the iterator stays exhausted) |
-| Single-pass yield | Conventional | An iterator yields each element at most once across a complete iteration |
+| Single-pass yield | Conventional | The iterator ends. One that is still going after 1,000,000 elements is taken for endless |
 
 `checkIteratorProtocolPropertyLaws` takes a generator of the host `Sequence`, since an iterator is obtained from one.
+
+The limit is `SequenceLawOptions.elementLimit`, or 100 times the sequence's `underestimatedCount` when that is more. Raise it for a longer sequence that reports a low `underestimatedCount`, such as a long lazy filter. A sequence that is endless on purpose is reported too, also with `passing: .singlePass`; skip the law for one with `.skip(.iteratorProtocol(.singlePassYield), reason: …)`.
+
+Termination stability reads to the same limit until it meets a sequence that is still going there. From then on, and from the start when single-pass yield is skipped, it reads at most 10,000 elements, or 100 times the `underestimatedCount`. Without the skip, an endless iterator that overflows before the limit stops the test run.
 
 #### `Sequence`
 
@@ -280,7 +284,7 @@ The codec is `.json`, `.binaryPlist`, or any `CodableCodec(identifier:encode:dec
 | Multi-pass consistency | Conventional | For non-single-pass sequences, two fresh iterators yield the same elements in the same order |
 | `makeIterator()` independence | Conventional | Calling `makeIterator()` does not perturb prior iterators or the sequence's observable state |
 
-`Sequence` does not require multi-pass iteration in general; sequences that document themselves as single-pass (e.g. `AnyIterator` wrappers, network streams) pass `sequenceOptions: SequenceLawOptions(passing: .singlePass)` to suppress the multi-pass and `makeIterator()`-independence checks.
+`Sequence` does not require multi-pass iteration in general; sequences that document themselves as single-pass (e.g. `AnyIterator` wrappers, network streams) pass `sequenceOptions: SequenceLawOptions(passing: .singlePass)` to suppress the multi-pass and `makeIterator()`-independence checks. Those two compare the first 10,000 elements, or 100 times the `underestimatedCount` when that is more, so a difference further on is missed.
 
 `checkSequencePropertyLaws` and `checkCollectionPropertyLaws` also have overloads taking `elementSameResult:` in place of `Element: Equatable`, for elements that cannot be `Equatable` — tuple elements such as `Dictionary`'s.
 

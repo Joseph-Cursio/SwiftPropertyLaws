@@ -4,6 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A long sequence is no longer taken for an endless one (2026-12-27, issue #185, unreleased).** `IteratorProtocol.singlePassYield` gave up after 10,000 elements when `underestimatedCount` was 100 or less, as it is by default, and reported a correct sequence. The limit is now `SequenceLawOptions.elementLimit`, 1,000,000 by default, and the message names it. `checkIteratorProtocolPropertyLaws` takes `sequenceOptions:` too.
+
+What a later change must not undo:
+- **`terminationStability` reads to the limit until it meets an endless sequence, and then 10,000 elements** (`StabilityLimit`). An endless sequence passes that law, so it would be read to the limit in every trial: a billion elements at the default budget.
+- **It starts at 10,000 when `singlePassYield` is skipped.** That is what the docs tell the author of an endless sequence to do, and one with a `UInt16` counter overflowed on the way to a million, which ended the test run.
+- **100 times `underestimatedCount` still counts when that is more,** also over a limit the caller lowered. A sequence that passed before must go on passing.
+- **`multiPassConsistency` and `makeIteratorIndependence` still compare 10,000 elements.** They never report a correct sequence for its length, and at the new limit they would hold millions of elements in memory in every trial. The docs say that they miss a difference further on.
+
+Not covered: a sequence longer than the limit is still reported until the caller raises it. One that is endless on purpose is reported too, and `.singlePass` doesn't change that; skip `.iteratorProtocol(.singlePassYield)`. An endless iterator is now read up to 100 times as far before it is reported, so a slow one takes longer, and one that overflows before a million elements stops the test run where it only warned before. The release notes must say so. Skipping the law or a lower `elementLimit` helps, but the Sequence laws read 10,000 elements and the Collection laws 100,000 whatever the limit is, as before. A correct sequence of a million elements with a low `underestimatedCount` is now read in full in every trial. In a debug build at the default budget that takes from some ten seconds for a simple counter to minutes for a lazy filter.
+
+Tests: `LongSequenceTests`, and the scenarios "A sequence of 10,000 elements passes" and "An iterator that never ends". Eight new mutants, all killed. 1,791 tests in all.
+
 **A generated file declares the functions that make self-referential types (2026-12-27, issue #142, unreleased).** For `struct Folder { let subfolders: [Folder] }` the discovery tool wrote `__genFolder(4)` and never the function, so the whole test target failed to compile. The scaffold file had the same fault. `RecursiveHelperWriter` now writes the functions that a file calls, above its suites. A type that contains itself through a top-level typealias, or whose name is written in backticks, failed in the same way and is fixed too.
 
 With only that, the test for `Folder` ran for four minutes: up to 8 subfolders on each level made folders of 1,400. Inside a function, a list of what such a function makes now holds at most 2, which gives about 20 folders and a few seconds. **This changes the text of `supportingDeclarations`, which is public, and the values drawn from it.** The release notes must say so.
@@ -64,7 +76,7 @@ What a later change must not undo:
 - **It is one more than `count`.** With `count` itself, `indexValidity` misses an iterator that goes on past the last index.
 - **`count` is asked for only after 100,000 elements.** Before that it changes verdicts on small broken collections: one that rewinds a shared iterator hid the fault, and one that is too low was blamed on the indices.
 
-Not covered: `IteratorProtocol.singlePassYield` still reports a long sequence, or a long lazy filter, whose `underestimatedCount` is low (issue #185). A collection of more than 100,000 elements whose `count` is two or more too low fails `indexValidity` as well as `countConsistency`. A `count` that never returns hangs the check, and now does so with `countConsistency` skipped too. The cost: the two laws hold the whole collection in memory, twice.
+Not covered: a collection of more than 100,000 elements whose `count` is two or more too low fails `indexValidity` as well as `countConsistency`. A `count` that never returns hangs the check, and now does so with `countConsistency` skipped too. The cost: the two laws hold the whole collection in memory, twice.
 
 Tests: `LargeCollectionTests`, and the scenario "A range of 150,000 numbers passes". Four new mutants, all killed. 1,738 tests in all.
 

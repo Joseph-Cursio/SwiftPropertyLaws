@@ -387,6 +387,70 @@
       "label": "A list that moves its smallest number to the front, or drops zeros there, passes."
     },
     {
+      "id": "iterator-law-gives-up-early",
+      "patch": "patches/iterator-law-gives-up-early.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aSequenceThatEndsPasses",
+      "label": "The iterator laws read 10,000 elements by default, so singlePassYield reports a correct sequence with more."
+    },
+    {
+      "id": "iterator-law-stops-one-early",
+      "patch": "patches/iterator-law-stops-one-early.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "theLimitIsTheLongestSequenceThatPasses",
+      "label": "singlePassYield reports a sequence with exactly as many elements as the limit."
+    },
+    {
+      "id": "iterator-law-accepts-an-endless-sequence",
+      "patch": "patches/iterator-law-accepts-an-endless-sequence.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "detectsInfiniteIterator",
+      "label": "The iterator laws take the limit for the end, so singlePassYield passes an endless iterator."
+    },
+    {
+      "id": "iterator-law-ignores-the-underestimated-count",
+      "patch": "patches/iterator-law-ignores-the-underestimated-count.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aHighUnderestimatedCountRaisesTheLimit",
+      "label": "The limit no longer grows with `underestimatedCount`, so singlePassYield reports a long sequence that gave notice of its length."
+    },
+    {
+      "id": "iterator-law-loses-the-limit",
+      "patch": "patches/iterator-law-loses-the-limit.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aCollectionCheckPassesTheLimitOn",
+      "label": "The Sequence check doesn't pass `elementLimit` on to the iterator laws it inherits."
+    },
+    {
+      "id": "termination-law-gives-up-early",
+      "patch": "patches/termination-law-gives-up-early.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aLongSequenceThatStartsAgainIsReported",
+      "label": "terminationStability reads at most 10,000 elements, so it passes a longer sequence that starts again after its end."
+    },
+    {
+      "id": "termination-law-reads-every-endless-sequence",
+      "patch": "patches/termination-law-reads-every-endless-sequence.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anEndlessSequenceIsReadToTheLimitOnlyByTheFirstTrial",
+      "label": "terminationStability reads an endless sequence to the limit in every trial, a billion elements at the default budget."
+    },
+    {
+      "id": "termination-law-forgets-the-skip",
+      "patch": "patches/termination-law-forgets-the-skip.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anEndlessSequenceIsNotReadThatFarWhenTheLawIsSkipped",
+      "label": "terminationStability reads an endless sequence to the limit although singlePassYield is skipped, so one that overflows on the way stops the test run."
+    },
+    {
       "id": "comparable-antisymmetry-never-counts",
       "patch": "patches/comparable-antisymmetry-never-counts.patch",
       "shape": "rare-antecedent",

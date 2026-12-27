@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Model/SequenceLawOptions.swift
++++ b/Sources/PropertyLawKit/Model/SequenceLawOptions.swift
+@@ -24,7 +24,7 @@
+     /// less than this limit.
+     public var elementLimit: Int
+ 
+-    public init(passing: Passing = .multiPass, elementLimit: Int = 1_000_000) {
++    public init(passing: Passing = .multiPass, elementLimit: Int = 10_000) {
+         self.passing = passing
+         self.elementLimit = elementLimit
+     }

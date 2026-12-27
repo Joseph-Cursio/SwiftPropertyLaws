@@ -1,0 +1,9 @@
+--- a/Sources/PropertyLawKit/Internal/StabilityLimit.swift
++++ b/Sources/PropertyLawKit/Internal/StabilityLimit.swift
+@@ -19,5 +19,5 @@
+ 
+     static func lowered(_ limit: Int) -> Int { Swift.min(limit, 10_000) }
+ 
+-    func lower() { lock.withLock { limit = Self.lowered(limit) } }
++    func lower() { lock.withLock { _ = limit } }
+ }

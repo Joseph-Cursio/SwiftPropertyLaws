@@ -14,6 +14,11 @@ import PropertyBased
 ///   does not perturb prior iterators or the sequence's observable state.
 ///   Suppressed by `passing: .singlePass`.
 ///
+/// All three read at most 10,000 elements, or 100 times the
+/// `underestimatedCount` when that is more. The last two miss a difference
+/// further on.
+/// `sequenceOptions.elementLimit` is for the inherited suite only.
+///
 /// Near-miss tracking for `underestimatedCountLowerBound` is intentionally
 /// not wired (deferred). The PRD §4.6 criterion is "iterators that yielded a
 /// count off-by-one from `underestimatedCount`" — well-defined on the
@@ -91,7 +96,8 @@ where Value.Element: Sendable {
                 try await checkIteratorProtocolPropertyLaws(
                     for: Value.self,
                     using: generator,
-                    options: $0
+                    options: $0,
+                    sequenceOptions: sequenceOptions
                 )
             })
         }
