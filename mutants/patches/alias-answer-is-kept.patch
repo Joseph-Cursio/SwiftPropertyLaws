@@ -1,0 +1,20 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index 64a7699..9ac985d 100644
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -281,6 +281,7 @@ public final class GeneratorResolver {
+             // [Node]` that is `Node`. And its answer isn't kept: inside `Node` it
+             // holds a call that means nothing outside `Node`'s helper.
+             guard !aliasNames.contains(key) else { return nil }
++            if let kept = memo[Target(name: key, integers: integers)] { return kept }
+             // Its underlying spelling is read where the alias was declared:
+             // `Account.ID = Handle` means what `Handle` means inside `Account`.
+             let declaringScope = key.split(separator: ".").dropLast().joined(separator: ".")
+@@ -294,6 +295,7 @@ public final class GeneratorResolver {
+                 )
+             }
+             if result == nil { failures[key] = .aliasUnresolved(underlying: underlying) }
++            memo[Target(name: key, integers: integers)] = result
+             return result
+ 
+         case .shape(let shape):

@@ -228,6 +228,11 @@ struct ConformanceMap: Sendable, Equatable {
     /// typed as an alias. Defaults to empty.
     let aliases: [String: String]
 
+    /// The functions that make the self-referential types in `entries`, which
+    /// the generators of those entries call. It can hold more than the
+    /// generated file needs: see `RecursiveHelperWriter`.
+    let recursiveHelpers: [RecursiveHelper]
+
     struct ParseFailure: Sendable, Equatable {
         let filePath: String
         let message: String
@@ -241,7 +246,8 @@ struct ConformanceMap: Sendable, Equatable {
         memberFunctions: [String: [FunctionSignature]] = [:],
         topLevelFunctions: [FunctionSignature] = [],
         shapesByName: [String: TypeShape] = [:],
-        aliases: [String: String] = [:]
+        aliases: [String: String] = [:],
+        recursiveHelpers: [RecursiveHelper] = []
     ) {
         self.entries = entries
         self.parseFailures = parseFailures
@@ -251,5 +257,6 @@ struct ConformanceMap: Sendable, Equatable {
         self.topLevelFunctions = topLevelFunctions
         self.shapesByName = shapesByName
         self.aliases = aliases
+        self.recursiveHelpers = recursiveHelpers
     }
 }

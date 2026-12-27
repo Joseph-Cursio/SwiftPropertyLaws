@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+index 50781b0..f59100b 100644
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -207,7 +207,7 @@ public enum RecursiveGeneratorEmitter {
+             return nil
+         }
+         let name = helperName(for: typeName, integers: integers)
+-        let lastLevel = shorteningRecursiveLists(in: base)
++        let lastLevel = base
+         let otherLevels = shorteningRecursiveLists(in: expression)
+         return """
+             /// Depth-budgeted generator for the recursive type `\(typeName)`.

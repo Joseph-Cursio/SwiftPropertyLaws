@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+index 50781b0..f865c8a 100644
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -154,7 +154,7 @@ public enum RecursiveGeneratorEmitter {
+         for wrapper in [".array(of: 0...", ".set(ofAtMost: 0...", ".dictionary(ofAtMost: 0..."] {
+             let pieces = out.split(separator: "\(wrapper)8)", omittingEmptySubsequences: false)
+             out = pieces.dropFirst().reduce(into: String(pieces[0])) { text, piece in
+-                let limit = callsAHelper(lastExpression(of: text)) ? 2 : 8
++                let limit = text.hasSuffix("(budget - 1)") ? 2 : 8
+                 text += "\(wrapper)\(limit))\(piece)"
+             }
+         }

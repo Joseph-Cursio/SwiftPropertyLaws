@@ -1,9 +1,9 @@
 diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
-index a7fdc12..718671b 100644
+index 64a7699..4617c32 100644
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -293,7 +293,7 @@ public final class GeneratorResolver {
-             }
+@@ -297,7 +297,7 @@ public final class GeneratorResolver {
+             return result
  
          case .shape(let shape):
 -            let target = Target(name: shape.name, integers: integers.inside(shape))

@@ -79,6 +79,8 @@ The copy keeps its `Package.resolved` between runs, so the pin holds until the c
 
 **`ArgumentParser.generated.swift` (2026-11-11) and `Hummingbird.generated.swift` (2026-11-12) were regenerated** to pick up the corrected indentation of multi-line generators (issue #90, and the `ExpressionLayout` convention that followed it). Both diffs are whitespace only, and both summaries are unchanged. In Hummingbird's, 113 lines moved and none changed text: 89 enum `Gen.oneOf(` cases from column 4 to 16, 10 closing `)` from 0 to 12, and 14 payload-case `.map` lines from 12 to 16, level with their `zip(`. `AWSLambdaRuntime` reproduced byte for byte: its multi-line generators are all memberwise, whose `.map` lands at column 12 under either convention, and it has no `Gen.oneOf(`.
 
+**`ArgumentParser.generated.swift` was regenerated on 2026-12-27** (issue #142). It called `__genArgumentSet` and `__genInputKey` and declared neither. The diff adds those two functions and changes nothing else. No other result calls such a function.
+
 ## Pass 2: law checks against external code
 
 `Validation/Package.swift` is a separate SwiftPM package, and holds Pass 2 alone. It depends on the kit by local path and on the external packages by URL, so no consumer of `SwiftPropertyLaws` ever sees those dependencies. Each test writes a generator for an external type and calls a `check…PropertyLaws` suite on it.

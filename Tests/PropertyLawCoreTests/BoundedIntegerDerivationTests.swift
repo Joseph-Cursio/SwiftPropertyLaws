@@ -238,7 +238,7 @@ struct BoundedIntegerDerivationTests {
         #expect(helpers.first?.contains("func __genNode(") == true)
         #expect(helpers.first?.contains("bounded") == false)
         #expect(helpers.last?.contains("func __boundedGenNode(") == true)
-        #expect(helpers.last?.contains("__boundedGenNode(budget - 1)") == true)
+        #expect(helpers.last?.contains("__boundedGenNode(budget - 1).array(of: 0...2)") == true)
         #expect(helpers.last?.contains("Gen<Int>.int()") == false)
         #expect(resolver.isRecursive("Node"))
     }

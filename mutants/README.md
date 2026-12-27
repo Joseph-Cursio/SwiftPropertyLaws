@@ -203,7 +203,6 @@ Requires a clean working tree.
 | `parts-of-a-type-that-adds-are-full` | derived-integer-range | killed | `partsOfTheRoot` |
 | `type-that-adds-is-full-inside-another` | derived-integer-range | killed | `partsOfANestedTypeThatAdds` |
 | `generator-kept-by-name-alone` | derived-integer-range | killed | `nestedInATypeThatAdds` |
-| `alias-kept-by-name-alone` | derived-integer-range | killed | `aliasInATypeThatAdds` |
 | `parts-of-an-alias-are-full` | derived-integer-range | killed | `aliasForAStruct` |
 | `recursive-helpers-share-a-name` | derived-integer-range | killed | `recursion` |
 | `collection-initializer-draws-every-integer` | derived-integer-range | killed | `initializers` |
@@ -266,6 +265,20 @@ Requires a clean working tree.
 | `interleaving-law-trusts-what-is-left` | copy-laws | killed | `aRandomChangeIsNotALeak` |
 | `interleaving-law-names-the-changes-it-left-out` | copy-laws | killed | `aLeakBesideAChangeThatMakesANewIDIsCaught` |
 | `interleaving-law-asks-twice-for-the-leak` | copy-laws | killed | `aFailureThatDoesNotRepeatIsNotCalledALeak` |
+| `generated-file-forgets-its-helpers` | recursive-helpers | killed | `theHelperIsWrittenAboveTheSuites` |
+| `scaffold-forgets-its-helpers` | recursive-helpers | killed | `scaffoldsCarryTheirHelpers` |
+| `scan-reads-the-helpers-too-early` | recursive-helpers | killed | `theHelperIsWrittenAboveTheSuites` |
+| `helpers-of-helpers-are-forgotten` | recursive-helpers | killed | `helpersOfHelpersAreWritten` |
+| `every-helper-is-written` | recursive-helpers | killed | `helpersNothingCallsAreLeftOut` |
+| `helpers-are-not-private` | recursive-helpers | killed | `scaffoldsCarryTheirHelpers` |
+| `recursive-lists-keep-eight` | recursive-helpers | killed | `theLiveCopyIsWhatIsWritten` |
+| `every-list-in-a-helper-is-short` | recursive-helpers | killed | `onlyRecursiveListsAreShort` |
+| `only-the-innermost-list-is-short` | recursive-helpers | killed | `onlyRecursiveListsAreShort` |
+| `list-search-ignores-commas` | recursive-helpers | killed | `onlyRecursiveListsAreShort` |
+| `lists-in-the-last-level-keep-eight` | recursive-helpers | killed | `listsOfAnotherSuchTypeAreShort` |
+| `bounded-recursive-lists-keep-eight` | recursive-helpers | killed | `recursion` |
+| `helper-name-keeps-backticks` | recursive-helpers | killed | `escapedNames` |
+| `alias-answer-is-kept` | recursive-helpers | killed | `anAliasIsNotWhereATypeRepeats` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -565,6 +578,13 @@ test run, and most of the others leave part of a type unbounded. No law notices
 those until a type with that shape is checked. `integers-bounded-in-every-type`,
 `semilattice-counts-as-adding` and `floating-point-counts-as-adding` err the
 other way: every check still passes, on small values only.
+
+**`recursive-helpers` guards the functions that make a type that contains itself**
+(issue #142). Eight of its mutants leave a function out, call or name it wrongly,
+declare it where it can clash, or write one that nothing calls, so the generated file
+may not compile. The other six change how long the lists inside a function are.
+`recursive-lists-keep-eight` changes no verdict, but a test that takes seconds then
+takes minutes.
 
 **`hash-distribution` guards what `Hashable.distribution` compares** (issue #179).
 Two of its mutants report a correct type and one lets a hash that is always the same

@@ -4,6 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A generated file declares the functions that make self-referential types (2026-12-27, issue #142, unreleased).** For `struct Folder { let subfolders: [Folder] }` the discovery tool wrote `__genFolder(4)` and never the function, so the whole test target failed to compile. The scaffold file had the same fault. `RecursiveHelperWriter` now writes the functions that a file calls, above its suites. A type that contains itself through a top-level typealias, or whose name is written in backticks, failed in the same way and is fixed too.
+
+With only that, the test for `Folder` ran for four minutes: up to 8 subfolders on each level made folders of 1,400. Inside a function, a list of what such a function makes now holds at most 2, which gives about 20 folders and a few seconds. **This changes the text of `supportingDeclarations`, which is public, and the values drawn from it.** The release notes must say so.
+
+What a later change must not undo:
+- **Only the functions the file calls are written,** directly or through another one. The scan makes some for suppressed tests and for types that get no generator, and those can name a type the file can't use.
+- **They are `private`.** Two generated files can share a test target.
+- **The scan asks for them after `makeEntries`.** The resolver makes a function when an entry first needs it.
+- **An alias is never where a type repeats, and its answer isn't kept** (`GeneratorResolver.resolve`). Kept, it put `budget - 1` in a test, where there is no `budget`.
+- **Every list on the way back to a function is short,** also `[[Node]]`, and in the last level too, where a list of another self-referential type can stand. A list outside the functions keeps up to 8.
+
+Not covered: a typealias declared inside a type isn't read, so a type that contains itself through one still gets no generator. A type with many lists of itself, or with lists of lists, is still slow. Two types that contain each other still give code that doesn't compile (issue #143), and so does a self-referential type beside a type of the user's own called `Generator`. The macro was never affected: it doesn't resolve other types.
+
+Tests: `RecursiveHelperTests`, `RecursiveHelperReachTests`, `RecursiveHelperCompilesTests`, and two scenarios in `generators.feature`. Fourteen new mutants in a new `recursive-helpers` shape and five regenerated, all killed. `alias-kept-by-name-alone` is gone, since nothing is kept for an alias. 1,784 tests in all.
+
 **A `String` whose characters can join passes the round-trip law (2026-12-27, issue #188, unreleased).** `RangeReplaceableCollection.removeAtInsertRoundTrip` takes the `a` out of `"\ra\n"`, which leaves the one character `"\r\n"`, so putting it back at position 1 gave another string and the Strict law threw. When the original doesn't come back, the law now asks whether the removed element's neighbors joined (`neighborsJoined`), and passes if both steps gave what a new collection of the same elements holds.
 
 What a later change must not undo:

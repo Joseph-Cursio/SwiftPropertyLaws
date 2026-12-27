@@ -26,6 +26,28 @@ import Testing
 import PropertyLawKit
 @testable import ArgumentParser
 
+/// Depth-budgeted generator for the recursive type `ArgumentSet`.
+/// The budget bounds tree depth; at zero the self-referential slots
+/// yield their empty form so construction terminates.
+private func __genArgumentSet(_ budget: Int) -> Generator<ArgumentSet, AnySequence<Any>> {
+    if budget <= 0 {
+        return Gen<[ArgumentSet]>.always([]).map { ArgumentSet(sets: $0) }.eraseToAny()
+    }
+    return __genArgumentSet(budget - 1).array(of: 0...2).map { ArgumentSet(sets: $0) }.eraseToAny()
+}
+
+/// Depth-budgeted generator for the recursive type `InputKey`.
+/// The budget bounds tree depth; at zero the self-referential slots
+/// yield their empty form so construction terminates.
+private func __genInputKey(_ budget: Int) -> Generator<InputKey, AnySequence<Any>> {
+    if budget <= 0 {
+        return zip(Gen<Character>.letterOrNumber.string(of: 0...8), Gen<InputKey?>.always(nil))
+        .map { InputKey(name: $0.0, parent: $0.1) }.eraseToAny()
+    }
+    return zip(Gen<Character>.letterOrNumber.string(of: 0...8), __genInputKey(budget - 1).optional)
+    .map { InputKey(name: $0.0, parent: $0.1) }.eraseToAny()
+}
+
 // ArgumentArrayParsingStrategy — /Users/josephcursio/github_projects/swift-argument-parser/Sources/ArgumentParser/Parsable Properties/Argument.swift:110 (primary), /Users/josephcursio/github_projects/swift-argument-parser/Sources/ArgumentParser/Parsable Properties/Argument.swift:313 (extension)
 @Suite struct ArgumentArrayParsingStrategyPropertyLawTests {
     @Test func hashable_ArgumentArrayParsingStrategy() async throws {

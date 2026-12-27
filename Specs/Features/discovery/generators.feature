@@ -297,14 +297,21 @@ Feature: What a generated test draws its values from
         """
       And the macro can't make Order
 
-    # The test calls `__genFolder`, a function that makes folders a few levels deep. Discovery never writes that
-    # function to the file, so the file doesn't compile: "cannot find '__genFolder' in scope".
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/142
-    @wip
     Scenario: A folder holds folders
+      A folder is made by a function that calls itself, for folders a few levels deep. Discovery writes that function to
+      the file too.
+
       Given the source file:
         """swift
         struct Folder: Equatable { let name: String; let subfolders: [Folder] }
+        """
+      Then the generated file declares every function its generators call
+
+    Scenario: A folder holds folders under another name
+      Given the source file:
+        """swift
+        typealias Subfolders = [Folder]
+        struct Folder: Equatable { let name: String; let subfolders: Subfolders }
         """
       Then the generated file declares every function its generators call
 

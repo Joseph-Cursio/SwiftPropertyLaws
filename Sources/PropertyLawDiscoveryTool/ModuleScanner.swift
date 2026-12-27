@@ -77,18 +77,23 @@ enum ModuleScanner {
         // Protocols that refine `Sendable`, so a type conforming to one of them
         // is not mistaken for a non-Sendable public type. See `SendableProtocols`.
         let sendableProtocols = SendableProtocols.refining(in: parsedFiles)
+        let resolver = makeResolver(shapes: shapes, aliases: aliases)
+        let entries = makeEntries(
+            from: perType, shapes: shapes, resolver: resolver,
+            sendableProtocols: sendableProtocols
+        )
         return ConformanceMap(
-            entries: makeEntries(
-                from: perType, shapes: shapes, aliases: aliases,
-                sendableProtocols: sendableProtocols
-            ),
+            entries: entries,
             parseFailures: failures,
             skippedTypes: skippedTypes(in: perType, sendableProtocols: sendableProtocols),
             witnesses: makeWitnesses(from: perType),
             memberFunctions: makeMemberFunctions(from: perType),
             topLevelFunctions: topLevelFunctions,
             shapesByName: shapes,
-            aliases: aliases
+            aliases: aliases,
+            // The resolver builds a helper when an entry first needs it, so
+            // before `makeEntries` it has none.
+            recursiveHelpers: resolver.recursiveHelpers
         )
     }
 
@@ -250,25 +255,27 @@ enum ModuleScanner {
         var hidden: Set<String> = []
     }
 
+    /// The whole-module type universe lets nested custom-type members/parameters
+    /// resolve (Tier 3). Every scanned type is included — even
+    /// non-conformance-bearing helper types — so a referenced type still
+    /// resolves when it isn't itself a test target.
+    private static func makeResolver(
+        shapes: [String: TypeShape],
+        aliases: [String: String]
+    ) -> GeneratorResolver {
+        GeneratorResolver(types: Array(shapes.values), aliases: aliases, integers: .boundedInTypesThatAdd)
+    }
+
     private static func makeEntries(
         from perType: [String: TypeAggregate],
         shapes shapesByName: [String: TypeShape],
-        aliases: [String: String],
+        resolver: GeneratorResolver,
         sendableProtocols: Set<String>
     ) -> [ConformanceMap.Entry] {
-        // The whole-module type universe (built once in `scan`) lets nested
-        // custom-type members/parameters resolve (Tier 3). Every scanned type
-        // is included — even non-conformance-bearing helper types — so a
-        // referenced type still resolves when it isn't itself a test target.
-        let resolver = GeneratorResolver(
-            types: Array(shapesByName.values),
-            aliases: aliases,
-            integers: .boundedInTypesThatAdd
-        )
-        // Skipped types stay in `shapesByName` above — a `private` helper
+        // Skipped types stay in the resolver's universe — a `private` helper
         // struct is still a fine *member* type for a public type's generator,
-        // and dropping it from the resolver universe would cost derivations
-        // that compile perfectly well. Only the emitted suite goes away.
+        // and dropping it there would cost derivations that compile perfectly
+        // well. Only the emitted suite goes away.
         let usable = perType.sorted { $0.key < $1.key }.filter { _, aggregate in
             aggregate.seenInTarget
                 && skipReason(for: aggregate, sendableProtocols: sendableProtocols) == nil

@@ -40,6 +40,7 @@ enum ScaffoldFileEmitter {
         lines.append("import Foundation")
         lines.append("")
         lines.append(stubs.joined(separator: "\n\n"))
+        lines.append(contentsOf: RecursiveHelperWriter.lines(calledIn: stubs, from: resolver.recursiveHelpers))
         return lines.joined(separator: "\n") + "\n"
     }
 }

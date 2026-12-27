@@ -63,12 +63,16 @@ public final class GeneratorResolver {
     /// type's declaration is flattened away the moment it becomes a member.
     /// Accumulating here instead means the caller can ask the resolver what it
     /// built, whatever depth it was built at.
-    private var recursiveDeclarations: [Target: String] = [:]
+    private var recursiveDeclarations: [Target: RecursiveHelper] = [:]
 
     /// Every recursive helper this resolver emitted, sorted for stable output.
-    /// Empty unless the universe contained a self-referential type. A caller
-    /// writing a stub must emit these **above** the check that calls them.
+    /// A caller writing a stub must emit these **above** the check that calls them.
     public var supportingDeclarations: [String] {
+        recursiveHelpers.map(\.declaration)
+    }
+
+    /// `supportingDeclarations` with the name of each, in the same order.
+    package var recursiveHelpers: [RecursiveHelper] {
         recursiveDeclarations
             .sorted { lhs, rhs in
                 lhs.key.name == rhs.key.name
@@ -265,32 +269,32 @@ public final class GeneratorResolver {
         _ spelling: String,
         from scope: String?,
         integers: IntegerRange,
-        visiting: Set<Target>
+        visiting: Set<Target>,
+        following aliasNames: Set<String> = []
     ) -> DerivationStrategist.ComposedGenerator? {
         switch lookup(spelling, from: scope) {
         case .failed:
             return nil
 
         case let .alias(key, underlying):
-            let target = Target(name: key, integers: integers)
-            return memoized(target, visiting: visiting) {
-                // A user typealias → derive from its underlying type spelling,
-                // read where the alias was declared: `Account.ID = Handle`
-                // means whatever `Handle` means inside `Account`.
-                let declaringScope = key.split(separator: ".").dropLast().joined(separator: ".")
-                let result = DerivationStrategist.composedGenerator(
-                    forTypeName: underlying, integers: integers
-                ) { inner in
-                    self.resolve(
-                        inner,
-                        from: declaringScope.isEmpty ? nil : declaringScope,
-                        integers: integers,
-                        visiting: visiting.union([target])
-                    )
-                }
-                if result == nil { failures[key] = .aliasUnresolved(underlying: underlying) }
-                return result
+            // An alias is never where a type repeats: in `typealias Kids =
+            // [Node]` that is `Node`. And its answer isn't kept: inside `Node` it
+            // holds a call that means nothing outside `Node`'s helper.
+            guard !aliasNames.contains(key) else { return nil }
+            // Its underlying spelling is read where the alias was declared:
+            // `Account.ID = Handle` means what `Handle` means inside `Account`.
+            let declaringScope = key.split(separator: ".").dropLast().joined(separator: ".")
+            let result = DerivationStrategist.composedGenerator(forTypeName: underlying, integers: integers) { inner in
+                self.resolve(
+                    inner,
+                    from: declaringScope.isEmpty ? nil : declaringScope,
+                    integers: integers,
+                    visiting: visiting,
+                    following: aliasNames.union([key])
+                )
             }
+            if result == nil { failures[key] = .aliasUnresolved(underlying: underlying) }
+            return result
 
         case .shape(let shape):
             let target = Target(name: shape.name, integers: integers.inside(shape))
@@ -376,11 +380,12 @@ public final class GeneratorResolver {
                 failures[shape.name] = .unterminatedRecursion
                 return nil
             }
-            recursiveDeclarations[target] = declaration
+            let helperName = RecursiveGeneratorEmitter.helperName(for: shape.name, integers: target.integers)
+            recursiveDeclarations[target] = RecursiveHelper(name: helperName, declaration: declaration)
             return DerivationStrategist.ComposedGenerator(
                 plan: .recursive(
                     typeName: shape.name,
-                    helperName: RecursiveGeneratorEmitter.helperName(for: shape.name, integers: target.integers),
+                    helperName: helperName,
                     declaration: declaration,
                     imports: strategy.requiredImports
                 )

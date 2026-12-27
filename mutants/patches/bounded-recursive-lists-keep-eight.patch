@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+index 50781b0..cea15c5 100644
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -162,7 +162,7 @@ public enum RecursiveGeneratorEmitter {
+     }
+ 
+     private static func callsAHelper(_ expression: Substring) -> Bool {
+-        [IntegerRange.full, .bounded].contains { expression.contains(helperName(for: "", integers: $0)) }
++        [IntegerRange.full].contains { expression.contains(helperName(for: "", integers: $0)) }
+     }
+ 
+     /// The expression that `text` ends with: what a method call written next

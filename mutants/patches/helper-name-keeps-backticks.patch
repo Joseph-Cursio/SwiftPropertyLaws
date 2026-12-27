@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+index 50781b0..66db93f 100644
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -71,7 +71,7 @@ public enum RecursiveGeneratorEmitter {
+     /// one that doesn't. The dots of a nested type and the backticks of an
+     /// escaped name can't be part of a function's name.
+     public static func helperName(for typeName: String, integers: IntegerRange = .full) -> String {
+-        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.filter { $0 != "." && $0 != "`" }
++        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.filter { $0 != "." }
+     }
+ 
+     /// Foundation-free `replacingOccurrences`. `PropertyLawCore` imports no

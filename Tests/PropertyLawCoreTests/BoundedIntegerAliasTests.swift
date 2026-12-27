@@ -33,7 +33,7 @@ struct BoundedIntegerAliasTests {
         )
     }
 
-    /// What was built for an alias is kept, so it has to be kept for each range.
+    /// The second answer must not be the first one again.
     @Test("one alias is bounded inside a type that adds, and not elsewhere", arguments: [
         ["Coin", "Total", "Coin"], ["Total", "Coin", "Total"],
     ])

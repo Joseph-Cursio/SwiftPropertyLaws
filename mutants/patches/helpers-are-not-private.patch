@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift b/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
+index 996fa57..c48c628 100644
+--- a/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
++++ b/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
+@@ -36,6 +36,6 @@ enum RecursiveHelperWriter {
+     /// The declaration starts with a doc comment, so `private` goes before its
+     /// `func`.
+     private static func privateDeclaration(of helper: RecursiveHelper) -> String {
+-        helper.declaration.replacing("func \(helper.name)(", with: "private func \(helper.name)(")
++        helper.declaration.replacing("func \(helper.name)(", with: "func \(helper.name)(")
+     }
+ }

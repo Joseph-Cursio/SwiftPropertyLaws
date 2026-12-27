@@ -1070,7 +1070,17 @@ Other callers opt in with `integers: .boundedInTypesThatAdd` on the strategist a
 
 #### Recursive Types
 
-A self-reference under a wrapper — `[Self]`, `Self?`, `Set<Self>`, `[K: Self]` — derives on the plugin path as a depth-budgeted helper function whose base case collapses the wrapper to `[]` or `nil`. A bare recursive payload (`indirect case add(Expr, Expr)`) has no wrapper to terminate it and stays `.todo`, rather than becoming a generator that diverges or always returns the base case.
+A self-reference under a wrapper — `[Self]`, `Self?`, `Set<Self>`, `[K: [Self]]`, or a top-level typealias for one — derives on the plugin path as a depth-budgeted helper function whose base case collapses the wrapper to `[]` or `nil`. `[K: Self]` isn't supported and stays `.todo`. A bare recursive payload (`indirect case add(Expr, Expr)`) has no wrapper to terminate it and stays `.todo`, rather than becoming a generator that diverges or always returns the base case.
+
+The generated file declares the helpers its tests call, and those that these helpers call, as `private` functions above the suites. A scaffold file declares its own. A helper that only a suppressed test would need is left out.
+
+The budget bounds the depth of a value, not its size. So inside a helper a list, set or dictionary of what a helper makes holds at most 2 elements. Outside one, as in the test for `Folder` itself, it holds up to 8, as elsewhere. A folder of folders has about 20 folders on average there, and about 5 as a single member of another type. With up to 8 on every level it had about 1,400, and one `Equatable` test took four minutes in a debug build.
+
+Three cases remain:
+
+- **A typealias declared inside a type** isn't read, so a type that contains itself through one stays `.todo`.
+- **A struct with many lists of itself,** or with lists of lists, still gets large values, and its tests are slow. Give it a `gen()`.
+- **Two types that contain each other** can still get a generator that doesn't compile ([issue 143](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/143)).
 
 #### Override Mechanism
 

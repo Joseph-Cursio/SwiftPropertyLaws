@@ -1539,14 +1539,6 @@
       "label": "The first range asked for wins, so a type gets the same integers inside a type that adds and outside it."
     },
     {
-      "id": "alias-kept-by-name-alone",
-      "patch": "patches/alias-kept-by-name-alone.patch",
-      "shape": "derived-integer-range",
-      "expected": "killed",
-      "test": "aliasInATypeThatAdds",
-      "label": "The first range asked for wins for an alias, so it gets the same integers inside a type that adds and outside it."
-    },
-    {
       "id": "parts-of-an-alias-are-full",
       "patch": "patches/parts-of-an-alias-are-full.patch",
       "shape": "derived-integer-range",
@@ -2041,6 +2033,118 @@
       "expected": "killed",
       "test": "aFailureThatDoesNotRepeatIsNotCalledALeak",
       "label": "The search asks each run twice, and stops the process when a leak doesn't show the second time."
+    },
+    {
+      "id": "generated-file-forgets-its-helpers",
+      "patch": "patches/generated-file-forgets-its-helpers.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "theHelperIsWrittenAboveTheSuites",
+      "label": "The generated file calls a recursive type's function and doesn't declare it (issue #142)."
+    },
+    {
+      "id": "scaffold-forgets-its-helpers",
+      "patch": "patches/scaffold-forgets-its-helpers.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "scaffoldsCarryTheirHelpers",
+      "label": "The scaffold calls a recursive type's function and doesn't declare it."
+    },
+    {
+      "id": "scan-reads-the-helpers-too-early",
+      "patch": "patches/scan-reads-the-helpers-too-early.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "theHelperIsWrittenAboveTheSuites",
+      "label": "The scan asks for the functions before any entry has needed one, and gets none."
+    },
+    {
+      "id": "helpers-of-helpers-are-forgotten",
+      "patch": "patches/helpers-of-helpers-are-forgotten.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "helpersOfHelpersAreWritten",
+      "label": "A function that only another function calls isn't declared."
+    },
+    {
+      "id": "every-helper-is-written",
+      "patch": "patches/every-helper-is-written.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "helpersNothingCallsAreLeftOut",
+      "label": "Functions that no test calls are written too, also for a suppressed test."
+    },
+    {
+      "id": "helpers-are-not-private",
+      "patch": "patches/helpers-are-not-private.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "scaffoldsCarryTheirHelpers",
+      "label": "Two generated files in one test target declare the same function twice."
+    },
+    {
+      "id": "recursive-lists-keep-eight",
+      "patch": "patches/recursive-lists-keep-eight.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "theLiveCopyIsWhatIsWritten",
+      "label": "A list that leads back to its type holds up to 8 on every level, so one test runs for minutes."
+    },
+    {
+      "id": "every-list-in-a-helper-is-short",
+      "patch": "patches/every-list-in-a-helper-is-short.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "onlyRecursiveListsAreShort",
+      "label": "Lists of what no helper makes are cut to 2 as well."
+    },
+    {
+      "id": "only-the-innermost-list-is-short",
+      "patch": "patches/only-the-innermost-list-is-short.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "onlyRecursiveListsAreShort",
+      "label": "A list of lists of the type, or a list of a type that holds one, still holds 8 on every level."
+    },
+    {
+      "id": "list-search-ignores-commas",
+      "patch": "patches/list-search-ignores-commas.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "onlyRecursiveListsAreShort",
+      "label": "A list after a recursive one in the same call is cut to 2 as well."
+    },
+    {
+      "id": "lists-in-the-last-level-keep-eight",
+      "patch": "patches/lists-in-the-last-level-keep-eight.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "listsOfAnotherSuchTypeAreShort",
+      "label": "At budget 0 a list of another type that contains itself still holds 8."
+    },
+    {
+      "id": "bounded-recursive-lists-keep-eight",
+      "patch": "patches/bounded-recursive-lists-keep-eight.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "recursion",
+      "label": "Lists stay short only in a type that doesn't add."
+    },
+    {
+      "id": "helper-name-keeps-backticks",
+      "patch": "patches/helper-name-keeps-backticks.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "escapedNames",
+      "label": "The function for a type with an escaped name isn't valid Swift."
+    },
+    {
+      "id": "alias-answer-is-kept",
+      "patch": "patches/alias-answer-is-kept.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "anAliasIsNotWhereATypeRepeats",
+      "label": "What an alias gave inside its type's own function is used outside it too, where `budget` doesn't exist."
     }
   ]
 }

@@ -17,7 +17,7 @@
 ///         return zip(…, Gen<[DirectoryNode]>.always([]))   // base: recursion collapsed
 ///         .map { DirectoryNode(name: $0, children: $1) }.eraseToAny()
 ///     }
-///     return zip(…, __genDirectoryNode(budget - 1).array(of: 0...8))
+///     return zip(…, __genDirectoryNode(budget - 1).array(of: 0...2))
 ///     .map { DirectoryNode(name: $0, children: $1) }.eraseToAny()
 /// }
 /// ```
@@ -38,10 +38,19 @@
 /// the two arms have structurally different shrinkers, so without erasure the
 /// function has no single spellable return type.
 ///
+/// ## Why its lists are short
+///
+/// The budget bounds how deep a value goes, not how large it is. With up to 8
+/// children on every level a `DirectoryNode` held about 1,400 nodes, and one
+/// `Equatable` test ran for four minutes. So a list that leads back to the type
+/// holds at most 2 inside the helper (`shorteningRecursiveLists`). With that a
+/// list of up to 8 `__genDirectoryNode(4)` holds about 20 nodes, takes a few
+/// seconds to test, and reaches the full depth in seven draws of ten.
+///
 /// ## Scope, set by measurement
 ///
 /// Only recursion that sits under a **collection or optional wrapper** is
-/// emitted — `[Self]`, `Self?`, `Set<Self>`, `[K: Self]` — because the wrapper
+/// emitted — `[Self]`, `Self?`, `Set<Self>`, `[K: [Self]]` — because the wrapper
 /// is what supplies the base-case terminal (`[]`, `nil`). That is not a
 /// convenient subset: a brace-matched scan of swift-foundation, swift-syntax,
 /// swift-argument-parser/nio and SwiftProjectLint (~1,840 files) found exactly
@@ -59,9 +68,10 @@ public enum RecursiveGeneratorEmitter {
     /// it cannot collide with anything in the stub's scope or with a second
     /// recursive type in the same stub. A type drawn with bounded integers has
     /// a second helper: one file can need both, for a type that adds and for
-    /// one that doesn't.
+    /// one that doesn't. The dots of a nested type and the backticks of an
+    /// escaped name can't be part of a function's name.
     public static func helperName(for typeName: String, integers: IntegerRange = .full) -> String {
-        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.split(separator: ".").joined()
+        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.filter { $0 != "." && $0 != "`" }
     }
 
     /// Foundation-free `replacingOccurrences`. `PropertyLawCore` imports no
@@ -132,6 +142,52 @@ public enum RecursiveGeneratorEmitter {
         return out
     }
 
+    /// `expression` with every list, set and dictionary of something that a
+    /// helper makes cut to at most 2 elements. Any other keeps its 8.
+    ///
+    /// **Any helper, not only this type's own.** A topic that holds subtopics
+    /// and comments, where a comment holds replies, has a list of comments on
+    /// every level. **And anywhere inside the element:** `[[Node]]`, or a list
+    /// of `Edge` where an `Edge` holds `[Node]`, multiplies the size as well.
+    static func shorteningRecursiveLists(in expression: String) -> String {
+        var out = expression
+        for wrapper in [".array(of: 0...", ".set(ofAtMost: 0...", ".dictionary(ofAtMost: 0..."] {
+            let pieces = out.split(separator: "\(wrapper)8)", omittingEmptySubsequences: false)
+            out = pieces.dropFirst().reduce(into: String(pieces[0])) { text, piece in
+                let limit = callsAHelper(lastExpression(of: text)) ? 2 : 8
+                text += "\(wrapper)\(limit))\(piece)"
+            }
+        }
+        return out
+    }
+
+    private static func callsAHelper(_ expression: Substring) -> Bool {
+        [IntegerRange.full, .bounded].contains { expression.contains(helperName(for: "", integers: $0)) }
+    }
+
+    /// The expression that `text` ends with: what a method call written next
+    /// would be called on. In `zip(a, b.map { $0 }` that is `b.map { $0 }`.
+    private static func lastExpression(of text: String) -> Substring {
+        var depth = 0
+        for index in text.indices.reversed() {
+            switch text[index] {
+            case ")", "]", "}":
+                depth += 1
+
+            case "(", "[", "{":
+                if depth == 0 { return text[text.index(after: index)...] }
+                depth -= 1
+
+            case "," where depth == 0:
+                return text[text.index(after: index)...]
+
+            default:
+                continue
+            }
+        }
+        return text[...]
+    }
+
     /// Build the `func` declaration, or `nil` when the recursion has no
     /// wrapper to terminate it (see the scope note above).
     ///
@@ -151,15 +207,17 @@ public enum RecursiveGeneratorEmitter {
             return nil
         }
         let name = helperName(for: typeName, integers: integers)
+        let lastLevel = shorteningRecursiveLists(in: base)
+        let otherLevels = shorteningRecursiveLists(in: expression)
         return """
             /// Depth-budgeted generator for the recursive type `\(typeName)`.
             /// The budget bounds tree depth; at zero the self-referential slots
             /// yield their empty form so construction terminates.
             func \(name)(_ budget: Int) -> Generator<\(typeName), AnySequence<Any>> {
                 if budget <= 0 {
-                    return \(ExpressionLayout.indentingContinuationLines(of: base, by: 8)).eraseToAny()
+                    return \(ExpressionLayout.indentingContinuationLines(of: lastLevel, by: 8)).eraseToAny()
                 }
-                return \(ExpressionLayout.indentingContinuationLines(of: expression, by: 4)).eraseToAny()
+                return \(ExpressionLayout.indentingContinuationLines(of: otherLevels, by: 4)).eraseToAny()
             }
             """
     }

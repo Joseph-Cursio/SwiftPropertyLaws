@@ -1,0 +1,14 @@
+diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+index 50781b0..00fd753 100644
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -178,9 +178,6 @@ public enum RecursiveGeneratorEmitter {
+                 if depth == 0 { return text[text.index(after: index)...] }
+                 depth -= 1
+ 
+-            case "," where depth == 0:
+-                return text[text.index(after: index)...]
+-
+             default:
+                 continue
+             }

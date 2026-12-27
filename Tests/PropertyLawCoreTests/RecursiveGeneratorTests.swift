@@ -59,7 +59,7 @@ struct RecursiveGeneratorTests {
         let declaration = try #require(generated.plan.supportingDeclarations.first)
         #expect(declaration.contains("func __genDirectoryNode(_ budget: Int)"))
         // Recursive arm recurses…
-        #expect(declaration.contains("__genDirectoryNode(budget - 1).array(of: 0...8)"))
+        #expect(declaration.contains("__genDirectoryNode(budget - 1).array(of: 0...2)"))
         // …and the base arm does not.
         #expect(declaration.contains("Gen<[DirectoryNode]>.always([])"))
     }
@@ -180,9 +180,9 @@ struct RecursiveGeneratorTests {
     @Test("the helper name cannot collide with user code")
     func helperNameIsReserved() {
         #expect(RecursiveGeneratorEmitter.helperName(for: "Node") == "__genNode")
-        // Qualified spellings flatten, so `Foo.Kind` and `FooKind` cannot both
-        // claim `__genFooKind`… they do collapse, but a universe carrying both
-        // is already refused as ambiguous by `GeneratorResolver.init`.
+        // Qualified spellings flatten, so `Foo.Kind` and `FooKind` share
+        // `__genFooKind`. One file can declare both: they return different
+        // types, so Swift takes them for overloads.
         #expect(RecursiveGeneratorEmitter.helperName(for: "Foo.Kind") == "__genFooKind")
     }
 

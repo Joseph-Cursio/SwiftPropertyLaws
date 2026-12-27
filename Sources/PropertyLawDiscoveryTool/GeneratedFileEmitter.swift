@@ -9,7 +9,9 @@ import PropertyLawCore
 ///   1. Provenance header (target name, type count, re-run command,
 ///      parse-failure list when any).
 ///   2. `import Testing` + `import PropertyLawKit`.
-///   3. Per-type `@Suite struct <TypeName>PropertyLawTests` with
+///   3. The functions that make self-referential types, when a test below
+///      calls one (`RecursiveHelperWriter`).
+///   4. Per-type `@Suite struct <TypeName>PropertyLawTests` with
 ///      `@Test func <protocol>_<TypeName>()` methods, one per surviving
 ///      conformance after PRD §4.3 most-specific dedupe (already applied
 ///      by `ModuleScanner`).
@@ -92,10 +94,11 @@ enum GeneratedFileEmitter {
         for module in imports {
             lines.append("import \(module)")
         }
-        for entry in map.entries {
-            lines.append("")
-            lines.append(contentsOf: suiteLines(for: entry, suppressions: suppressions))
+        let suites = map.entries.flatMap { entry in
+            [""] + suiteLines(for: entry, suppressions: suppressions)
         }
+        lines.append(contentsOf: RecursiveHelperWriter.lines(calledIn: suites, from: map.recursiveHelpers))
+        lines.append(contentsOf: suites)
         return lines.joined(separator: "\n") + "\n"
     }
 
