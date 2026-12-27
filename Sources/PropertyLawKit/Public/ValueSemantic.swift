@@ -63,6 +63,13 @@
 /// It need not return a changed instance: the harness copies a fresh probe and
 /// one that has been mutated first. For the mutated one to count, `apply` must
 /// give equal probes equal results.
+///
+/// A mutation that doesn't, because it stores a new `UUID`, a NaN or the time,
+/// isn't a leak, and the harness leaves it out of what it compares. A leak that
+/// shows only in or after such a mutation is missed, so have `apply` store a
+/// fixed value where the type allows it.
+///
+/// Probes that share storage with each other can hide a leak in the same way.
 public protocol ValueSemantic: Equatable {
 
     /// The type's mutation surface — one case per mutating operation a

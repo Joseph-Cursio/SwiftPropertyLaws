@@ -67,6 +67,58 @@ func twins<Value: Equatable, Mutation>(
     return start.isEmpty || original == reference ? (original, reference) : nil
 }
 
+/// Whether equal probes given the changes of `run`, with no copy made, come out equal every time. They don't when a
+/// change stores a new `UUID`, a NaN or a random number.
+///
+/// Replays are made in batches, which start small because most such changes show at once. How a batch is made matters:
+/// - Its probes are all alive together. A `Set` takes its order from its address, and freed storage is used again.
+/// - Each change is made to all of them before the next. One after the other, they could all end on the same number of
+///   a counter that starts again, where the original and its twin don't.
+/// - None is copied. A copy-on-write type may be wrong only once it has been copied, and that is a leak.
+///
+/// A probe that differs from the others says nothing about the changes, so with unequal probes a law still fails.
+func canBeRepeated<Value: Equatable, Mutation>(
+    _ run: CopyRun<Mutation>,
+    replays: Int,
+    makeProbe: () -> Value,
+    apply: (Mutation, inout Value) -> Void
+) -> Bool {
+    let fresh = makeProbe()
+    var first: Value?
+    var left = replays
+    var size = 2
+    while left > 0 {
+        var batch = (0..<min(size, left)).map { _ in makeProbe() }.filter { $0 == fresh }
+        for mutation in run.beforeCopy + run.toOriginal {
+            for index in batch.indices { apply(mutation, &batch[index]) }
+        }
+        let expected = first ?? batch.first
+        guard batch.allSatisfy({ $0 == expected }) else { return false }
+        first = expected
+        left -= size
+        size = min(size * 2, 128)
+    }
+    return true
+}
+
+/// `run` with only those changes of `toOriginal` that can be repeated, each tried after the ones kept before it.
+///
+/// A change kept by luck costs a leak: the caller sees that what is left can't be repeated, and reports nothing.
+func withoutUnrepeatableChanges<Value: Equatable, Mutation>(
+    _ run: CopyRun<Mutation>,
+    makeProbe: () -> Value,
+    apply: (Mutation, inout Value) -> Void
+) -> CopyRun<Mutation> {
+    var kept = run
+    kept.toOriginal = []
+    for mutation in run.toOriginal {
+        var longer = kept
+        longer.toOriginal.append(mutation)
+        if canBeRepeated(longer, replays: 16, makeProbe: makeProbe, apply: apply) { kept = longer }
+    }
+    return kept
+}
+
 /// What a copy law says when fresh probes aren't equal, or nil when they are. It compares several pairs, because some
 /// types make an unequal probe only now and then.
 ///

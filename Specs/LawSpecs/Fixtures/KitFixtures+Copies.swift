@@ -111,6 +111,22 @@ struct LazyNotebook: ValueSemantic {
     }
 }
 
+struct SignedNote: ValueSemantic {
+    enum Mutation: CaseIterable {
+        case sign
+    }
+
+    private var signature: UUID?
+
+    static func makeProbe() -> Self {
+        Self()
+    }
+
+    static func apply(_: Mutation, to note: inout Self) {
+        note.signature = UUID()
+    }
+}
+
 struct NumberedReceipt: ValueSemantic {
     enum Mutation: CaseIterable {
         case addItem
@@ -376,7 +392,7 @@ final class SharedProbePlaylist: DefensiveCopy, @unchecked Sendable {
 /// The types of the feature about copies and identity.
 extension KitFixtures {
     static let forCopies = [
-        "PlayQueue", "SketchPad", "TicketMachine", "LazyNotebook", "NumberedReceipt", "CopiedPlaylist",
+        "PlayQueue", "SketchPad", "TicketMachine", "LazyNotebook", "SignedNote", "NumberedReceipt", "CopiedPlaylist",
         "SamePlaylist", "ShallowPlaylist", "LazyPlaylist", "EmptiedPlaylist", "NumberedInvoice",
         "SharedProbePlaylist", "MemberByID", "MemberByName",
     ].map { KitFixture($0, checks: [:]) }

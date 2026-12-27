@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -90,7 +90,9 @@
+     while left > 0 {
+         var batch = (0..<min(size, left)).map { _ in makeProbe() }.filter { $0 == fresh }
+         for mutation in run.beforeCopy + run.toOriginal {
++            let copies = batch.map(\.self)
+             for index in batch.indices { apply(mutation, &batch[index]) }
++            withExtendedLifetime(copies) {}
+         }
+         let expected = first ?? batch.first
+         guard batch.allSatisfy({ $0 == expected }) else { return false }

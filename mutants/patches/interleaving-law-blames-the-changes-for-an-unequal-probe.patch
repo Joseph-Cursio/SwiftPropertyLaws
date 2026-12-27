@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -88,7 +88,8 @@
+     var left = replays
+     var size = 2
+     while left > 0 {
+-        var batch = (0..<min(size, left)).map { _ in makeProbe() }.filter { $0 == fresh }
++        var batch = (0..<min(size, left)).map { _ in makeProbe() }
++        if batch.contains(where: { $0 != fresh }) { return false }
+         for mutation in run.beforeCopy + run.toOriginal {
+             for index in batch.indices { apply(mutation, &batch[index]) }
+         }

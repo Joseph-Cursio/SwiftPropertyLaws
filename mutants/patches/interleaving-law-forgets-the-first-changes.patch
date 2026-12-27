@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -111,6 +111,7 @@
+ ) -> CopyRun<Mutation> {
+     var kept = run
+     kept.toOriginal = []
++    kept.beforeCopy = []
+     for mutation in run.toOriginal {
+         var longer = kept
+         longer.toOriginal.append(mutation)

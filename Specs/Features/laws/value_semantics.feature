@@ -156,6 +156,32 @@ Feature: Checking that copies are independent and identities are stable
         | ValueSemantic.copyMutationDoesNotLeakUnderInterleaving | Strict |
       And the counterexample to "ValueSemantic.copyMutationDoesNotLeak" mentions "applying [addPage] to a probe, copying it"
 
+    # Two notes signed the same way get different identifiers, so they aren't equal. That isn't the copy's doing.
+    Scenario: A struct that gets a new identifier when it changes
+      Given the type:
+        """swift
+        struct SignedNote: ValueSemantic {
+            enum Mutation: CaseIterable {
+                case sign
+            }
+
+            private var signature: UUID?
+
+            static func makeProbe() -> Self {
+                Self()
+            }
+
+            static func apply(_: Mutation, to note: inout Self) {
+                note.signature = UUID()
+            }
+        }
+        """
+      When the ValueSemantic laws are checked on random sequences of 1 to 8 changes
+      Then every law holds:
+        | law                                                    |
+        | ValueSemantic.copyMutationDoesNotLeak                  |
+        | ValueSemantic.copyMutationDoesNotLeakUnderInterleaving |
+
   Rule: A copy method returns another object, which shares nothing that can change
 
     Scenario: The songs are copied

@@ -8,4 +8,4 @@
 +    return original == reference ? (original, reference) : nil
  }
  
- /// What a copy law says when fresh probes aren't equal, or nil when they are. It compares several pairs, because some
+ /// Whether equal probes given the changes of `run`, with no copy made, come out equal every time. They don't when a

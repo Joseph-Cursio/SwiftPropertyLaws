@@ -1,0 +1,14 @@
+--- a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
++++ b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+@@ -198,10 +198,7 @@
+     of _: Value.Type,
+     in trial: [CopyRun<Value.Mutation>]
+ ) -> CopyRun<Value.Mutation>? {
+-    for run in trial {
+-        if let leak = interleavedLeak(of: Value.self, in: run) { return leak }
+-    }
+-    return nil
++    trial.lazy.compactMap { run in interleavedLeak(of: Value.self, in: run) }.first
+ }
+ 
+ /// One run of the interleaving law: nil when it finds no leak, or else the run

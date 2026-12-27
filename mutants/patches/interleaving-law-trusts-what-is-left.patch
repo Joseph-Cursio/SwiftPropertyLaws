@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
++++ b/Sources/PropertyLawKit/Public/ValueSemanticLaws.swift
+@@ -218,7 +218,7 @@
+     if differenceComesFromTheCopy(of: Value.self, in: run) { return run }
+     let rest = withoutUnrepeatableChanges(run, makeProbe: Value.makeProbe, apply: Value.apply)
+     if originalMatchesReplay(of: Value.self, in: rest) { return nil }
+-    return differenceComesFromTheCopy(of: Value.self, in: rest) ? rest : nil
++    return rest
+ }
+ 
+ /// Whether the changes of a run that failed can be repeated, so that only the

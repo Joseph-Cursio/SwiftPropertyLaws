@@ -172,6 +172,14 @@ struct UnequalProbesTests {
         }
     }
 
+    /// Whichever other probe differs too, the changes aren't held responsible, and the failure isn't dropped.
+    @Test func unequalProbesAreNotBlamedOnTheChanges() async throws {
+        for late in 3...20 {
+            let messages = try await firstTrialMessages(late: [1, late], length: 4...8)
+            #expect(messages[Self.interleavedLeaks] != nil, "\(late)")
+        }
+    }
+
     /// The first pair compared for the message is equal, and the second isn't.
     @Test func moreThanOnePairOfProbesIsCompared() async throws {
         let messages = try await firstTrialMessages(late: [1, 7], length: 0...0)

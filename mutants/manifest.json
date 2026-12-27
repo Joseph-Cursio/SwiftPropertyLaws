@@ -1817,6 +1817,142 @@
       "expected": "killed",
       "test": "aCopyMethodIsTriedMoreThanOnce",
       "label": "A copy method that changes its source on most calls is cleared by a single call that doesn't."
+    },
+    {
+      "id": "interleaving-law-trusts-every-change",
+      "patch": "patches/interleaving-law-trusts-every-change.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aChangeThatMakesANewIDIsNotALeak",
+      "label": "Every change counts as one that can be repeated, so a correct struct that stores a new UUID is reported."
+    },
+    {
+      "id": "interleaving-law-makes-one-replay-at-a-time",
+      "patch": "patches/interleaving-law-makes-one-replay-at-a-time.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aChangeThatStoresTheOrderOfASetIsNotALeak",
+      "label": "The replays use the same storage again, so equal sets get equal orders, and a correct struct that stores the order is reported."
+    },
+    {
+      "id": "interleaving-law-changes-the-replays-one-by-one",
+      "patch": "patches/interleaving-law-changes-the-replays-one-by-one.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aChangeThatTakesTheNextOfAFewValuesIsNotALeak",
+      "label": "The replays all end on the same number of a counter that starts again, so a correct struct that stores the number is reported."
+    },
+    {
+      "id": "interleaving-law-copies-the-replays",
+      "patch": "patches/interleaving-law-copies-the-replays.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakThatOnlyACopiedValueShowsIsCaught",
+      "label": "The replays are copied as they change, so a copy-on-write type that is wrong only once copied blames its changes, and its leak is missed."
+    },
+    {
+      "id": "interleaving-law-replays-without-the-first-changes",
+      "patch": "patches/interleaving-law-replays-without-the-first-changes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aChangeThatOnlySomeStatesMakeUnrepeatableIsNotALeak",
+      "label": "The replays leave out the changes made before the copy, so a change that can't be repeated only after one of those is taken for a leak."
+    },
+    {
+      "id": "interleaving-law-blames-the-changes-for-an-unequal-probe",
+      "patch": "patches/interleaving-law-blames-the-changes-for-an-unequal-probe.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "unequalProbesAreNotBlamedOnTheChanges",
+      "label": "One probe that differs counts against the changes, so a type with unequal probes passes the law."
+    },
+    {
+      "id": "interleaving-law-replays-on-unequal-probes",
+      "patch": "patches/interleaving-law-replays-on-unequal-probes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "unequalProbesAreNotBlamedOnTheChanges",
+      "label": "The changes are replayed on a probe that differs, and get the blame for it, so a type with unequal probes passes the law."
+    },
+    {
+      "id": "interleaving-law-tries-each-change-alone",
+      "patch": "patches/interleaving-law-tries-each-change-alone.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "onlyTheChangesThatCannotBeRepeatedAreLeftOut",
+      "label": "Each change is tried by itself, so one that can't be repeated only after another is kept, and the leak beside it is missed."
+    },
+    {
+      "id": "interleaving-law-stops-at-a-change-it-leaves-out",
+      "patch": "patches/interleaving-law-stops-at-a-change-it-leaves-out.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "onlyTheChangesThatCannotBeRepeatedAreLeftOut",
+      "label": "The changes after the first one left out are lost too, and a leak that they show is missed."
+    },
+    {
+      "id": "interleaving-law-forgets-the-first-changes",
+      "patch": "patches/interleaving-law-forgets-the-first-changes.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "onlyTheChangesThatCannotBeRepeatedAreLeftOut",
+      "label": "The second try copies a fresh value, so a leak that only a changed one has is missed."
+    },
+    {
+      "id": "interleaving-law-tries-a-change-twice",
+      "patch": "patches/interleaving-law-tries-a-change-twice.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakBesideARandomChangeIsCaughtInOneTrial",
+      "label": "A random change that comes out equal once is kept, and hides the leak beside it."
+    },
+    {
+      "id": "interleaving-law-stops-at-128-replays",
+      "patch": "patches/interleaving-law-stops-at-128-replays.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aRandomChangeIsNotALeak",
+      "label": "A failure that doesn't repeat isn't looked into, so a change that seldom gives another result is reported."
+    },
+    {
+      "id": "interleaving-law-drops-a-leak-that-does-not-repeat",
+      "patch": "patches/interleaving-law-drops-a-leak-that-does-not-repeat.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakThatShowsOnlyNowAndThenIsCaught",
+      "label": "A leak has to show nine times in a row, so one that shows only now and then is missed."
+    },
+    {
+      "id": "interleaving-law-gives-up-on-a-change-it-cannot-repeat",
+      "patch": "patches/interleaving-law-gives-up-on-a-change-it-cannot-repeat.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakBesideAChangeThatMakesANewIDIsCaught",
+      "label": "A run with a change that can't be repeated is skipped, so a leak beside one is missed."
+    },
+    {
+      "id": "interleaving-law-trusts-what-is-left",
+      "patch": "patches/interleaving-law-trusts-what-is-left.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aRandomChangeIsNotALeak",
+      "label": "What is left of a run isn't checked again, so a random change kept by luck is reported as a leak."
+    },
+    {
+      "id": "interleaving-law-names-the-changes-it-left-out",
+      "patch": "patches/interleaving-law-names-the-changes-it-left-out.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aLeakBesideAChangeThatMakesANewIDIsCaught",
+      "label": "The report names changes that had no part in the failure."
+    },
+    {
+      "id": "interleaving-law-asks-twice-for-the-leak",
+      "patch": "patches/interleaving-law-asks-twice-for-the-leak.patch",
+      "shape": "copy-laws",
+      "expected": "killed",
+      "test": "aFailureThatDoesNotRepeatIsNotCalledALeak",
+      "label": "The search asks each run twice, and stops the process when a leak doesn't show the second time."
     }
   ]
 }

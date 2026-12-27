@@ -238,6 +238,23 @@ Requires a clean working tree.
 | `copy-laws-compare-one-pair-of-probes` | copy-laws | killed | `moreThanOnePairOfProbesIsCompared` |
 | `defensive-copy-hides-the-copy-method-behind-a-probe` | copy-laws | killed | `aCopyMethodAtFaultIsNotHiddenByAnUnequalProbe` |
 | `defensive-copy-tries-the-copy-method-once` | copy-laws | killed | `aCopyMethodIsTriedMoreThanOnce` |
+| `interleaving-law-trusts-every-change` | copy-laws | killed | `aChangeThatMakesANewIDIsNotALeak` |
+| `interleaving-law-makes-one-replay-at-a-time` | copy-laws | killed | `aChangeThatStoresTheOrderOfASetIsNotALeak` |
+| `interleaving-law-changes-the-replays-one-by-one` | copy-laws | killed | `aChangeThatTakesTheNextOfAFewValuesIsNotALeak` |
+| `interleaving-law-copies-the-replays` | copy-laws | killed | `aLeakThatOnlyACopiedValueShowsIsCaught` |
+| `interleaving-law-replays-without-the-first-changes` | copy-laws | killed | `aChangeThatOnlySomeStatesMakeUnrepeatableIsNotALeak` |
+| `interleaving-law-blames-the-changes-for-an-unequal-probe` | copy-laws | killed | `unequalProbesAreNotBlamedOnTheChanges` |
+| `interleaving-law-replays-on-unequal-probes` | copy-laws | killed | `unequalProbesAreNotBlamedOnTheChanges` |
+| `interleaving-law-tries-each-change-alone` | copy-laws | killed | `onlyTheChangesThatCannotBeRepeatedAreLeftOut` |
+| `interleaving-law-stops-at-a-change-it-leaves-out` | copy-laws | killed | `onlyTheChangesThatCannotBeRepeatedAreLeftOut` |
+| `interleaving-law-forgets-the-first-changes` | copy-laws | killed | `onlyTheChangesThatCannotBeRepeatedAreLeftOut` |
+| `interleaving-law-tries-a-change-twice` | copy-laws | killed | `aLeakBesideARandomChangeIsCaughtInOneTrial` |
+| `interleaving-law-stops-at-128-replays` | copy-laws | killed | `aRandomChangeIsNotALeak` |
+| `interleaving-law-drops-a-leak-that-does-not-repeat` | copy-laws | killed | `aLeakThatShowsOnlyNowAndThenIsCaught` |
+| `interleaving-law-gives-up-on-a-change-it-cannot-repeat` | copy-laws | killed | `aLeakBesideAChangeThatMakesANewIDIsCaught` |
+| `interleaving-law-trusts-what-is-left` | copy-laws | killed | `aRandomChangeIsNotALeak` |
+| `interleaving-law-names-the-changes-it-left-out` | copy-laws | killed | `aLeakBesideAChangeThatMakesANewIDIsCaught` |
+| `interleaving-law-asks-twice-for-the-leak` | copy-laws | killed | `aFailureThatDoesNotRepeatIsNotCalledALeak` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -540,8 +557,12 @@ pass. `distribution-compares-every-pair` changes no verdict, only the cost.
 
 **`copy-laws` guards what the copy laws copy** (issue #193) **and whether a copy equals
 its source** (issue #194), **and whom they blame for unequal probes** (issue #195), for
-`ValueSemantic` and `DefensiveCopy`. Eleven of its mutants let a wrong type pass, most of
+`ValueSemantic` and `DefensiveCopy`. Eleven of these mutants let a wrong type pass, most of
 them because the fault shows only in a fresh value, only in a changed one, or only after
 certain changes. Four err the other way: a correct class is reported, or a value gets more
 changes than `length` allows, which ends the test run when a number overflows. The other
 nineteen change only the report.
+
+Seventeen more guard what the interleaving law makes of a change that can't be repeated,
+such as one that stores a new `UUID`. Six report a correct type, nine miss a
+leak or unequal probes, one names the wrong changes, and one stops the test run.

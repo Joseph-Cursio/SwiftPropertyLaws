@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -93,7 +93,7 @@
+             for index in batch.indices { apply(mutation, &batch[index]) }
+         }
+         let expected = first ?? batch.first
+-        guard batch.allSatisfy({ $0 == expected }) else { return false }
++        guard batch.allSatisfy({ $0 == expected }) else { return true }
+         first = expected
+         left -= size
+         size = min(size * 2, 128)

@@ -4,6 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The interleaving law passes a correct struct whose changes can't be repeated (2026-12-27, unreleased).** `copyMutationDoesNotLeakUnderInterleaving` gives the original and its twin the same changes and compares them. A change that stores a new `UUID`, a NaN, a random number, `Date()` or the order of a `Set` makes them differ with nothing shared, and the Strict law threw. When the two differ, `interleavedLeak` now replays the changes with no copy. If those replays differ too, it tries again without the changes at fault.
+
+What a later change must not undo:
+- **The replays of a batch are alive together, are changed in turn, and are never copied** (`canBeRepeated`). Freed storage gives a `Set` its old order again. One after the other, replays can all end on the same number of a counter that starts again. A copy makes a copy-on-write type take the path that may be the faulty one, and its leak was missed.
+- **A probe that differs from the others isn't counted against the changes,** so a type with unequal probes still fails.
+- **A failure that doesn't repeat gets 4,096 replays, and isn't dropped.** Dropping it would lose a leak that shows only now and then.
+- **A change is tried 16 times before it is kept** (`withoutUnrepeatableChanges`). One kept by luck hides the leak beside it.
+- **`interleavedLeak` asks each run once.** `lazy.compactMap { … }.first` asks twice, and stopped the process when the failure didn't repeat.
+
+Not covered, and the release notes must say so: a leak that shows only in or after such a change is missed, and so is state that all instances or all probes share. Some of these failed before, such as a type that stores its next number from a static counter, though for the wrong reason or with the wrong cause. A type whose every change is of this kind passes with little checked, and the result doesn't show it. A change that gives another result less than about once in a thousand times can still be reported.
+
+The cost: a type with such a change replays in nearly every trial, also when it passes. At the default length and budget that is a fraction of a second. With 200 changes in every sequence it took 13 seconds in a debug build.
+
+Tests: `UnrepeatableChangeTests`, `UnrepeatableChangeLeakTests`, one in `UnequalProbesTests`, and the scenario "A struct that gets a new identifier when it changes". Seventeen new mutants in `copy-laws` and two regenerated, all killed. 1,762 tests in all.
+
 **The copy laws say when `makeProbe()` returns unequal values (2026-12-27, issue #195, unreleased).** `copyMutationDoesNotLeakUnderInterleaving` and `DefensiveCopy.copyIsIndependent` blamed shared state that wasn't there: "applying [] to a copy, then [] to the original". Only messages changed. No verdict did.
 
 What a later change must not undo:
@@ -11,7 +26,7 @@ What a later change must not undo:
 - **A trial that passes when it is repeated names no cause** (`failureThatDoesNotRepeat`). It asks the reader to check `makeProbe()` first, and lists the changes.
 - **Unequal probes are never blamed for a run that made changes and then only copied.** Its probes were seen to be equal, so `copyUnderTest()` changes its source. Otherwise `copyingChangesTheSource` tries the copy method eight times, because some change the source only now and then.
 
-Not covered: probes that are unequal only rarely can still be reported as a leak, when the repeated trial fails too and the eight pairs are equal. A leak that happens only now and then may be reported as a trial that doesn't repeat. `copyEqualsSource` still looks at one new copy, so for a copy method that fails only sometimes it can name the wrong side. A correct struct whose change stores a new `UUID` or a NaN still fails the interleaving law.
+Not covered: probes that are unequal only rarely can still be reported as a leak, when the repeated trial fails too and the eight pairs are equal. A leak that happens only now and then may be reported as a trial that doesn't repeat. `copyEqualsSource` still looks at one new copy, so for a copy method that fails only sometimes it can name the wrong side.
 
 Tests: `UnequalProbesTests`, and two scenarios in `value_semantics.feature`. Thirteen new mutants in `copy-laws` and four regenerated, all killed. 1,747 tests in all.
 

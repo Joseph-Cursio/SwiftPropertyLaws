@@ -26,6 +26,13 @@ import PropertyBased
 /// mutations leave the two probes unequal, as when one stores a new `UUID`,
 /// the trial checks the fresh probes only.
 ///
+/// The interleaving law also changes the original and its twin after the copy
+/// was made. When the two then differ, it makes the same changes to other
+/// probes, without a copy. If those differ too, it tries again without the
+/// changes at fault. So it doesn't find a leak that shows only in or after such
+/// a change. State that every instance shares, such as a static counter, looks
+/// the same and isn't found either.
+///
 /// Comparing against an independent twin — rather than a value-copied snapshot
 /// of `original` — is deliberate: a leaky type shares reference-backed storage
 /// across value copies, so a snapshot `let before = original` would share that
@@ -45,7 +52,9 @@ import PropertyBased
 ///
 /// - Parameter length: How many mutations a script has. No instance gets more
 ///   than the upper bound, before and after the copy together. With an upper
-///   bound below 2, only fresh probes are copied.
+///   bound below 2, only fresh probes are copied. A check that fails, or whose
+///   mutations can't be repeated, runs its scripts many times over. With
+///   hundreds of mutations, or large probes, it can take minutes.
 @discardableResult
 public func checkValueSemanticPropertyLaws<Value: ValueSemantic & Sendable>(
     for type: Value.Type = Value.self,
@@ -121,7 +130,9 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
 /// applied to BOTH the subject and an independent, interference-free control
 /// (`toOriginal`) — and asserts the subject still equals the control. A
 /// value-safe type keeps them equal; a type whose copy leaks shared state into
-/// the subject diverges.
+/// the subject diverges. So does a value-safe type whose change can't be
+/// repeated, such as one that stores a new `UUID`, and `interleavedLeak` tells
+/// the two apart.
 private func checkCopyMutationDoesNotLeakUnderInterleaving<Value: ValueSemantic & Sendable>(
     for _: Value.Type,
     length: ClosedRange<Int>,
@@ -150,10 +161,10 @@ where Value.Mutation.AllCases: Sendable & RandomAccessCollection {
                 )
             },
             property: { trial in
-                trial.allSatisfy { run in originalMatchesReplay(of: Value.self, in: run) }
+                interleavedLeak(of: Value.self, in: trial) == nil
             },
             formatCounterexample: { trial, _ in
-                let failing = trial.first { run in !originalMatchesReplay(of: Value.self, in: run) }
+                let failing = interleavedLeak(of: Value.self, in: trial)
                 return formatInterleavedLeak(of: Value.self, trial: trial, failing: failing)
             },
             shrink: { trial in CopyRun.smaller(than: trial) }
@@ -179,8 +190,55 @@ private func originalIsUnchanged<Value: ValueSemantic>(
     return original == reference
 }
 
-/// One run of the interleaving law: the subject still equals the control after
-/// the copy was changed and both were then given the same mutations.
+/// The first leak in a trial of the interleaving law, or nil.
+///
+/// Each run is asked once. `trial.lazy.compactMap { … }.first` asks twice, and
+/// stops the process when a leak doesn't show the second time.
+private func interleavedLeak<Value: ValueSemantic>(
+    of _: Value.Type,
+    in trial: [CopyRun<Value.Mutation>]
+) -> CopyRun<Value.Mutation>? {
+    for run in trial {
+        if let leak = interleavedLeak(of: Value.self, in: run) { return leak }
+    }
+    return nil
+}
+
+/// One run of the interleaving law: nil when it finds no leak, or else the run
+/// that shows one.
+///
+/// A subject that differs from the control proves nothing when the changes made
+/// to both can't be repeated. The run is then tried again without the changes
+/// that can't, so that a leak beside one of them can still be found.
+private func interleavedLeak<Value: ValueSemantic>(
+    of _: Value.Type,
+    in run: CopyRun<Value.Mutation>
+) -> CopyRun<Value.Mutation>? {
+    if originalMatchesReplay(of: Value.self, in: run) { return nil }
+    if differenceComesFromTheCopy(of: Value.self, in: run) { return run }
+    let rest = withoutUnrepeatableChanges(run, makeProbe: Value.makeProbe, apply: Value.apply)
+    if originalMatchesReplay(of: Value.self, in: rest) { return nil }
+    return differenceComesFromTheCopy(of: Value.self, in: rest) ? rest : nil
+}
+
+/// Whether the changes of a run that failed can be repeated, so that only the
+/// copy can have made the difference.
+///
+/// When the run doesn't fail every time, either the copy leaks now and then or
+/// a change gives another result now and then. It takes many more replays to
+/// tell which.
+private func differenceComesFromTheCopy<Value: ValueSemantic>(
+    of _: Value.Type,
+    in run: CopyRun<Value.Mutation>
+) -> Bool {
+    if run.toOriginal.isEmpty { return true }
+    guard canBeRepeated(run, replays: 128, makeProbe: Value.makeProbe, apply: Value.apply) else { return false }
+    let failsEveryTime = (0..<8).allSatisfy { _ in !originalMatchesReplay(of: Value.self, in: run) }
+    return failsEveryTime || canBeRepeated(run, replays: 4_096, makeProbe: Value.makeProbe, apply: Value.apply)
+}
+
+/// The subject still equals the control after the copy was changed and both
+/// were then given the same mutations.
 private func originalMatchesReplay<Value: ValueSemantic>(
     of _: Value.Type,
     in run: CopyRun<Value.Mutation>

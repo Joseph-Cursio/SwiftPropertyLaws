@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/CopyRun.swift
++++ b/Sources/PropertyLawKit/Internal/CopyRun.swift
+@@ -114,7 +114,7 @@
+     for mutation in run.toOriginal {
+         var longer = kept
+         longer.toOriginal.append(mutation)
+-        if canBeRepeated(longer, replays: 16, makeProbe: makeProbe, apply: apply) { kept = longer }
++        if canBeRepeated(longer, replays: 2, makeProbe: makeProbe, apply: apply) { kept = longer }
+     }
+     return kept
+ }

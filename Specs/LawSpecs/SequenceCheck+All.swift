@@ -50,6 +50,7 @@ extension SequenceCheck {
         valueSemantic(SketchPad.self),
         valueSemantic(TicketMachine.self),
         valueSemantic(LazyNotebook.self),
+        valueSemantic(SignedNote.self),
         valueSemantic(NumberedReceipt.self),
         defensiveCopy(CopiedPlaylist.self),
         defensiveCopy(SamePlaylist.self),
