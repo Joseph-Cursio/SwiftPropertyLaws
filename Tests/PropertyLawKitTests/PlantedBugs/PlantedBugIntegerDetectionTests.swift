@@ -207,6 +207,54 @@ struct PlantedBugIntegerDetectionTests {
             == ["FixedWidthInteger.multipliedReportingOverflowConsistency"])
     }
 
+    /// The flags were only checked where nothing overflows, so these passed.
+    @Test func aMissingOverflowFlagIsReported() async {
+        #expect(await violatedLaws(AddingNeverOverflows.self)
+            == ["FixedWidthInteger.addingReportingOverflowConsistency"])
+        #expect(await violatedLaws(SubtractingNeverOverflows.self)
+            == ["FixedWidthInteger.subtractingReportingOverflowConsistency"])
+        #expect(await violatedLaws(MultiplyingNeverOverflows.self)
+            == ["FixedWidthInteger.multipliedReportingOverflowConsistency"])
+    }
+
+    /// `max * max` leaves 1, which has the right sign. With only zeros from the
+    /// generator, nothing but the products of the bounds shows the fault.
+    @Test func anOverflowThatKeepsTheSignIsNotMissed() async {
+        let violation = await #expect(throws: PropertyLawViolation.self) {
+            try await checkFixedWidthIntegerPropertyLaws(
+                using: Gen.always(SingleFaultInteger<MultiplyingLooksAtTheSign>(value: 0)), laws: .ownOnly
+            )
+        }
+        #expect(violation?.results.map(\.protocolLaw)
+            == ["FixedWidthInteger.multipliedReportingOverflowConsistency"])
+    }
+
+    /// The flags are right here, and the wrong `magnitude` is for the
+    /// `BinaryInteger` laws to report. One that overflows at `min` would stop the
+    /// test run.
+    @Test func aWrongMagnitudeIsNotBlamedOnTheFlags() async throws {
+        let results = try await checkFixedWidthIntegerPropertyLaws(
+            using: singleFaultIntegers(MagnitudeIsZero.self), laws: .ownOnly
+        )
+        #expect(results.count == 9)
+    }
+
+    /// Without this the report shows only values that are right.
+    @Test func theReportNamesTheMissingFlag() async throws {
+        let violation = await #expect(throws: PropertyLawViolation.self) {
+            try await checkFixedWidthIntegerPropertyLaws(
+                using: Gen.always(SingleFaultInteger<AddingNeverOverflows>(value: 0)), laws: .ownOnly
+            )
+        }
+        let text = try #require(violation?.results.first?.counterexample)
+        #expect(
+            text.hasSuffix(
+                "Self.max.addingReportingOverflow(AddingNeverOverflows(1)).overflow = false, expected true"
+            ),
+            "got \(text)"
+        )
+    }
+
     /// `max &+ 1 == min` holds and `min &- 1 == min`. The wrapping law has to
     /// check both boundaries.
     @Test func eachWrapAroundBoundaryIsChecked() async {

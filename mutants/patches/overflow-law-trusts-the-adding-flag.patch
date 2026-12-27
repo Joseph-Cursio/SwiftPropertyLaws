@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Public/FixedWidthIntegerLaws.swift
++++ b/Sources/PropertyLawKit/Public/FixedWidthIntegerLaws.swift
+@@ -106,7 +106,6 @@
+             return identity.partialValue == lhs
+                 && identity.overflow == false
+                 && recovered == lhs
+-                && OverflowFlagAtBounds<Value>.adding.counterexample(for: rhs) == nil
+         },
+         formatCounterexample: { lhs, rhs, _ in
+             let identity = lhs.addingReportingOverflow(0)

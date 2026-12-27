@@ -60,6 +60,14 @@ Requires a clean working tree.
 | `case-law-ignores-the-given-value` | law-detection | killed | `aCaseLeftOutIsReported` |
 | `case-law-allows-a-case-twice` | law-detection | killed | `detectsDuplicatingCasesInAllCases` |
 | `case-law-accepts-an-empty-list` | law-detection | killed | `anEmptyListIsReportedWithoutRunningTheGenerator` |
+| `overflow-law-trusts-the-adding-flag` | law-detection | killed | `aMissingOverflowFlagIsReported` |
+| `overflow-law-trusts-the-subtracting-flag` | law-detection | killed | `aMissingOverflowFlagIsReported` |
+| `overflow-law-trusts-the-multiplying-flag` | law-detection | killed | `aMissingOverflowFlagIsReported` |
+| `overflow-law-uses-the-generated-operand-only` | law-detection | killed | `theReportNamesTheMissingFlag` |
+| `overflow-law-skips-the-product-of-the-bounds` | law-detection | killed | `anOverflowThatKeepsTheSignIsNotMissed` |
+| `overflow-law-forgets-minus-one` | law-detection | killed | `theExpectedFlagsAreRight` |
+| `overflow-law-forgets-the-two-bit-type` | law-detection | killed | `aTwoBitIntegerPasses` |
+| `overflow-law-trusts-the-magnitude` | law-detection | killed | `aWrongMagnitudeIsNotBlamedOnTheFlags` |
 | `product-orders-row-major` | enumeration-machinery | killed | `productWalkMatchesABruteForceSummedSizeOrdering` |
 | `prefix-forgets-full-count` | enumeration-machinery | killed | `prefixTruncatesButRemembersTheFullSpace` |
 | `walk-does-not-stop-at-first-failure` | enumeration-machinery | killed | `aWalkStopsAtTheFirstFailure` |
@@ -323,6 +331,10 @@ last two change no verdict, and read far more of an endless sequence than they s
 
 **Three more blind the `CaseIterable` law** (issue #186): to a case left out of
 `allCases`, to a case listed twice, and to an empty list.
+
+**Eight more guard the overflow flags of integers** (issue #192). Five let a type pass
+whose flag is missing, always or for some operands. The other three report a type whose
+flags are right.
 
 **The `enumeration-machinery` shape is different, and deliberately so.** A law
 mutant asks *does the suite still catch this bug?* A machinery mutant asks *does

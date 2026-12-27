@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/OverflowFlagAtBounds.swift
++++ b/Sources/PropertyLawKit/Internal/OverflowFlagAtBounds.swift
+@@ -29,7 +29,7 @@
+         Self(
+             method: "multipliedReportingOverflow(by: ",
+             call: { $0.multipliedReportingOverflow(by: $1) },
+-            overflowsAtMax: { Value.max > 1 && ($0 > 1 || ($0 < 0 && $0 != -1)) },
++            overflowsAtMax: { ($0 > 1 || ($0 < 0 && $0 != -1)) },
+             overflowsAtMin: { Value.min < 0 && $0 != 0 && $0 != 1 }
+         )
+     }

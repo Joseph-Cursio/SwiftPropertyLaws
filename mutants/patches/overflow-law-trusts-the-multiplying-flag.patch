@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Public/FixedWidthIntegerLaws.swift
++++ b/Sources/PropertyLawKit/Public/FixedWidthIntegerLaws.swift
+@@ -182,7 +182,6 @@
+             return byOne.partialValue == lhs && byOne.overflow == false
+                 && byZero.partialValue == 0 && byZero.overflow == false
+                 && product == commuted
+-                && OverflowFlagAtBounds<Value>.multiplying.counterexample(for: rhs) == nil
+         },
+         formatCounterexample: { lhs, rhs, _ in
+             let byOne = lhs.multipliedReportingOverflow(by: 1)

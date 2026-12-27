@@ -96,7 +96,9 @@ private func checkAddingReportingOverflowConsistency<
         // masking `&+` is *defined* generically as `addingReportingOverflow`'s
         // partial value. These checks are independent of `&+`: adding zero is
         // exact and never overflows, and a wrapping add followed by a wrapping
-        // subtract of the same operand round-trips in two's complement.
+        // subtract of the same operand round-trips in two's complement. The
+        // flag is checked at `max` and `min`, where the sign of the other
+        // operand tells whether the sum overflows.
         property: { lhs, rhs in
             let identity = lhs.addingReportingOverflow(0)
             let (sum, _) = lhs.addingReportingOverflow(rhs)
@@ -104,6 +106,7 @@ private func checkAddingReportingOverflowConsistency<
             return identity.partialValue == lhs
                 && identity.overflow == false
                 && recovered == lhs
+                && OverflowFlagAtBounds<Value>.adding.counterexample(for: rhs) == nil
         },
         formatCounterexample: { lhs, rhs, _ in
             let identity = lhs.addingReportingOverflow(0)
@@ -112,6 +115,7 @@ private func checkAddingReportingOverflowConsistency<
             return "x = \(lhs), y = \(rhs); "
                 + "x.addingReportingOverflow(0) = \(identity), expected (\(lhs), false); "
                 + "(x &+ y) &- y = \(recovered), expected x"
+                + (OverflowFlagAtBounds<Value>.adding.counterexample(for: rhs).map { "; \($0)" } ?? "")
         }
     )
 }
@@ -129,7 +133,8 @@ private func checkSubtractingReportingOverflowConsistency<
         options: options,
         // Independent of the masking `&-` (which is defined via this method):
         // subtracting zero is the identity, subtracting self yields zero, and
-        // a wrapping subtract followed by a wrapping add round-trips.
+        // a wrapping subtract followed by a wrapping add round-trips. The flag
+        // is checked at `max` and `min` too.
         property: { lhs, rhs in
             let identity = lhs.subtractingReportingOverflow(0)
             let selfDiff = lhs.subtractingReportingOverflow(lhs)
@@ -138,6 +143,7 @@ private func checkSubtractingReportingOverflowConsistency<
             return identity.partialValue == lhs && identity.overflow == false
                 && selfDiff.partialValue == 0 && selfDiff.overflow == false
                 && recovered == lhs
+                && OverflowFlagAtBounds<Value>.subtracting.counterexample(for: rhs) == nil
         },
         formatCounterexample: { lhs, rhs, _ in
             let identity = lhs.subtractingReportingOverflow(0)
@@ -148,6 +154,7 @@ private func checkSubtractingReportingOverflowConsistency<
                 + "x.subtractingReportingOverflow(0) = \(identity), expected (\(lhs), false); "
                 + "x.subtractingReportingOverflow(x) = \(selfDiff), expected (0, false); "
                 + "(x &- y) &+ y = \(recovered), expected x"
+                + (OverflowFlagAtBounds<Value>.subtracting.counterexample(for: rhs).map { "; \($0)" } ?? "")
         }
     )
 }
@@ -165,7 +172,8 @@ private func checkMultipliedReportingOverflowConsistency<
         options: options,
         // Independent of the masking `&*` (which is defined via this method):
         // multiplying by one is the identity (no overflow), multiplying by
-        // zero is zero (no overflow), and the wrapping product commutes.
+        // zero is zero (no overflow), and the wrapping product commutes. The
+        // flag is checked at `max` and `min` too.
         property: { lhs, rhs in
             let byOne = lhs.multipliedReportingOverflow(by: 1)
             let byZero = lhs.multipliedReportingOverflow(by: 0)
@@ -174,6 +182,7 @@ private func checkMultipliedReportingOverflowConsistency<
             return byOne.partialValue == lhs && byOne.overflow == false
                 && byZero.partialValue == 0 && byZero.overflow == false
                 && product == commuted
+                && OverflowFlagAtBounds<Value>.multiplying.counterexample(for: rhs) == nil
         },
         formatCounterexample: { lhs, rhs, _ in
             let byOne = lhs.multipliedReportingOverflow(by: 1)
@@ -184,6 +193,7 @@ private func checkMultipliedReportingOverflowConsistency<
                 + "x.multipliedReportingOverflow(by: 1) = \(byOne), expected (\(lhs), false); "
                 + "x.multipliedReportingOverflow(by: 0) = \(byZero), expected (0, false); "
                 + "x &* y = \(product), y &* x = \(commuted)"
+                + (OverflowFlagAtBounds<Value>.multiplying.counterexample(for: rhs).map { "; \($0)" } ?? "")
         }
     )
 }

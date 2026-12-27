@@ -495,14 +495,16 @@ A value that isn't zero by its own account and has a negative exponent fails the
 | Protocol Law | Tier | Description |
 |---|---|---|
 | Bit-width matches type | Strict | `x.bitWidth == Self.bitWidth` |
-| Adding-reporting-overflow consistency | Strict | `x.addingReportingOverflow(y).partialValue == x &+ y` |
-| Subtracting-reporting-overflow consistency | Strict | `x.subtractingReportingOverflow(y).partialValue == x &- y` |
-| Multiplied-reporting-overflow consistency | Strict | `x.multipliedReportingOverflow(by: y).partialValue == x &* y` |
+| Adding-reporting-overflow consistency | Strict | Adding 0 changes nothing, and subtracting `y` again undoes adding it. The overflow flag is right for `Self.max` and `Self.min` plus `y` |
+| Subtracting-reporting-overflow consistency | Strict | Subtracting 0 changes nothing, `x - x` is 0, and adding `y` again undoes subtracting it. The overflow flag is right for `Self.max` and `Self.min` minus `y` |
+| Multiplied-reporting-overflow consistency | Strict | Multiplying by 1 and by 0 gives `x` and 0, and the order of the factors doesn't matter. The overflow flag is right for `Self.max` and `Self.min` times `y` |
 | Divided-reporting-overflow on div-by-zero | Strict | `x.dividedReportingOverflow(by: 0).overflow == true` |
 | Wrapping arithmetic does not trap | Strict | `x &+ y`, `x &- y`, `x &* y` always produce a value (no trap) |
 | Min/max bounds reachable | Strict | `Self.min <= x <= Self.max` |
 | Byte-swapped involution | Strict | `x.byteSwapped.byteSwapped == x` |
 | Nonzero-bit-count range | Strict | `0 ≤ x.nonzeroBitCount ≤ x.bitWidth` |
+
+Besides the generated `y`, the three overflow laws use 1, `Self.max` and `Self.min`, so they find a flag that is never set whatever the generator gives. A flag that is wrong only when the left operand is neither `Self.max` nor `Self.min` is missed, and so is the one of `Self.min` divided by -1.
 
 `FixedWidthInteger` is orthogonal to `SignedInteger` and `UnsignedInteger` — `Int32` conforms to both `FixedWidthInteger & SignedInteger`, `UInt` conforms to both `FixedWidthInteger & UnsignedInteger`. The discovery plugin emits both checks under most-specific dedupe (matching the `MutableCollection + RangeReplaceableCollection` sibling precedent). `nonzeroBitCount` is a FixedWidthInteger-only requirement; the corresponding law lives here rather than on `BinaryInteger`.
 

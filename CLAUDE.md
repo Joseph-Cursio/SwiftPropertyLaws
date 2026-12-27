@@ -4,6 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**The overflow laws notice a flag that is never set (2026-12-27, issue #192, unreleased).** An integer type whose sums, differences and products always said `overflow: false` passed the whole `FixedWidthInteger` check, because the flag was only looked at where nothing overflows. The three `…ReportingOverflowConsistency` laws now check it with `Self.max` and `Self.min` on the left too (`OverflowFlagAtBounds`). A type that passed can now fail, and the release notes must say so.
+
+What a later change must not undo:
+- **The expected flag comes from the right operand alone.** At a bound that is enough. The type's arithmetic, its `magnitude` or the partial value may be wrong too, and then the law would blame the flag. The first version asked for `magnitude`, and a type whose `magnitude` overflows at `min` stopped the test run.
+- **1, `max` and `min` are tried besides the generated operand.** A generator of zeros gives nothing that overflows. `max * max` leaves 1, which also shows a type that tells overflow by the sign of the result.
+- **A signed type of two bits must go on passing** (`TwoBitInteger`). It can't hold the literal `2`, and its `max * min` fits.
+
+Not covered: a flag that is wrong only when the left operand is neither `max` nor `min`, and the one of `min` divided by -1. A type whose method stops the process at `max` or `min`, instead of reporting overflow, now stops the test run.
+
+Tests: four in `PlantedBugIntegerDetectionTests` and three in `FixedWidthIntegerLawsTests`. Eight new mutants, all killed. 1,802 tests in all.
+
 **The `CaseIterable` check finds a case that `allCases` leaves out (2026-12-27, issue #186, unreleased).** `CaseIterable.exactlyOnce` only looked for a case listed twice, though its docs said it also caught a dropped one, and it didn't use its generator. It now fails on a value from the generator that isn't in `allCases`. A type that passed can now fail, and the release notes must say so. That includes one that leaves a case such as `unknown` out on purpose, and one whose `allCases` lists only some values of a case with an associated value.
 
 What a later change must not undo:

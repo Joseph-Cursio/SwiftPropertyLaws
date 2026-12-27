@@ -475,6 +475,70 @@
       "label": "CaseIterable.exactlyOnce passes an empty `allCases`."
     },
     {
+      "id": "overflow-law-trusts-the-adding-flag",
+      "patch": "patches/overflow-law-trusts-the-adding-flag.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aMissingOverflowFlagIsReported",
+      "label": "The adding law checks the flag only where nothing overflows, so a type that never reports overflow passes."
+    },
+    {
+      "id": "overflow-law-trusts-the-subtracting-flag",
+      "patch": "patches/overflow-law-trusts-the-subtracting-flag.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aMissingOverflowFlagIsReported",
+      "label": "The subtracting law checks the flag only where nothing overflows, so a type that never reports overflow passes."
+    },
+    {
+      "id": "overflow-law-trusts-the-multiplying-flag",
+      "patch": "patches/overflow-law-trusts-the-multiplying-flag.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aMissingOverflowFlagIsReported",
+      "label": "The multiplying law checks the flag only where nothing overflows, so a type that never reports overflow passes."
+    },
+    {
+      "id": "overflow-law-uses-the-generated-operand-only",
+      "patch": "patches/overflow-law-uses-the-generated-operand-only.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "theReportNamesTheMissingFlag",
+      "label": "The overflow laws no longer add 1, `max` and `min` to the generated operand, so a generator of zeros hides a missing flag."
+    },
+    {
+      "id": "overflow-law-skips-the-product-of-the-bounds",
+      "patch": "patches/overflow-law-skips-the-product-of-the-bounds.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "anOverflowThatKeepsTheSignIsNotMissed",
+      "label": "The overflow laws no longer combine the bounds with each other, so a type that tells overflow by the sign of a product can pass."
+    },
+    {
+      "id": "overflow-law-forgets-minus-one",
+      "patch": "patches/overflow-law-forgets-minus-one.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "theExpectedFlagsAreRight",
+      "label": "The multiplying law expects `max * -1` to overflow, so it reports every signed type whose generator gives -1."
+    },
+    {
+      "id": "overflow-law-forgets-the-two-bit-type",
+      "patch": "patches/overflow-law-forgets-the-two-bit-type.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aTwoBitIntegerPasses",
+      "label": "The multiplying law expects `max * min` to overflow in a signed type of two bits, where it fits."
+    },
+    {
+      "id": "overflow-law-trusts-the-magnitude",
+      "patch": "patches/overflow-law-trusts-the-magnitude.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aWrongMagnitudeIsNotBlamedOnTheFlags",
+      "label": "The multiplying law works out the expected flag with the type's `magnitude`, so a wrong `magnitude` is reported as a wrong flag."
+    },
+    {
       "id": "comparable-antisymmetry-never-counts",
       "patch": "patches/comparable-antisymmetry-never-counts.patch",
       "shape": "rare-antecedent",

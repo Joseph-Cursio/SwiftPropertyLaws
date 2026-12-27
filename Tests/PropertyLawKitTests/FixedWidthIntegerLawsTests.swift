@@ -85,4 +85,44 @@ struct FixedWidthIntegerLawsTests {
             "FixedWidthInteger.nonzeroBitCountRange",
         ])
     }
+
+    private func passesOwnLaws<Value: FixedWidthInteger & Sendable>(_: Value.Type) async throws -> Bool {
+        let results = try await checkFixedWidthIntegerPropertyLaws(
+            using: Gen<UInt64>.uint64().map { Value(truncatingIfNeeded: $0) }, laws: .ownOnly
+        )
+        return results.allSatisfy { $0.outcome == .passed }
+    }
+
+    /// The overflow laws work out for themselves when `max` and `min` overflow.
+    /// The values here come from the type's whole range.
+    @Test func everyStandardIntegerPasses() async throws {
+        #expect(try await passesOwnLaws(Int8.self))
+        #expect(try await passesOwnLaws(Int16.self))
+        #expect(try await passesOwnLaws(Int32.self))
+        #expect(try await passesOwnLaws(Int64.self))
+        #expect(try await passesOwnLaws(Int.self))
+        #expect(try await passesOwnLaws(UInt8.self))
+        #expect(try await passesOwnLaws(UInt16.self))
+        #expect(try await passesOwnLaws(UInt32.self))
+        #expect(try await passesOwnLaws(UInt64.self))
+        #expect(try await passesOwnLaws(UInt.self))
+    }
+
+    @Test func aTwoBitIntegerPasses() async throws {
+        #expect(try await passesOwnLaws(TwoBitInteger.self))
+    }
+
+    /// Every operand of the two 8-bit types.
+    @Test func theExpectedFlagsAreRight() {
+        for operand in Int8.min ... Int8.max {
+            #expect(OverflowFlagAtBounds<Int8>.adding.counterexample(for: operand) == nil)
+            #expect(OverflowFlagAtBounds<Int8>.subtracting.counterexample(for: operand) == nil)
+            #expect(OverflowFlagAtBounds<Int8>.multiplying.counterexample(for: operand) == nil)
+        }
+        for operand in UInt8.min ... UInt8.max {
+            #expect(OverflowFlagAtBounds<UInt8>.adding.counterexample(for: operand) == nil)
+            #expect(OverflowFlagAtBounds<UInt8>.subtracting.counterexample(for: operand) == nil)
+            #expect(OverflowFlagAtBounds<UInt8>.multiplying.counterexample(for: operand) == nil)
+        }
+    }
 }

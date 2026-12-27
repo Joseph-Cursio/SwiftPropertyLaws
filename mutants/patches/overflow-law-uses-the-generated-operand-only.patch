@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawKit/Internal/OverflowFlagAtBounds.swift
++++ b/Sources/PropertyLawKit/Internal/OverflowFlagAtBounds.swift
+@@ -44,7 +44,7 @@
+     func counterexample(for operand: Value) -> String? {
+         let bounds = [("max", Value.max, overflowsAtMax), ("min", Value.min, overflowsAtMin)]
+         for (name, bound, overflows) in bounds {
+-            for rhs in [operand, 1, Value.max, Value.min] {
++            for rhs in [operand] {
+                 let expected = overflows(rhs)
+                 if call(bound, rhs).overflow != expected {
+                     return "Self.\(name).\(method)\(rhs)).overflow = \(!expected), expected \(expected)"

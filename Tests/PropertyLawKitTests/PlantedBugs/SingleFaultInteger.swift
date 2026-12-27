@@ -19,6 +19,17 @@ protocol IntegerFault: Sendable {
     static var subtractingZeroOverflows: Bool { get }
     /// `x.multipliedReportingOverflow(by: 1)` reports overflow for a nonzero `x`.
     static var multiplyingByOneOverflows: Bool { get }
+    /// `addingReportingOverflow` never reports overflow.
+    static var addingNeverOverflows: Bool { get }
+    /// `subtractingReportingOverflow` never reports overflow.
+    static var subtractingNeverOverflows: Bool { get }
+    /// `multipliedReportingOverflow` never reports overflow.
+    static var multiplyingNeverOverflows: Bool { get }
+    /// `multipliedReportingOverflow` compares the sign of the result with the
+    /// expected one, so it misses an overflow that keeps the sign.
+    static var multiplyingLooksAtTheSign: Bool { get }
+    /// `magnitude` is 0 for every value.
+    static var magnitudeIsZero: Bool { get }
     /// `min.subtractingReportingOverflow(1)` saturates at `min`, so
     /// `min &- 1 != max` while `max &+ 1 == min` still holds.
     static var minMinusOneSaturates: Bool { get }
@@ -32,6 +43,16 @@ enum AddingZeroOverflows: IntegerFault { static var addingZeroOverflows: Bool { 
 enum SubtractingZeroOverflows: IntegerFault { static var subtractingZeroOverflows: Bool { true } }
 
 enum MultiplyingByOneOverflows: IntegerFault { static var multiplyingByOneOverflows: Bool { true } }
+
+enum AddingNeverOverflows: IntegerFault { static var addingNeverOverflows: Bool { true } }
+
+enum SubtractingNeverOverflows: IntegerFault { static var subtractingNeverOverflows: Bool { true } }
+
+enum MultiplyingNeverOverflows: IntegerFault { static var multiplyingNeverOverflows: Bool { true } }
+
+enum MultiplyingLooksAtTheSign: IntegerFault { static var multiplyingLooksAtTheSign: Bool { true } }
+
+enum MagnitudeIsZero: IntegerFault { static var magnitudeIsZero: Bool { true } }
 
 enum MinMinusOneSaturates: IntegerFault { static var minMinusOneSaturates: Bool { true } }
 
@@ -76,7 +97,7 @@ struct SingleFaultInteger<Fault: IntegerFault>: FixedWidthInteger, SignedInteger
     var leadingZeroBitCount: Int { value.leadingZeroBitCount }
     var nonzeroBitCount: Int { value.nonzeroBitCount }
     var words: Int32.Words { value.words }
-    var magnitude: UInt32 { value.magnitude }
+    var magnitude: UInt32 { Fault.magnitudeIsZero ? 0 : value.magnitude }
     var byteSwapped: Self { Self(value: value.byteSwapped) }
     var description: String { "\(Fault.self)(\(value))" }
 
@@ -97,7 +118,7 @@ struct SingleFaultInteger<Fault: IntegerFault>: FixedWidthInteger, SignedInteger
     func addingReportingOverflow(_ rhs: Self) -> (partialValue: Self, overflow: Bool) {
         let pair = value.addingReportingOverflow(rhs.value)
         let overflow = pair.overflow || (Fault.addingZeroOverflows && rhs.value == 0 && value != 0)
-        return (Self(value: pair.partialValue), overflow)
+        return (Self(value: pair.partialValue), overflow && !Fault.addingNeverOverflows)
     }
     func subtractingReportingOverflow(_ rhs: Self) -> (partialValue: Self, overflow: Bool) {
         if Fault.minMinusOneSaturates, value == Int32.min, rhs.value == 1 {
@@ -105,12 +126,16 @@ struct SingleFaultInteger<Fault: IntegerFault>: FixedWidthInteger, SignedInteger
         }
         let pair = value.subtractingReportingOverflow(rhs.value)
         let overflow = pair.overflow || (Fault.subtractingZeroOverflows && rhs.value == 0 && value != 0)
-        return (Self(value: pair.partialValue), overflow)
+        return (Self(value: pair.partialValue), overflow && !Fault.subtractingNeverOverflows)
     }
     func multipliedReportingOverflow(by rhs: Self) -> (partialValue: Self, overflow: Bool) {
         let pair = value.multipliedReportingOverflow(by: rhs.value)
+        if Fault.multiplyingLooksAtTheSign {
+            let sign = value.signum() * rhs.value.signum()
+            return (Self(value: pair.partialValue), pair.partialValue.signum() * sign < 0)
+        }
         let overflow = pair.overflow || (Fault.multiplyingByOneOverflows && rhs.value == 1 && value != 0)
-        return (Self(value: pair.partialValue), overflow)
+        return (Self(value: pair.partialValue), overflow && !Fault.multiplyingNeverOverflows)
     }
     func dividedReportingOverflow(by rhs: Self) -> (partialValue: Self, overflow: Bool) {
         let pair = value.dividedReportingOverflow(by: rhs.value)
@@ -171,6 +196,11 @@ extension IntegerFault {
     static var addingZeroOverflows: Bool { false }
     static var subtractingZeroOverflows: Bool { false }
     static var multiplyingByOneOverflows: Bool { false }
+    static var addingNeverOverflows: Bool { false }
+    static var subtractingNeverOverflows: Bool { false }
+    static var multiplyingNeverOverflows: Bool { false }
+    static var multiplyingLooksAtTheSign: Bool { false }
+    static var magnitudeIsZero: Bool { false }
     static var minMinusOneSaturates: Bool { false }
     static var remainderOffByOne: Bool { false }
 }

@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawKit/Public/FixedWidthIntegerLaws.swift
++++ b/Sources/PropertyLawKit/Public/FixedWidthIntegerLaws.swift
+@@ -143,7 +143,6 @@
+             return identity.partialValue == lhs && identity.overflow == false
+                 && selfDiff.partialValue == 0 && selfDiff.overflow == false
+                 && recovered == lhs
+-                && OverflowFlagAtBounds<Value>.subtracting.counterexample(for: rhs) == nil
+         },
+         formatCounterexample: { lhs, rhs, _ in
+             let identity = lhs.subtractingReportingOverflow(0)
