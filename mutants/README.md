@@ -30,6 +30,10 @@ Requires a clean working tree.
 | `equatable-symmetry-always-holds` | law-detection | killed | `detectsSymmetryOnlyEquality` |
 | `comparable-irreflexivity-always-holds` | law-detection | killed | `detectsNonStrictLessThan` |
 | `comparable-irreflexivity-stated-as-reflexive-lte` | law-detection | killed | `irreflexivityHoldsForNaN` |
+| `integer-law-converts-a-zero-that-denies-it` | law-detection | killed | `aZeroThatSaysItIsNotZeroIsReported` |
+| `integer-report-converts-a-zero-that-denies-it` | law-detection | killed | `aZeroThatSaysItIsNotZeroIsReported` |
+| `integer-law-fails-an-honest-zero` | law-detection | killed | `theIntegersNextToZeroPassForDouble` |
+| `integer-law-takes-one-for-a-fraction` | law-detection | killed | `theIntegersNextToZeroPassForDouble` |
 | `product-orders-row-major` | enumeration-machinery | killed | `productWalkMatchesABruteForceSummedSizeOrdering` |
 | `prefix-forgets-full-count` | enumeration-machinery | killed | `prefixTruncatesButRemembersTheFullSpace` |
 | `walk-does-not-stop-at-first-failure` | enumeration-machinery | killed | `aWalkStopsAtTheFirstFailure` |
@@ -228,6 +232,11 @@ does not blind the law but **restates** it, as `x <= x`. That spelling is
 equivalent whenever `<=` is derived from `<`, so it still catches the planted
 violator — and still breaks the law, because NaN's `<=` is IEEE-754's and false,
 so it fails every `Double`. Only a test over NaN tells the two spellings apart.
+
+**Four `law-detection` mutants guard `BinaryFloatingPoint.convertingFromIntegerExactness`.**
+Two bring back a call to `Int(exactly:)` that stops the process, once in the law and once
+in its report. Their test runs in a process of its own. The other two make the guard
+against that call too wide, so that it fails `Double`.
 
 **The `enumeration-machinery` shape is different, and deliberately so.** A law
 mutant asks *does the suite still catch this bug?* A machinery mutant asks *does

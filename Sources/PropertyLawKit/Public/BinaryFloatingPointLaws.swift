@@ -143,17 +143,28 @@ private func checkConvertingFromIntegerExactness<
             sample: { rng in Int.random(in: -1_024...1_024, using: &rng) },
             property: { source in
                 guard let asValue = Value(exactly: source) else { return true }
-                guard let roundTripped = Int(exactly: asValue) else { return false }
-                return roundTripped == source
+                return !saysItIsAFraction(asValue) && Int(exactly: asValue) == source
             },
             formatCounterexample: { source, _ in
-                if let asValue = Value(exactly: source) {
-                    let roundTripped = Int(exactly: asValue)
-                    return "n = \(source); Value(exactly:) = \(asValue); "
-                        + "Int(exactly:) = \(String(describing: roundTripped))"
+                guard let asValue = Value(exactly: source) else {
+                    return "n = \(source); Value(exactly:) returned nil (skipped)"
                 }
-                return "n = \(source); Value(exactly:) returned nil (skipped)"
+                let conversion = "n = \(source); Value(exactly:) = \(asValue); "
+                if saysItIsAFraction(asValue) {
+                    return conversion + "its isZero is false and its exponent is \(asValue.exponent). "
+                        + "Only a fraction has both, so Int(exactly:) was not called"
+                }
+                return conversion + "Int(exactly:) = \(String(describing: Int(exactly: asValue)))"
             }
         )
     )
+}
+
+/// Whether `value` says that it lies between -1 and 1 and isn't zero, so that it is no integer.
+///
+/// `Int(exactly:)` must not be asked about such a value. A zero whose `isZero` is wrongly false is
+/// one, and its exponent is `Int.min`. The standard library subtracts from that exponent, and the
+/// overflow stops the process before any law is reported.
+private func saysItIsAFraction<Value: BinaryFloatingPoint>(_ value: Value) -> Bool {
+    !value.isZero && value.exponent < 0
 }

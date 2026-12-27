@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift b/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
+index e114547..8dfb32b 100644
+--- a/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
++++ b/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
+@@ -166,5 +166,5 @@ private func checkConvertingFromIntegerExactness<
+ /// one, and its exponent is `Int.min`. The standard library subtracts from that exponent, and the
+ /// overflow stops the process before any law is reported.
+ private func saysItIsAFraction<Value: BinaryFloatingPoint>(_ value: Value) -> Bool {
+-    !value.isZero && value.exponent < 0
++    value.exponent < 0
+ }

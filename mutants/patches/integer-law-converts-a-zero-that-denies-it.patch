@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift b/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
+index e114547..4922c8f 100644
+--- a/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
++++ b/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
+@@ -143,7 +143,7 @@ private func checkConvertingFromIntegerExactness<
+             sample: { rng in Int.random(in: -1_024...1_024, using: &rng) },
+             property: { source in
+                 guard let asValue = Value(exactly: source) else { return true }
+-                return !saysItIsAFraction(asValue) && Int(exactly: asValue) == source
++                return Int(exactly: asValue) == source
+             },
+             formatCounterexample: { source, _ in
+                 guard let asValue = Value(exactly: source) else {

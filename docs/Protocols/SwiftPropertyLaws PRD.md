@@ -480,6 +480,8 @@ The five NaN-domain laws are gated on `LawCheckOptions.allowNaN`. Default `false
 
 `x.binade` carries the sign of `x` in stdlib, and `binade.nextUp` returns the next *representable value* (not the next binade). The membership law uses `2·|binade|` as the upper bound and compares magnitudes so the law holds for negative samples. `allowNaN` propagates to the inherited FloatingPoint suite.
 
+A value that isn't zero by its own account and has a negative exponent fails the integer law without a call to `Int(exactly:)`. A zero whose `isZero` is false is such a value, and the call would stop the process.
+
 #### `FixedWidthInteger` (extends `BinaryInteger` protocol laws)
 
 | Protocol Law | Tier | Description |

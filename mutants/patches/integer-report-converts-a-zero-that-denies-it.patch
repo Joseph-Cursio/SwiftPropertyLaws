@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift b/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
+index e114547..3b42e4e 100644
+--- a/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
++++ b/Sources/PropertyLawKit/Public/BinaryFloatingPointLaws.swift
+@@ -150,7 +150,7 @@ private func checkConvertingFromIntegerExactness<
+                     return "n = \(source); Value(exactly:) returned nil (skipped)"
+                 }
+                 let conversion = "n = \(source); Value(exactly:) = \(asValue); "
+-                if saysItIsAFraction(asValue) {
++                if false {
+                     return conversion + "its isZero is false and its exponent is \(asValue.exponent). "
+                         + "Only a fraction has both, so Int(exactly:) was not called"
+                 }

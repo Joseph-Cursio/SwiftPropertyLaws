@@ -4,6 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A zero whose `isZero` is false no longer stops the test run (2026-12-26, unreleased).** `BinaryFloatingPoint.convertingFromIntegerExactness` asked `Int(exactly:)` about it. The standard library then subtracts from the zero's exponent, which is `Int.min`, and the overflow stops the process. The planted `BrokenFloat` makes such a zero of -1, so about one run of its test in 2,049 crashed. The law now fails that value without the conversion.
+
+What a later change must not undo:
+- **The law and its report both ask `saysItIsAFraction` before `Int(exactly:)`.** The report repeats the conversion, so a guard in the law alone still crashes.
+- **The guard asks for an `isZero` that is false and an exponent below 0.** Only a fraction has both, so no correct type's verdict changes. An honest zero has the exponent too.
+
+Not covered: a type whose `significandBitPattern` is wrong in its high bits can still stop the process. A guard would have to copy the standard library's conversion.
+
+Tests: three in `PlantedBugFloatingPointDetectionTests`, one of them in a process of its own. Four new mutants, all killed. 1,731 tests in all.
+
 **`DefensiveCopy.copyEqualsSource`: a copy equals its source (2026-12-26, issue #194, unreleased).** A copy method that returned an empty object passed both laws, because nothing compared the copy with its source. The new law is Strict and copies a fresh object and a changed one. A class that passed before can now fail, and the release notes must say so.
 
 What a later change must not undo:

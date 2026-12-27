@@ -235,6 +235,38 @@
       "label": "Comparable.irreflexivity restated as `x <= x`. Equivalent whenever `<=` is derived from `<`, so it still catches the planted violator \u2014 but NaN's `<=` is IEEE-754's and false, so it fails every Double."
     },
     {
+      "id": "integer-law-converts-a-zero-that-denies-it",
+      "patch": "patches/integer-law-converts-a-zero-that-denies-it.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aZeroThatSaysItIsNotZeroIsReported",
+      "label": "The law asks `Int(exactly:)` about a zero whose `isZero` is false, and the standard library stops the process."
+    },
+    {
+      "id": "integer-report-converts-a-zero-that-denies-it",
+      "patch": "patches/integer-report-converts-a-zero-that-denies-it.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "aZeroThatSaysItIsNotZeroIsReported",
+      "label": "The law fails such a zero, but its report asks `Int(exactly:)` about it and stops the process."
+    },
+    {
+      "id": "integer-law-fails-an-honest-zero",
+      "patch": "patches/integer-law-fails-an-honest-zero.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "theIntegersNextToZeroPassForDouble",
+      "label": "The guard looks at the exponent only, so the law fails for `Double` when it draws 0."
+    },
+    {
+      "id": "integer-law-takes-one-for-a-fraction",
+      "patch": "patches/integer-law-takes-one-for-a-fraction.patch",
+      "shape": "law-detection",
+      "expected": "killed",
+      "test": "theIntegersNextToZeroPassForDouble",
+      "label": "The guard takes an exponent of 0 for a fraction's, so the law fails for `Double` when it draws 1 or -1."
+    },
+    {
       "id": "comparable-antisymmetry-never-counts",
       "patch": "patches/comparable-antisymmetry-never-counts.patch",
       "shape": "rare-antecedent",
