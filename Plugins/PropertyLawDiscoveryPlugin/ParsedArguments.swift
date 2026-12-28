@@ -100,7 +100,7 @@ struct ParsedArguments: Equatable {
         from rest: inout IndexingIterator<ArraySlice<String>>
     ) throws -> String {
         guard let value = rest.next() else {
-            throw PluginError.missingFlag(flag)
+            throw PluginError.missingValue(flag)
         }
         return value
     }

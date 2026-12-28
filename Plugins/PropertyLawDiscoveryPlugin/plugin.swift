@@ -45,19 +45,22 @@ struct PropertyLawDiscoveryPlugin: CommandPlugin {
             sourceFiles: sourceFiles,
             contextFiles: dependencySourceFilePaths(of: resolvedTarget)
         )
-        let status: Int32 = try await withCheckedThrowingContinuation { continuation in
-            process.terminationHandler = { proc in
-                continuation.resume(returning: proc.terminationStatus)
-            }
-            do {
-                try process.run()
-            } catch {
-                continuation.resume(throwing: error)
-            }
-        }
-        if status != 0 {
-            throw PluginError.toolFailed(status: status)
-        }
+        // What the tool writes here is passed on once it has ended. If that is
+        // an error, it becomes the plugin's own, so it is printed only once.
+        let errorPipe = Pipe()
+        process.standardError = errorPipe
+        try process.run()
+        let errorOutput = errorPipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+
+        let failure = PluginError(
+            toolStatus: process.terminationStatus,
+            crashed: process.terminationReason == .uncaughtSignal,
+            errorOutput: String(decoding: errorOutput, as: UTF8.self)
+        )
+        if let failure, case .toolStopped = failure { throw failure }
+        FileHandle.standardError.write(errorOutput)
+        if let failure { throw failure }
     }
 
     /// Default output: `Tests/<Target>Tests/PropertyLawTests.generated.swift`.

@@ -55,9 +55,10 @@ struct PluginArgumentsTests {
     /// name itself in the error.
     @Test(arguments: ["--target", "--output", "--scaffold-out", "--extra-import", "--advisory-min"])
     func aValueFlagAsTheLastArgumentThrows(flag: String) {
-        #expect(throws: PluginError.missingFlag(flag)) {
+        #expect(throws: PluginError.missingValue(flag)) {
             _ = try ParsedArguments(arguments: ["discover", "--target", "MyModule", flag])
         }
+        #expect(PluginError.missingValue(flag).description == "missing value for \(flag)")
     }
 
     // MARK: - The argv handed to the tool

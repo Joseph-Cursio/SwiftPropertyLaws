@@ -1,0 +1,11 @@
+--- a/Plugins/PropertyLawDiscoveryPlugin/PluginError.swift
++++ b/Plugins/PropertyLawDiscoveryPlugin/PluginError.swift
+@@ -20,7 +20,7 @@
+     ///   - errorOutput: all that it wrote to standard error.
+     init?(toolStatus: Int32, crashed: Bool, errorOutput: String) {
+         let prefix = "error: "
+-        if crashed {
++        if crashed, toolStatus == 0 {
+             self = .toolCrashed(signal: toolStatus)
+         } else if toolStatus == 0 {
+             return nil

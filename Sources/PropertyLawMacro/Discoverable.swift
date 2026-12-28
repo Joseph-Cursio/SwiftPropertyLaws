@@ -7,7 +7,8 @@
 /// same scope have inverse signatures, the suggester emits a HIGH-
 /// confidence round-trip suggestion to stderr even when the function
 /// names aren't in the curated naming-pair table. The attribute is a
-/// no-op at runtime — the macro emits no peer declarations.
+/// no-op at runtime — the macro emits no peer declarations. It works on a
+/// function in a type and on one outside any type.
 ///
 /// ```swift
 /// struct Codec {
@@ -23,7 +24,7 @@
 /// and surfaces the pair, even though `toBytes` / `fromBytes` aren't in
 /// the encode/decode-style naming table. Output goes to stderr only;
 /// the generated file is unchanged (preserves regeneration-as-diff).
-@attached(peer, names: arbitrary)
+@attached(peer)
 // swiftlint:disable:next unused_declaration - public macro; clients apply it as an attribute
 public macro Discoverable(group: String? = nil) = #externalMacro(
     module: "PropertyLawMacroImpl",

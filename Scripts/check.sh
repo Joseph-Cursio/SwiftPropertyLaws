@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 #
-# The checks to pass before a merge: SwiftLint, a build of every target, the unit tests, the specs, unused imports and
-# SwiftLint's other analyzer rules. Of these, GitHub's job runs only the build, the tests and the specs. It also builds
-# for the other platforms, which this doesn't: .github/scripts/build-platform.sh does. That job runs only when it is
-# started by hand (.github/workflows/ci.yml).
+# The checks to pass before a merge: SwiftLint, a build from scratch, the unit tests, the specs, unused imports,
+# SwiftLint's other analyzer rules, and the two library products built for iOS, tvOS, watchOS and visionOS.
+#
+# GitHub's workflow repeats the builds, the tests and the specs, but only when it is started by hand. Its Xcode is older
+# than the local one, so it is the only check of the code behind `#if compiler(>=6.3)`'s `#else`.
 #
 # Every step runs, whatever the ones before it found, but those that need the build are left out if it fails. It exits
 # with 1 if any step failed. Each step's output is kept in .build/check-logs.
+#
+# Usage: Scripts/check.sh
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
@@ -17,6 +20,9 @@ if [ ! -f ../SwiftLintConfig/.swiftlint.yml ]; then
     echo "  git clone https://github.com/Joseph-Cursio/SwiftLintConfig.git ../SwiftLintConfig" >&2
     exit 2
 fi
+swift --version 2>&1 | head -n 1
+echo "Cleaning."
+swift package clean || exit 2
 logs="$PWD/.build/check-logs"
 rm -rf "$logs"
 mkdir -p "$logs"
@@ -42,7 +48,7 @@ step() {
 }
 
 # The analyzer reads each file's compile command from the build's log, and a build prints one only for the files it
-# compiles. So every Swift file is marked as changed first. The dependencies aren't built again.
+# compiles. So every Swift file is marked as changed first, in case cleaning left any of them built.
 build() {
     git ls-files -z --cached --others --exclude-standard -- '*.swift' | xargs -0 touch -c
     swift build --build-tests -v --disable-experimental-prebuilts
@@ -94,6 +100,9 @@ if step 'build' build; then
     step 'unused imports' unused_imports
     step 'analyzer rules' analyzer_rules
 fi
+for platform in iOS tvOS watchOS visionOS; do
+    step "$platform build" .github/scripts/build-platform.sh "$platform"
+done
 
 if [ ${#failed[@]} -gt 0 ]; then
     echo "Failed: $(IFS=,; echo "${failed[*]}" | sed 's/,/, /g')"
