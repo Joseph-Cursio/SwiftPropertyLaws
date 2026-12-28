@@ -294,4 +294,25 @@ struct ToolRunTests {
         #expect(atMedium.standardError.contains("Codec.unwrap(_:) and Codec.wrap(_:)"))
         #expect(atMedium.standardError.contains("\n        confidence: medium\n"))
     }
+
+    /// The module's name reaches the generated file, and the summary keeps the
+    /// target's (issue #134).
+    @Test func theModuleIsImportedByItsOwnName() throws {
+        let fixture = try Fixture(files: ["Price.swift": "struct Price: Equatable { var cents: Int }"])
+        defer { fixture.remove() }
+        let captured = CapturedOutput()
+        let outputPath = fixture.path("Out.generated.swift")
+        try PropertyLawDiscoveryTool.run(
+            arguments: [
+                "--target", "my-lib",
+                "--module", "my_lib",
+                "--output", outputPath,
+                "--source-files", fixture.path("Price.swift"),
+            ],
+            output: captured.output
+        )
+        let written = try String(contentsOfFile: outputPath, encoding: .utf8)
+        #expect(written.contains("\n@testable import my_lib\n"))
+        #expect(captured.standardOutput.contains("  target: my-lib\n"))
+    }
 }

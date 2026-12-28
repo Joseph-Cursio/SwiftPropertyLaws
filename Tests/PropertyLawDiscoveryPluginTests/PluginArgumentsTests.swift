@@ -90,13 +90,15 @@ struct PluginArgumentsTests {
             "--extra-import", "B",
         ])
         let arguments = parsed.toolArguments(
-            target: "MyModule",
+            target: "my-lib",
+            moduleName: "my_lib",
             outputPath: "/tmp/out.swift",
             sourceFiles: ["/a.swift", "/b.swift"],
             contextFiles: ["Dep=/dep.swift"]
         )
         #expect(arguments == [
-            "--target", "MyModule",
+            "--target", "my-lib",
+            "--module", "my_lib",
             "--output", "/tmp/out.swift",
             "--scaffold-out", "/tmp/scaffold.swift",
             "--extra-import", "A",
@@ -113,11 +115,12 @@ struct PluginArgumentsTests {
     @Test func unsetFlagsAreNotForwarded() throws {
         let parsed = try ParsedArguments(arguments: ["discover"])
         let arguments = parsed.toolArguments(
-            target: "MyModule", outputPath: "/tmp/out.swift",
+            target: "MyModule", moduleName: "MyModule", outputPath: "/tmp/out.swift",
             sourceFiles: ["/a.swift"], contextFiles: []
         )
         #expect(arguments == [
-            "--target", "MyModule", "--output", "/tmp/out.swift", "--source-files", "/a.swift"
+            "--target", "MyModule", "--module", "MyModule", "--output", "/tmp/out.swift",
+            "--source-files", "/a.swift",
         ])
     }
 
@@ -133,12 +136,14 @@ struct PluginArgumentsTests {
             "--advisory", "--advisory-min", "low",
         ])
         let invocation = try ToolInvocation(arguments: parsed.toolArguments(
-            target: "MyModule",
+            target: "my-lib",
+            moduleName: "my_lib",
             outputPath: "/tmp/out.swift",
             sourceFiles: ["/a.swift", "/b.swift"],
             contextFiles: ["Dep=/dep.swift"]
         ))
-        #expect(invocation.target == "MyModule")
+        #expect(invocation.target == "my-lib")
+        #expect(invocation.moduleName == "my_lib")
         #expect(invocation.outputPath == "/tmp/out.swift")
         #expect(invocation.scaffoldOutputPath == "/tmp/scaffold.swift")
         #expect(invocation.extraImports == ["PropertyLawSyntax", "OtherModule"])
@@ -151,7 +156,7 @@ struct PluginArgumentsTests {
     // MARK: - Parity with the tool's flags
 
     /// The tool flags the plugin fills in itself, from the `PluginContext`.
-    static let suppliedByThePlugin: [ToolFlag] = [.sourceFiles, .contextFiles]
+    static let suppliedByThePlugin: [ToolFlag] = [.module, .sourceFiles, .contextFiles]
 
     /// Every other flag the tool takes must be one a user can give the plugin,
     /// and must reach the tool.
@@ -165,7 +170,7 @@ struct PluginArgumentsTests {
     func everyFlagAUserGivesTheToolPassesThroughThePlugin(flag: ToolFlag) throws {
         let parsed = try parsedAsAUserWouldPass(flag)
         let arguments = parsed.toolArguments(
-            target: "MyModule", outputPath: "/tmp/out.swift", sourceFiles: [], contextFiles: []
+            target: "MyModule", moduleName: "MyModule", outputPath: "/tmp/out.swift", sourceFiles: [], contextFiles: []
         )
         #expect(arguments.contains(flag.rawValue))
     }

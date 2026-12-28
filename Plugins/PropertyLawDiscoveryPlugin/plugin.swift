@@ -41,6 +41,7 @@ struct PropertyLawDiscoveryPlugin: CommandPlugin {
         // with its dependencies as context.
         process.arguments = parsed.toolArguments(
             target: target,
+            moduleName: moduleName(of: resolvedTarget),
             outputPath: outputPath,
             sourceFiles: sourceFiles,
             contextFiles: dependencySourceFilePaths(of: resolvedTarget)
@@ -113,7 +114,13 @@ struct PropertyLawDiscoveryPlugin: CommandPlugin {
     /// the emitter naming a foreign type it never imported — the same defect
     /// the `@testable import <Target>` line was added to fix, one module over.
     private func attributed(_ target: Target) -> [String] {
-        sourceFilePaths(in: target).map { "\(target.name)=\($0)" }
+        sourceFilePaths(in: target).map { "\(moduleName(of: target))=\($0)" }
+    }
+
+    /// The name to `import` the target by. SwiftPM turns what Swift doesn't
+    /// allow in one into `_`, so a target `my-lib` is the module `my_lib`.
+    private func moduleName(of target: Target) -> String {
+        (target as? SourceModuleTarget)?.moduleName ?? target.name
     }
 
     private func sourceFilePaths(in target: Target) -> [String] {

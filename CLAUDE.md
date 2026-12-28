@@ -4,6 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A generated file imports the module's name, not the target's (2026-12-28, issue #134, unreleased).** For a target `my-lib` the discovery plugin wrote `@testable import my-lib`, which isn't Swift, so the file never compiled. SwiftPM builds that target as the module `my_lib`. The plugin now passes that name to the tool, in a new flag `--module`, and uses it for the modules that the target depends on as well.
+
+What a later change must not undo:
+- **The header keeps the target's name.** `Re-run: … --target my-lib` takes that one, and so do the default output path and the summary.
+- **The name comes from SwiftPM (`SourceModuleTarget.moduleName`),** and the tool doesn't work it out for itself. Called by hand without `--module`, it takes the target's name.
+
+Not covered: a name with an accented letter (`Größe`) reaches the file with the letter split in two, and Swift doesn't find the module. A target named after a Swift keyword, such as `default`, needs backticks in the import. For a target with a space in its name the import is right, but the `Re-run:` line needs quotes. All three were so before.
+
+Tests: `importsTheModuleNotTheTarget`, `theModuleIsImportedOnce`, `theModuleIsImportedByItsOwnName`, and the plugin's own argument tests. No test runs `plugin.swift`, so both names were checked in a demo package whose targets have hyphens. Three mutants in a new `module-name` shape and one regenerated, all killed. 1,856 tests in all.
+
 **A flag is no longer taken for another flag's value (2026-12-27, unreleased).** `discover --target Demo --output --advisory` wrote a file called `--advisory` and showed no advice. It now says `missing value for --output`. The plugin and the tool both refuse a value that starts with `--`.
 
 What a later change must not undo:

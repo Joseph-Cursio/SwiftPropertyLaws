@@ -54,6 +54,7 @@ enum PropertyLawDiscoveryTool {
         let generated = GeneratedFileEmitter.emit(
             target: invocation.target,
             map: map,
+            moduleName: invocation.moduleName,
             suppressions: suppressions,
             extraImports: invocation.extraImports
         )
@@ -108,6 +109,9 @@ enum PropertyLawDiscoveryTool {
 
         Options:
             --target <name>           Required. The target whose conformances to scan.
+            --module <name>           Optional. The name to import the target by, if it
+                                      is another one: `my_lib` for a target `my-lib`.
+                                      The plugin always passes it.
             --output <path>           Required. Path to the generated file.
             --scaffold-out <path>     Optional. Write best-effort gen() stubs for
                                       partially-derivable types (with <#...#>

@@ -1,11 +1,11 @@
 --- a/Sources/PropertyLawDiscoveryTool/ToolInvocation.swift
 +++ b/Sources/PropertyLawDiscoveryTool/ToolInvocation.swift
-@@ -50,7 +50,7 @@
+@@ -54,7 +54,7 @@
  
      private init(builder: Builder) throws {
-         guard let targetValue = builder.target else {
+         guard let targetValue = builder.values[.target] else {
 -            throw InvocationError.missingFlag("--target")
 +            throw InvocationError.missingValue("--target")
          }
-         guard let outputValue = builder.outputPath else {
+         guard let outputValue = builder.values[.output] else {
              throw InvocationError.missingFlag("--output")

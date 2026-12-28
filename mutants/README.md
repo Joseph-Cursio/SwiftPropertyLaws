@@ -337,6 +337,9 @@ Requires a clean working tree.
 | `tool-calls-a-missing-flag-a-missing-value` | command-errors | killed | `missingTargetThrows` |
 | `plugin-takes-a-flag-for-a-value` | command-errors | killed | `aValueFlagBeforeAnotherFlagThrows` |
 | `tool-takes-a-flag-for-a-value` | command-errors | killed | `aValueFlagBeforeAnotherFlagThrows` |
+| `generated-file-imports-the-target-name` | module-name | killed | `importsTheModuleNotTheTarget` |
+| `tool-loses-the-module-name` | module-name | killed | `theModuleIsImportedByItsOwnName` |
+| `plugin-passes-the-target-as-the-module` | module-name | killed | `toolArgumentsPutThePathListsLast` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -698,3 +701,7 @@ write is the same. The error on something that isn't a type names another macro.
 **`command-errors` guards what the discovery command says when it can't do its work**
 (issues #157 and #162). One of its mutants makes a failed run look like one that worked.
 The others hide what went wrong, name the wrong mistake, or miss one.
+
+**`module-name` guards the name that a generated file imports its target by** (issue #134).
+It differs from the target's own name when that has a hyphen, and most targets' names have none,
+so a mistake here is easy to miss.

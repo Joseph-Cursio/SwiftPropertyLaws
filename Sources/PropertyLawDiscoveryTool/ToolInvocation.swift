@@ -17,10 +17,14 @@ enum InvocationError: Error, CustomStringConvertible {
 }
 
 /// Argv-parsed invocation. Plugin → tool argv shape:
-/// `--target <name> --output <path> [--advisory] [--advisory-min <level>]
+/// `--target <name> --module <name> --output <path> [--advisory] [--advisory-min <level>]
 ///  --source-files <p1> <p2> ...`
 struct ToolInvocation: Sendable {
+    /// The target's name, as the package and the user write it.
     let target: String
+    /// The name to `import` the target by: `my_lib` for a target `my-lib`.
+    /// The target's own name if `--module` is left out.
+    let moduleName: String
     let outputPath: String
     let sourceFiles: [String]
     /// Dependency sources, read for declarations only — see
@@ -49,33 +53,33 @@ struct ToolInvocation: Sendable {
     }
 
     private init(builder: Builder) throws {
-        guard let targetValue = builder.target else {
+        guard let targetValue = builder.values[.target] else {
             throw InvocationError.missingFlag("--target")
         }
-        guard let outputValue = builder.outputPath else {
+        guard let outputValue = builder.values[.output] else {
             throw InvocationError.missingFlag("--output")
         }
         self.target = targetValue
+        self.moduleName = builder.values[.module] ?? targetValue
         self.outputPath = outputValue
         self.sourceFiles = builder.sourceFiles
         self.contextFiles = builder.contextFiles
         self.extraImports = builder.extraImports
         self.advisory = builder.advisory
         self.advisoryMinConfidence = builder.advisoryMin
-        self.scaffoldOutputPath = builder.scaffoldOutputPath
+        self.scaffoldOutputPath = builder.values[.scaffoldOut]
     }
 
     /// Mutable accumulator for the argv loop — keeps `init(arguments:)`
     /// under the cyclomatic-complexity / function-length lints.
     private struct Builder {
-        var target: String?
-        var outputPath: String?
+        /// What follows each flag that is given once and takes any text.
+        var values: [ToolFlag: String] = [:]
         var sourceFiles: [String] = []
         var contextFiles: [String] = []
         var extraImports: [String] = []
         var advisory = false
         var advisoryMin: SuggestionConfidence = .high
-        var scaffoldOutputPath: String?
     }
 
     /// Consumes one flag (and its value, if any) from `arguments` and
@@ -91,16 +95,8 @@ struct ToolInvocation: Sendable {
             throw InvocationError.unknownArgument(arg)
         }
         switch flag {
-        case .target:
-            builder.target = try requireValue(after: arg, arguments: arguments, at: index)
-            return index + 2
-
-        case .output:
-            builder.outputPath = try requireValue(after: arg, arguments: arguments, at: index)
-            return index + 2
-
-        case .scaffoldOut:
-            builder.scaffoldOutputPath = try requireValue(after: arg, arguments: arguments, at: index)
+        case .target, .module, .output, .scaffoldOut:
+            builder.values[flag] = try requireValue(after: arg, arguments: arguments, at: index)
             return index + 2
 
         case .advisory:

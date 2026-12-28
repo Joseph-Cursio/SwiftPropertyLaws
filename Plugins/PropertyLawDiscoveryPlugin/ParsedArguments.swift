@@ -62,20 +62,21 @@ struct ParsedArguments: Equatable {
         self.advisoryMin = advisoryMinValue
     }
 
-    /// The tool's argv. `sourceFiles` and `contextFiles` come from the
-    /// `PluginContext`, not the user, which is why they are parameters here
-    /// rather than flags above.
+    /// The tool's argv. `moduleName`, `sourceFiles` and `contextFiles` come from
+    /// the `PluginContext`, not the user, which is why they are parameters
+    /// here rather than flags above.
     ///
     /// The variadic path lists go last: the tool reads each one up to the next
     /// `--`-prefixed argument, so nothing else may sit between a list and its
     /// paths.
     func toolArguments(
         target: String,
+        moduleName: String,
         outputPath: String,
         sourceFiles: [String],
         contextFiles: [String]
     ) -> [String] {
-        var arguments = ["--target", target, "--output", outputPath]
+        var arguments = ["--target", target, "--module", moduleName, "--output", outputPath]
         if let scaffoldOutputPath {
             arguments.append(contentsOf: ["--scaffold-out", scaffoldOutputPath])
         }

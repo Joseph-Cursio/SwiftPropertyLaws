@@ -75,6 +75,29 @@ struct ModuleImportEmissionTests {
         #expect(output.contains("@testable import MyModule"))
     }
 
+    /// SwiftPM builds the module `my_lib` from a target `my-lib`, and Swift
+    /// can't import a name with a hyphen (issue #134). The command to run again
+    /// still takes the target's name.
+    @Test("a target whose module has another name is imported by the module's")
+    func importsTheModuleNotTheTarget() {
+        let lines = GeneratedFileEmitter.emit(target: "my-lib", map: map([entry("Foo")]), moduleName: "my_lib")
+            .split(separator: "\n")
+        #expect(lines.contains("// Target: my-lib"))
+        #expect(lines.contains("// Re-run: swift package propertylawcheck discover --target my-lib"))
+        #expect(lines.filter { $0.contains("import") }
+            == ["import Testing", "import PropertyLawKit", "@testable import my_lib"])
+    }
+
+    /// `--extra-import` with the module under test would import it twice.
+    @Test("the module under test is not imported a second time by its own name")
+    func theModuleIsImportedOnce() {
+        let output = GeneratedFileEmitter.emit(
+            target: "my-lib", map: map([entry("Foo")]), moduleName: "my_lib", extraImports: ["my_lib", "Other"]
+        )
+        #expect(output.split(separator: "\n").filter { $0.contains("import") }
+            == ["import Testing", "import PropertyLawKit", "@testable import my_lib", "import Other"])
+    }
+
     /// Regeneration-as-diff (PRD §5.3): same input, byte-identical output.
     @Test("adding the import kept emission deterministic")
     func stillDeterministic() {

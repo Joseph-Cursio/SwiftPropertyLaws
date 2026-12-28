@@ -1,0 +1,11 @@
+--- a/Plugins/PropertyLawDiscoveryPlugin/ParsedArguments.swift
++++ b/Plugins/PropertyLawDiscoveryPlugin/ParsedArguments.swift
+@@ -76,7 +76,7 @@
+         sourceFiles: [String],
+         contextFiles: [String]
+     ) -> [String] {
+-        var arguments = ["--target", target, "--module", moduleName, "--output", outputPath]
++        var arguments = ["--target", target, "--module", target, "--output", outputPath]
+         if let scaffoldOutputPath {
+             arguments.append(contentsOf: ["--scaffold-out", scaffoldOutputPath])
+         }

@@ -2609,6 +2609,30 @@
       "expected": "killed",
       "test": "aValueFlagBeforeAnotherFlagThrows",
       "label": "The tool takes the next flag for the value of the one before it."
+    },
+    {
+      "id": "generated-file-imports-the-target-name",
+      "patch": "patches/generated-file-imports-the-target-name.patch",
+      "shape": "module-name",
+      "expected": "killed",
+      "test": "importsTheModuleNotTheTarget",
+      "label": "A target `my-lib` is imported by that name, so its generated file does not compile."
+    },
+    {
+      "id": "tool-loses-the-module-name",
+      "patch": "patches/tool-loses-the-module-name.patch",
+      "shape": "module-name",
+      "expected": "killed",
+      "test": "theModuleIsImportedByItsOwnName",
+      "label": "The module's name never gets from the command line to the generated file."
+    },
+    {
+      "id": "plugin-passes-the-target-as-the-module",
+      "patch": "patches/plugin-passes-the-target-as-the-module.patch",
+      "shape": "module-name",
+      "expected": "killed",
+      "test": "toolArgumentsPutThePathListsLast",
+      "label": "The plugin tells the tool the target's name where it should tell the module's."
     }
   ]
 }

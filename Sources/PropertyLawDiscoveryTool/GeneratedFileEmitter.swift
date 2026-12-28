@@ -31,12 +31,21 @@ enum GeneratedFileEmitter {
     /// Imported by every generated file, first and in this order.
     private static let fixedImports = ["Testing", "PropertyLawKit"]
 
+    /// - Parameters:
+    ///   - target: the target's name, for the header.
+    ///   - map: what the scan found.
+    ///   - moduleName: the name to import the target by, if it is another one: SwiftPM builds the module `my_lib`
+    ///     from a target `my-lib`.
+    ///   - suppressions: the markers of the tests to leave out.
+    ///   - extraImports: more modules to import.
     static func emit(
         target: String,
         map: ConformanceMap,
+        moduleName: String? = nil,
         suppressions: Set<String> = [],
         extraImports: [String] = []
     ) -> String {
+        let testedModule = moduleName ?? target
         var lines: [String] = []
         lines.append(contentsOf: headerLines(target: target, map: map))
         lines.append("")
@@ -63,14 +72,14 @@ enum GeneratedFileEmitter {
         // `--output` path inside the scanned target itself, where the module
         // would be importing itself. The default output path
         // (`Tests/<Target>Tests/`) is a separate target and does not hit that.
-        lines.append("@testable import \(target)")
+        lines.append("@testable import \(testedModule)")
         // Modules that *declare* types this file names. Plain `import`, not
         // `@testable`: a foreign module's `internal` API is out of reach anyway
         // (`skipReason` drops those), and `@testable` across a package boundary
         // needs the dependency built with testability, which is not ours to
         // assume.
         let foreignModules = Set(map.entries.compactMap(\.declaringModule))
-            .subtracting([target])
+            .subtracting([testedModule])
         // Imports required by derived generators (e.g. `Foundation` for a
         // `Date` member), plus any the caller asked for with `--extra-import`
         // — the opt-in path for a module that *supplies* generators, such as
@@ -89,7 +98,7 @@ enum GeneratedFileEmitter {
             .union(generatorImports)
             .union(extraImports)
             .subtracting(fixedImports)
-            .subtracting([target])
+            .subtracting([testedModule])
             .sorted()
         for module in imports {
             lines.append("import \(module)")

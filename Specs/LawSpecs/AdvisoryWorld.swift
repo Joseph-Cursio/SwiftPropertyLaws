@@ -19,6 +19,7 @@ final class AdvisoryWorld {
             }
             _ = try ToolInvocation(arguments: parsed.toolArguments(
                 target: target,
+                moduleName: target,
                 outputPath: parsed.outputPath ?? DiscoveryWorld.outputPath,
                 sourceFiles: ["Demo.swift"],
                 contextFiles: []

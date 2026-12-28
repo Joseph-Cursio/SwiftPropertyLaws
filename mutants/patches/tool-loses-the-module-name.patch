@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
++++ b/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
+@@ -54,7 +54,6 @@
+         let generated = GeneratedFileEmitter.emit(
+             target: invocation.target,
+             map: map,
+-            moduleName: invocation.moduleName,
+             suppressions: suppressions,
+             extraImports: invocation.extraImports
+         )

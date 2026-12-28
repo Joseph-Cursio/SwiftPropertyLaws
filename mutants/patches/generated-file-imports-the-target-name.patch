@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
++++ b/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
+@@ -45,7 +45,7 @@
+         suppressions: Set<String> = [],
+         extraImports: [String] = []
+     ) -> String {
+-        let testedModule = moduleName ?? target
++        let testedModule = target
+         var lines: [String] = []
+         lines.append(contentsOf: headerLines(target: target, map: map))
+         lines.append("")
