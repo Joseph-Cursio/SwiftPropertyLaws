@@ -231,8 +231,6 @@ Feature: What the discovery command prints
 
   Rule: A command it can't read stops with an error that names the mistake
 
-    # The message about a wrong level reaches the reader inside a crash of the tool.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/162
     Scenario Outline: The mistake is <mistake>
       When the command is "<command>"
       Then it stops with the error "<error>"

@@ -329,6 +329,10 @@ Requires a clean working tree.
 | `unsure-ways-out-go-along` | recursive-groups | killed | `aSureWayOutGoesFirst` |
 | `law-test-macros-blame-the-suite-macro` | macro-errors | killed | `theErrorNamesTheMacroThatWasAttached` |
 | `interaction-macro-blames-the-suite-macro` | macro-errors | killed | `theErrorNamesTheMacroThatWasAttached` |
+| `tool-error-prints-as-code` | command-errors | killed | `aFileThatCannotBeWrittenIsAnErrorForAReader` |
+| `tool-error-ends-with-success` | command-errors | killed | `aWrongLevelIsAnErrorOnOneLine` |
+| `plugin-drops-the-tools-error` | command-errors | killed | `theToolsErrorBecomesThePlugins` |
+| `plugin-calls-a-crash-a-status` | command-errors | killed | `aCrashIsNotAStatus` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -686,3 +690,7 @@ the step, the action or the initial state at fault, or names the wrong one.
 
 **`macro-errors` guards which macro an error names** (issue #196). The code the macros
 write is the same. The error on something that isn't a type names another macro.
+
+**`command-errors` guards what the discovery command says when it can't do its work**
+(issue #162). One of its mutants makes a failed run look like one that worked. The others
+hide what went wrong.

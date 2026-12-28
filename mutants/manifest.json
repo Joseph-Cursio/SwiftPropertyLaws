@@ -2545,6 +2545,38 @@
       "expected": "killed",
       "test": "theErrorNamesTheMacroThatWasAttached",
       "label": "On something that isn't a type, @InteractionInvariantTests blames @PropertyLawSuite."
+    },
+    {
+      "id": "tool-error-prints-as-code",
+      "patch": "patches/tool-error-prints-as-code.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "aFileThatCannotBeWrittenIsAnErrorForAReader",
+      "label": "An output file that can't be written is reported as the Swift dump of an NSError."
+    },
+    {
+      "id": "tool-error-ends-with-success",
+      "patch": "patches/tool-error-ends-with-success.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "aWrongLevelIsAnErrorOnOneLine",
+      "label": "The tool prints its error and ends with status 0, so the command seems to have worked."
+    },
+    {
+      "id": "plugin-drops-the-tools-error",
+      "patch": "patches/plugin-drops-the-tools-error.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "theToolsErrorBecomesThePlugins",
+      "label": "The command's error names the tool's exit status, not what went wrong."
+    },
+    {
+      "id": "plugin-calls-a-crash-a-status",
+      "patch": "patches/plugin-calls-a-crash-a-status.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "aCrashIsNotAStatus",
+      "label": "The number of the signal that ended the tool is reported as its exit status."
     }
   ]
 }

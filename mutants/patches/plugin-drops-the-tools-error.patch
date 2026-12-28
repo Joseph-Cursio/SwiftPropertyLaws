@@ -1,0 +1,11 @@
+--- a/Plugins/PropertyLawDiscoveryPlugin/PluginError.swift
++++ b/Plugins/PropertyLawDiscoveryPlugin/PluginError.swift
+@@ -24,7 +24,7 @@
+             self = .toolCrashed(signal: toolStatus)
+         } else if toolStatus == 0 {
+             return nil
+-        } else if errorOutput.hasPrefix(prefix) {
++        } else if errorOutput == prefix {
+             // SwiftPM puts the same word before a plugin's error.
+             let message = errorOutput.dropFirst(prefix.count)
+             self = .toolStopped(String(message.hasSuffix("\n") ? message.dropLast() : message))

@@ -12,11 +12,28 @@ import PropertyLawCore
 @main
 enum PropertyLawDiscoveryTool {
     // swiftlint:disable:next unused_declaration - the @main entry point
-    static func main() throws {
-        try run(arguments: Array(CommandLine.arguments.dropFirst()), output: .standard)
+    static func main() {
+        exit(exitStatus(arguments: Array(CommandLine.arguments.dropFirst()), output: .standard))
     }
 
-    /// Everything `main()` does, with the arguments and the output streams
+    /// Runs the tool, and prints an error instead of throwing it. An error that
+    /// leaves `main()` stops the process with a trap, which buries the message
+    /// in a crash (issue #162).
+    ///
+    /// - Returns: the status the process ends with: 0, or 1 after an error.
+    static func exitStatus(arguments: [String], output: ToolOutput) -> Int32 {
+        do {
+            try run(arguments: arguments, output: output)
+            return EXIT_SUCCESS
+        } catch {
+            // Foundation's errors print as code. This is their text for a reader.
+            let message = (error as? InvocationError)?.description ?? error.localizedDescription
+            output.printErrorLines(["error: \(message)"])
+            return EXIT_FAILURE
+        }
+    }
+
+    /// Everything the tool does, with the arguments and the output streams
     /// passed in rather than read from the process, so a test can call it.
     ///
     /// - Parameters:

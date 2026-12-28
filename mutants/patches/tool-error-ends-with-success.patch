@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
++++ b/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
+@@ -29,7 +29,7 @@
+             // Foundation's errors print as code. This is their text for a reader.
+             let message = (error as? InvocationError)?.description ?? error.localizedDescription
+             output.printErrorLines(["error: \(message)"])
+-            return EXIT_FAILURE
++            return EXIT_SUCCESS
+         }
+     }
+ 
