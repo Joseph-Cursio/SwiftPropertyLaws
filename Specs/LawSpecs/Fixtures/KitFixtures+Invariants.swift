@@ -1,5 +1,7 @@
 import PropertyLawKit
 
+// swiftlint:disable unused_declaration - the scenarios show these types and SequenceCheck runs them
+
 struct OpensWhenClosed: StatefulGuard {
     func wouldAllow(_ next: OneSheetAtATime.Action, given history: [OneSheetAtATime.Action]) -> Bool {
         next == .close || (history.last ?? .close) == .close
@@ -215,3 +217,5 @@ extension KitFixtures {
         KitFixture("UploadStaysUnderLimit", checks: [:]),
     ]
 }
+
+// swiftlint:enable unused_declaration

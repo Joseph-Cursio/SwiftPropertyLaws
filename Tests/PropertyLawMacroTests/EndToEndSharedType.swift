@@ -8,6 +8,8 @@ import Testing // swiftlint:disable:this unused_import - used by the @PropertyLa
 @PropertyLawSuite
 // swiftlint:disable:next unused_declaration - referenced only by the @PropertyLawSuite expansion
 struct EndToEndSharedType: Equatable, Sendable {
+    // swiftlint:disable:next unused_declaration - the fixture's subject; the expansion reads them
     let column, row: Int
+    // swiftlint:disable:next unused_declaration - the fixture's subject; the expansion reads it
     var label: String
 }

@@ -127,6 +127,7 @@ struct SignedNote: ValueSemantic {
     }
 }
 
+// swiftlint:disable unused_declaration - only the synthesized == reads the id
 struct NumberedReceipt: ValueSemantic {
     enum Mutation: CaseIterable {
         case addItem
@@ -143,7 +144,7 @@ struct NumberedReceipt: ValueSemantic {
         receipt.items += 1
     }
 }
-
+// swiftlint:enable unused_declaration
 final class CopiedPlaylist: DefensiveCopy, @unchecked Sendable {
     enum Mutation: CaseIterable {
         case add

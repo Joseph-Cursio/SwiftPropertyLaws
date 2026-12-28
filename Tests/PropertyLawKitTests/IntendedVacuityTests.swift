@@ -18,9 +18,9 @@ struct IntendedVacuityTests {
 
     private func check(
         _ law: ConditionalLaw,
-        walking: Bool = true,
         marking marked: ConditionalLaw,
-        enforcement: EnforcementMode
+        enforcement: EnforcementMode,
+        walking: Bool = true
     ) async throws -> CheckResult {
         let options = LawCheckOptions(
             budget: .sanity,
@@ -55,7 +55,7 @@ struct IntendedVacuityTests {
 
     @Test(arguments: ConditionalLaw.allCases, [true, false])
     func nothingIsThrownUnderStrictEnforcement(law: ConditionalLaw, walking: Bool) async throws {
-        let result = try await check(law, walking: walking, marking: law, enforcement: .strict)
+        let result = try await check(law, marking: law, enforcement: .strict, walking: walking)
         guard case let .expectedViolation(reason, counterexample) = result.outcome else {
             Issue.record("\(result.outcome)")
             return
