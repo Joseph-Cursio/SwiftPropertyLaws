@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/RecursiveGroup.swift
++++ b/Sources/PropertyLawCore/RecursiveGroup.swift
+@@ -36,7 +36,7 @@ struct RecursiveGroup {
+             var reached: Set<String> = []
+             var unread = called[start] ?? []
+             while let next = unread.popFirst() {
+-                if next == start { return true }
++                if next == start || reached.contains(next) { return true }
+                 if reached.insert(next).inserted { unread.formUnion(called[next] ?? []) }
+             }
+             return false

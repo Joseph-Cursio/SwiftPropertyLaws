@@ -74,40 +74,19 @@ public enum RecursiveGeneratorEmitter {
         (integers == .bounded ? "__boundedGen" : "__gen") + typeName.filter { $0 != "." && $0 != "`" }
     }
 
-    /// Foundation-free `replacingOccurrences`. `PropertyLawCore` imports no
-    /// Foundation on purpose — the module's zero-dependency footprint is a
-    /// shipped property of the package, not an accident — so this walks the
-    /// string directly rather than pulling the framework in for one call.
-    static func replacing(_ needle: String, with replacement: String, in haystack: String) -> String {
-        guard !needle.isEmpty else { return haystack }
-        let needleChars = Array(needle)
-        let chars = Array(haystack)
-        var out = ""
-        var index = 0
-        while index < chars.count {
-            if index + needleChars.count <= chars.count,
-               Array(chars[index..<(index + needleChars.count)]) == needleChars {
-                out += replacement
-                index += needleChars.count
-            } else {
-                out.append(chars[index])
-                index += 1
-            }
-        }
-        return out
-    }
-
     /// The call this type's recursion points render as, inside the helper body.
     public static func recursionPoint(for typeName: String, integers: IntegerRange = .full) -> String {
-        "\(helperName(for: typeName, integers: integers))(budget - 1)"
+        helperName(for: typeName, integers: integers) + recursiveArgument
     }
+
+    private static let recursiveArgument = "(budget - 1)"
 
     /// Whether `expression` refers back to `typeName` — i.e. the strategy
     /// resolved a member to this type's own recursion point.
     ///
     /// A string test rather than a walk over `GeneratorPlan`, because the plan
     /// tree does not survive the strategy layer: `MemberSpec.generatorExpression`
-    /// is a `String`, so by the time `GeneratorResolver.derive` has a composed
+    /// is a `String`, so by the time `GeneratorResolver` has a composed
     /// generator the structure has already been rendered. The marker is
     /// double-underscored and type-qualified precisely so this test cannot
     /// match anything a user wrote.
@@ -119,27 +98,73 @@ public enum RecursiveGeneratorEmitter {
         expression.contains(recursionPoint(for: typeName, integers: integers))
     }
 
+    /// The wrappers with an empty form. The longest comes first, or
+    /// `.array(of: 0...8)` would leave a dangling `.optional`.
+    private static let wrappers = [
+        ".array(of: 0...8).optional", ".array(of: 0...8)", ".set(ofAtMost: 0...8)", ".optional"
+    ]
+
+    /// What a slot of `wrapper` around `typeName` holds at the last level.
+    private static func terminal(of wrapper: String, around typeName: String) -> String {
+        switch wrapper {
+        case ".optional": "Gen<\(typeName)?>.always(nil)"
+        case ".set(ofAtMost: 0...8)": "Gen<Set<\(typeName)>>.always([])"
+        case ".array(of: 0...8)": "Gen<[\(typeName)]>.always([])"
+        default: "Gen<[\(typeName)]?>.always(nil)"
+        }
+    }
+
+    /// `expression` with `rewrite`'s text for each recursion point in it. That
+    /// gets the name of the function and the wrapper that follows the call, or
+    /// nil if none does. Its text stands for both.
+    ///
+    /// One pass, whatever the number of types: a syntax tree can have hundreds
+    /// that lead back to each other.
+    private static func rewritingRecursionPoints(
+        in expression: String,
+        _ rewrite: (_ helper: String, _ wrapper: String?) -> String
+    ) -> String {
+        let pieces = expression.split(separator: recursiveArgument, omittingEmptySubsequences: false)
+        var out = ""
+        var rest = pieces[0]
+        for piece in pieces.dropFirst() {
+            // By what can stand before a call, not by what a name is made of:
+            // Swift takes `🌳` and `Col·lecció` as names too.
+            let helper = rest.reversed().prefix { !" \n(,[{:".contains($0) }.reversed()
+            let wrapper = wrappers.first(where: piece.hasPrefix)
+            out += rest.dropLast(helper.count)
+            out += rewrite(String(helper), wrapper)
+            rest = piece.dropFirst(wrapper?.count ?? 0)
+        }
+        return out + rest
+    }
+
+    /// The functions that `expression` calls from inside another one's body.
+    ///
+    /// - Parameter bareOnly: whether to leave out the calls that a wrapper with
+    ///   an empty form follows.
+    static func recursionPoints(in expression: String, bareOnly: Bool = false) -> Set<String> {
+        var helpers: Set<String> = []
+        _ = rewritingRecursionPoints(in: expression) { helper, wrapper in
+            if wrapper == nil || !bareOnly { helpers.insert(helper) }
+            return ""
+        }
+        return helpers
+    }
+
     /// The base arm: `expression` with every recursion point collapsed to the
     /// empty form its wrapper implies. `nil` when a recursion point survives
     /// the rewrite — a bare self-reference with no wrapper to terminate it,
     /// which stays `.todo` exactly as before.
     static func baseArm(expression: String, typeName: String, integers: IntegerRange = .full) -> String? {
-        let point = recursionPoint(for: typeName, integers: integers)
-        var out = expression
-        // Order matters: the longest wrapper suffix must be tried first, or
-        // `.array(of: 0...8)` would be left dangling after a shorter match.
-        let collapses: [(suffix: String, terminal: String)] = [
-            (".array(of: 0...8).optional", "Gen<[\(typeName)]?>.always(nil)"),
-            (".array(of: 0...8)", "Gen<[\(typeName)]>.always([])"),
-            (".set(ofAtMost: 0...8)", "Gen<Set<\(typeName)>>.always([])"),
-            (".optional", "Gen<\(typeName)?>.always(nil)"),
-        ]
-        for (suffix, terminal) in collapses {
-            out = replacing(point + suffix, with: terminal, in: out)
+        let name = helperName(for: typeName, integers: integers)
+        var canEnd = true
+        let out = rewritingRecursionPoints(in: expression) { helper, wrapper in
+            if helper == name, let wrapper { return terminal(of: wrapper, around: typeName) }
+            if helper == name { canEnd = false }
+            return helper + recursiveArgument + (wrapper ?? "")
         }
-        // A recursion point with no recognized wrapper cannot be terminated.
-        guard !out.contains(point) else { return nil }
-        return out
+        return canEnd ? out : nil
     }
 
     /// `expression` with every list, set and dictionary of something that a
@@ -206,18 +231,62 @@ public enum RecursiveGeneratorEmitter {
               let base = baseArm(expression: expression, typeName: typeName, integers: integers) else {
             return nil
         }
+        return function(
+            making: typeName,
+            lastLevel: base,
+            otherLevels: expression,
+            integers: integers
+        )
+    }
+
+    /// The `func` for one type of a `RecursiveGroup` that can be made.
+    ///
+    /// **A call without a wrapper passes on the whole budget.** A folder that
+    /// holds entries, each of which may be a folder, is as deep as a folder that
+    /// holds folders. The entry in between would cost it half its levels. It
+    /// ends all the same, because a group in which such calls lead around in a
+    /// circle gets no functions (`RecursiveGroup.endlessTypes`).
+    ///
+    /// - Parameters:
+    ///   - expression: the type's own generator expression.
+    ///   - typeNames: the types of the group, by the name of their function.
+    static func declaration(
+        typeName: String,
+        expression: String,
+        calling typeNames: [String: String],
+        integers: IntegerRange
+    ) -> String {
+        function(
+            making: typeName,
+            lastLevel: rewritingRecursionPoints(in: expression) { helper, wrapper in
+                guard let wrapper, let called = typeNames[helper] else { return "\(helper)(budget)" }
+                return terminal(of: wrapper, around: called)
+            },
+            otherLevels: rewritingRecursionPoints(in: expression) { helper, wrapper in
+                wrapper.map { helper + recursiveArgument + $0 } ?? "\(helper)(budget)"
+            },
+            integers: integers
+        )
+    }
+
+    private static func function(
+        making typeName: String,
+        lastLevel: String,
+        otherLevels: String,
+        integers: IntegerRange
+    ) -> String {
         let name = helperName(for: typeName, integers: integers)
-        let lastLevel = shorteningRecursiveLists(in: base)
-        let otherLevels = shorteningRecursiveLists(in: expression)
+        let lastArm = shorteningRecursiveLists(in: lastLevel)
+        let otherArm = shorteningRecursiveLists(in: otherLevels)
         return """
             /// Depth-budgeted generator for the recursive type `\(typeName)`.
             /// The budget bounds tree depth; at zero the self-referential slots
             /// yield their empty form so construction terminates.
             func \(name)(_ budget: Int) -> Generator<\(typeName), AnySequence<Any>> {
                 if budget <= 0 {
-                    return \(ExpressionLayout.indentingContinuationLines(of: lastLevel, by: 8)).eraseToAny()
+                    return \(ExpressionLayout.indentingContinuationLines(of: lastArm, by: 8)).eraseToAny()
                 }
-                return \(ExpressionLayout.indentingContinuationLines(of: otherLevels, by: 4)).eraseToAny()
+                return \(ExpressionLayout.indentingContinuationLines(of: otherArm, by: 4)).eraseToAny()
             }
             """
     }

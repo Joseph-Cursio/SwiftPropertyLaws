@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -370,7 +370,7 @@ public final class GeneratorResolver {
+             skippedInitializers[target] = count
+             guard let body = body(of: shape, as: target) else { return nil }
+             let needed = RecursiveGeneratorEmitter.recursionPoints(in: body.expression, bareOnly: true)
+-            if needed.isDisjoint(with: functions) { return (count, body.calls.isEmpty) }
++            if needed.isDisjoint(with: functions) { return nil }
+         }
+         return nil
+     }

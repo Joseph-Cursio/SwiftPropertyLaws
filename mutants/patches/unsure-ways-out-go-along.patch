@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -342,7 +342,7 @@ public final class GeneratorResolver {
+             wayOut(for: target, outOf: endless).map { (target: target, skipped: $0.skipped, isSure: $0.isSure) }
+         }
+         let sure = ways.filter(\.isSure)
+-        for way in sure.isEmpty ? ways : sure { skippedInitializers[way.target] = way.skipped }
++        for way in ways { skippedInitializers[way.target] = way.skipped }
+         guard ways.isEmpty else { return }
+         for target in endless {
+             failures[target.name] = .unterminatedRecursion

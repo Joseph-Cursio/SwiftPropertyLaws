@@ -10,45 +10,42 @@
 /// - otherwise recursively derives the type's own strategy and *inlines* its
 ///   generator expression (so the generated test is self-contained — no
 ///   generated `gen()` methods required);
-/// - returns `nil` for external types (not in the universe) and for
-///   recursive cycles (guarded by a visited set), which keep the referencing
-///   type at `.todo`.
+/// - calls a function for a type that contains itself, also through other
+///   types. `supportingDeclarations` has those functions;
+/// - returns `nil` for external types (not in the universe) and for a type
+///   that always calls itself again, with no list, set or optional to end it.
+///   Both keep the referencing type at `.todo`.
 ///
 /// The macro path doesn't use this — it only sees one type, so nested custom
 /// members stay `.todo` there (the `resolve` default).
 ///
-/// A reference type so it can memoize across the whole scan: a type's
-/// resolution is path-independent (the visited set only breaks cycles, and a
-/// cyclic type is non-derivable from every entry point), so every type is
-/// computed at most once. Without the memo, deeply nested universes (e.g.
-/// swift-syntax) re-resolve shared subtrees exponentially.
+/// A reference type so it can memoize across the whole scan. Without the memo,
+/// deeply nested universes (e.g. swift-syntax) re-resolve shared subtrees
+/// exponentially. **An answer is kept only when it means the same to everyone
+/// who asks.** Halfway through a cycle it doesn't: it holds a call that makes
+/// sense only inside the function of a type further up. So the types that lead
+/// back to each other stay open until the last of them is done, and get their
+/// answers together (`OpenTypes`, `RecursiveGroup`).
 public final class GeneratorResolver {
-    private let shapesByName: [String: TypeShape]
-
-    /// Names that appeared on **more than one distinct** `TypeShape` in the
-    /// universe. Resolution refuses these — see `init(types:aliases:)`.
-    private let ambiguousNames: Set<String>
-
-    /// User-declared typealiases collected from the scanned source, mapping
-    /// the alias name to its underlying type spelling (e.g. `UserID` → `Int`).
-    private let aliases: [String: String]
+    private let universe: TypeUniverse
 
     /// How large the integers may be in a type named at module scope.
     private let integers: IntegerRange
 
-    /// One generator the resolver builds: the name a spelling **found** — a
-    /// shape's qualified name or an alias's key — never the spelling itself,
-    /// because one spelling names different types from different scopes:
-    /// `Counted` is `BitSet.Counted` inside `BitSet` and nothing at all outside
-    /// it. The range is part of it, because one type can have two generators:
-    /// `Price` is bounded inside a `Cart` that adds, and not inside an `Item`
-    /// that doesn't.
-    private struct Target: Hashable {
-        let name: String
-        let integers: IntegerRange
+    private var memo: [GeneratorTarget: DerivationStrategist.ComposedGenerator?] = [:]
+
+    /// One type's own generator, not yet known to stand by itself.
+    private struct Body {
+        let expression: String
+        let imports: Set<String>
+        let calls: [GeneratorTarget]
     }
 
-    private var memo: [Target: DerivationStrategist.ComposedGenerator?] = [:]
+    private var open = OpenTypes<GeneratorTarget, Body>()
+
+    /// How many of its initializers a type has to do without, from the first,
+    /// because they lead back to it without end.
+    private var skippedInitializers: [GeneratorTarget: Int] = [:]
 
     /// Why each found name that derived to `nil` did so. By name alone: how
     /// large an integer may be doesn't decide whether a type derives.
@@ -63,7 +60,7 @@ public final class GeneratorResolver {
     /// type's declaration is flattened away the moment it becomes a member.
     /// Accumulating here instead means the caller can ask the resolver what it
     /// built, whatever depth it was built at.
-    private var recursiveDeclarations: [Target: RecursiveHelper] = [:]
+    private var recursiveDeclarations: [GeneratorTarget: RecursiveHelper] = [:]
 
     /// Every recursive helper this resolver emitted, sorted for stable output.
     /// A caller writing a stub must emit these **above** the check that calls them.
@@ -117,7 +114,7 @@ public final class GeneratorResolver {
     /// every emitter interpolates `typeName` verbatim, so `Foo.Kind(…)` and
     /// `Gen.element(of: Foo.Kind.allCases)` already come out right. A bare
     /// spelling *inside* a scanned type reaches its nested namesakes through
-    /// that type's scope; see `lookup(_:from:)`.
+    /// that type's scope; see `TypeUniverse.lookup(_:from:)`.
     ///
     /// Found by SwiftInferProperties' self-dogfood road test, where **eight**
     /// distinct types named `Kind` collapsed to one — and the survivor was an
@@ -126,27 +123,14 @@ public final class GeneratorResolver {
     /// - Parameter integers: how large the integers may be. Pass the same value
     ///   to `DerivationStrategist.strategy(for:resolve:emissionSite:integers:)`.
     public init(types: [TypeShape], aliases: [String: String] = [:], integers: IntegerRange = .full) {
-        var byName: [String: TypeShape] = [:]
-        var ambiguous: Set<String> = []
-        for shape in types {
-            if let existing = byName[shape.name] {
-                // Same type seen twice is not a conflict; two different types
-                // sharing a bare name is.
-                if existing != shape { ambiguous.insert(shape.name) }
-                continue
-            }
-            byName[shape.name] = shape
-        }
-        self.shapesByName = byName
-        self.ambiguousNames = ambiguous
-        self.aliases = aliases
+        self.universe = TypeUniverse(types: types, aliases: aliases)
         self.integers = integers
     }
 
     /// The bare names this resolver refuses because the universe carried more
     /// than one distinct type under each. Exposed so a scanner can report the
     /// collisions rather than wonder why a type stayed `.todo`.
-    public var ambiguousTypeNames: Set<String> { ambiguousNames }
+    public var ambiguousTypeNames: Set<String> { universe.ambiguousNames }
 
     /// Why `typeName` has no generator, or `nil` when it has one.
     ///
@@ -169,8 +153,8 @@ public final class GeneratorResolver {
     }
 
     private func failure(for spelling: String, from scope: String?) -> ResolutionFailure? {
-        guard resolve(spelling, from: scope, integers: integers, visiting: []) == nil else { return nil }
-        switch lookup(spelling, from: scope) {
+        guard resolve(spelling, from: scope, integers: integers) == nil else { return nil }
+        switch universe.lookup(spelling, from: scope) {
         case .failed(let failure): return failure
         case .alias(let key, _): return failures[key]
         case .shape(let shape): return failures[shape.name]
@@ -188,7 +172,7 @@ public final class GeneratorResolver {
     public func customTypeGenerator(
         forTypeName name: String
     ) -> DerivationStrategist.ComposedGenerator? {
-        resolve(name, from: nil, integers: integers, visiting: [])
+        resolve(name, from: nil, integers: integers)
     }
 
     /// The resolve closure for spellings written **inside** the type named
@@ -209,70 +193,17 @@ public final class GeneratorResolver {
     /// The types it finds are parts of `scope`, so their integers are bounded
     /// when `scope` is a type that adds and this resolver bounds those.
     public func resolve(within scope: String) -> DerivationStrategist.CustomTypeResolver {
-        let range = shapesByName[scope].map(integers.inside) ?? integers
-        return { name in self.resolve(name, from: scope, integers: range, visiting: []) }
-    }
-
-    /// What one spelling refers to from one scope.
-    private enum Lookup {
-        case shape(TypeShape)
-        case alias(key: String, underlying: String)
-        case failed(ResolutionFailure)
-    }
-
-    /// What `spelling`, written inside the type named `scope`, refers to.
-    ///
-    /// **This is Swift's unqualified lookup, innermost scope first**: inside
-    /// `A.B` the spelling `X` means `A.B.X`, else `A.X`, else a top-level `X`.
-    /// `scope == nil` is module scope. A dotted spelling walks the same chain,
-    /// so `Inner.Kind` written inside `Outer` reaches `Outer.Inner.Kind`.
-    ///
-    /// **It replaced a leaf index**, which answered a bare `Counted` with the
-    /// one scanned type whose last component was `Counted`, wherever that type
-    /// was nested. The index existed for the lexical case — `let x: Counted`
-    /// inside `BitSet` means `BitSet.Counted`, which a flat universe cannot
-    /// otherwise model — but it could not tell that case from a bare name
-    /// meaning a type in **a module the scan does not contain**. SwiftAssist's
-    /// `SymbolSummary.init(from symbol: Symbol)` takes SwiftSourceKitClient's
-    /// `Symbol`; the only scanned `Symbol` was `XcodeDocument.Symbol`, nested in
-    /// an unrelated type, so the resolver built one of those and the emitted
-    /// call did not compile (SwiftPropertyLaws#63). The ambiguity rule could
-    /// not catch it: the imported type is never scanned, so the universe saw
-    /// one candidate. A name the scope chain does not reach is now
-    /// `.notInUniverse`, which is what it is.
-    ///
-    /// Two further defects went with the index. **A top-level namesake used to
-    /// shadow a nested type inside its own parent** — the index was consulted
-    /// only after the full-name map missed, so `let c: Counted` inside `BitSet`
-    /// built the top-level `Counted` whenever one existed, though Swift reads it
-    /// as `BitSet.Counted`. And **a self-referential nested type reached through
-    /// its leaf overflowed the stack**: the cycle guard compared the spelling
-    /// `Node` against the in-progress `Outer.Node`, never matched, and derived
-    /// again forever. Keying the guard on the name found closes that.
-    ///
-    /// Ambiguity is checked at each scope before moving outward, so a
-    /// collision at an inner scope is reported rather than skipped over — Swift
-    /// would stop there too.
-    private func lookup(_ spelling: String, from scope: String?) -> Lookup {
-        var enclosing = scope.map { $0.split(separator: ".").map(String.init) } ?? []
-        while true {
-            let candidate = (enclosing + [spelling]).joined(separator: ".")
-            if ambiguousNames.contains(candidate) { return .failed(.ambiguous) }
-            if let underlying = aliases[candidate] { return .alias(key: candidate, underlying: underlying) }
-            if let shape = shapesByName[candidate] { return .shape(shape) }
-            guard !enclosing.isEmpty else { return .failed(.notInUniverse) }
-            enclosing.removeLast()
-        }
+        let range = universe.shapesByName[scope].map(integers.inside) ?? integers
+        return { name in self.resolve(name, from: scope, integers: range) }
     }
 
     private func resolve(
         _ spelling: String,
         from scope: String?,
         integers: IntegerRange,
-        visiting: Set<Target>,
         following aliasNames: Set<String> = []
     ) -> DerivationStrategist.ComposedGenerator? {
-        switch lookup(spelling, from: scope) {
+        switch universe.lookup(spelling, from: scope) {
         case .failed:
             return nil
 
@@ -289,7 +220,6 @@ public final class GeneratorResolver {
                     inner,
                     from: declaringScope.isEmpty ? nil : declaringScope,
                     integers: integers,
-                    visiting: visiting,
                     following: aliasNames.union([key])
                 )
             }
@@ -297,104 +227,151 @@ public final class GeneratorResolver {
             return result
 
         case .shape(let shape):
-            let target = Target(name: shape.name, integers: integers.inside(shape))
-            return memoized(target, visiting: visiting) {
-                derive(shape, as: target, visiting: visiting)
-            }
+            return generator(for: shape, as: GeneratorTarget(name: shape.name, integers: integers.inside(shape)))
         }
     }
 
-    /// `compute`'s answer for `target`, at most once per resolver — unless
-    /// `target` is already being derived further up, which is a cycle.
-    private func memoized(
-        _ target: Target,
-        visiting: Set<Target>,
-        compute: () -> DerivationStrategist.ComposedGenerator?
+    private func generator(
+        for shape: TypeShape,
+        as target: GeneratorTarget
     ) -> DerivationStrategist.ComposedGenerator? {
-        if let cached = memo[target] { return cached }       // already fully resolved
-
-        // A recursive cycle. This used to `return nil`, pinning every
-        // self-referential type at `.todo` — and the referencing law was still
-        // proposed, often at Strong tier, so the tool made its most confident
-        // claim and then could not run it.
-        //
-        // Instead, hand back the recursion *point*. `derive` sees it in the
-        // resulting plan and wraps the whole thing in a depth-budgeted helper
-        // (`RecursiveGeneratorEmitter`). Deliberately not memoized: the node is
-        // only meaningful inside the declaration currently being built.
-        if visiting.contains(target) {
-            return DerivationStrategist.ComposedGenerator(
-                plan: .selfReference(
-                    typeName: target.name,
-                    helperName: RecursiveGeneratorEmitter.helperName(for: target.name, integers: target.integers)
-                )
-            )
-        }
-
-        let result = compute()
-        memo[target] = result
-        return result
-    }
-
-    private func derive(
-        _ shape: TypeShape,
-        as target: Target,
-        visiting: Set<Target>
-    ) -> DerivationStrategist.ComposedGenerator? {
+        if let known = memo[target] { return known }
+        if open.contains(target) { return call(to: target) }
         if shape.hasUserGen {
             return DerivationStrategist.ComposedGenerator(expression: "\(shape.name).gen()")
         }
-        let nextVisiting = visiting.union([target])
+        // Again when drawing from the group would never end: `shape` may be made
+        // in another way. Each round rules out a type or an initializer for good.
+        while true {
+            open.start(target)
+            guard let body = body(of: shape, as: target) else {
+                // What was started since may have left an initializer for one that
+                // needs this type.
+                for forgotten in open.fail() { skippedInitializers[forgotten] = nil }
+                memo[target] = .some(nil)
+                return nil
+            }
+            guard let group = open.finish(with: body, calling: body.calls) else {
+                return call(to: target)
+            }
+            settle(group, integers: target.integers)
+            open.close(from: target)
+            if let known = memo[target] { return known }
+        }
+    }
+
+    /// A call to the function of a type whose group isn't complete yet. It is
+    /// only valid inside another function of that group, so it isn't kept.
+    private func call(to target: GeneratorTarget) -> DerivationStrategist.ComposedGenerator {
+        open.ask(for: target)
+        return DerivationStrategist.ComposedGenerator(
+            plan: .selfReference(typeName: target.name, helperName: target.helperName)
+        )
+    }
+
+    /// `shape`'s own generator, or nil and a reason in `failures`.
+    private func body(of shape: TypeShape, as target: GeneratorTarget) -> Body? {
         // Every spelling in the shape was written inside it, so it is read from
         // the shape's own scope outward.
+        var shape = shape
+        shape.skippedInitializers = skippedInitializers[target] ?? 0
         let strategy = DerivationStrategist.strategy(
             for: shape,
-            resolve: { inner in
-                self.resolve(inner, from: shape.name, integers: target.integers, visiting: nextVisiting)
-            },
+            resolve: { self.resolve($0, from: shape.name, integers: target.integers) },
             integers: target.integers
         )
         if case .todo(let reason) = strategy {
             failures[shape.name] = .noStrategy(reason: reason)
             return nil
         }
-        let expression = GeneratorExpressionEmitter.expression(
-            typeName: shape.name,
-            strategy: strategy
+        let expression = GeneratorExpressionEmitter.expression(typeName: shape.name, strategy: strategy)
+        let functions = RecursiveGeneratorEmitter.recursionPoints(in: expression)
+        return Body(
+            expression: expression,
+            imports: strategy.requiredImports,
+            calls: open.asked.filter { functions.contains($0.helperName) }
         )
+    }
 
-        // Did resolving the members lead back here? If so the expression now
-        // contains this type's recursion point, and cannot stand on its own —
-        // it has to become the body of a depth-budgeted helper that the stub
-        // declares and the plan calls.
-        if RecursiveGeneratorEmitter.isRecursive(
-            expression: expression, typeName: shape.name, integers: target.integers
-        ) {
-            guard let declaration = RecursiveGeneratorEmitter.declaration(
-                typeName: shape.name,
-                expression: expression,
-                integers: target.integers
-            ) else {
-                // Recursion with no wrapper to terminate it (a bare `indirect
-                // enum` payload). Unchanged behaviour: stay `.todo`.
-                failures[shape.name] = .unterminatedRecursion
-                return nil
-            }
-            let helperName = RecursiveGeneratorEmitter.helperName(for: shape.name, integers: target.integers)
-            recursiveDeclarations[target] = RecursiveHelper(name: helperName, declaration: declaration)
-            return DerivationStrategist.ComposedGenerator(
+    /// Records the answer for every type of a complete group. If drawing from
+    /// it would never end, it records only what that rules out.
+    private func settle(_ entries: [OpenTypes<GeneratorTarget, Body>.Entry], integers: IntegerRange) {
+        let bodies = entries.compactMap { entry in entry.body.map { (target: entry.id, body: $0) } }
+        if let only = bodies.first, bodies.count == 1, only.body.calls.isEmpty {
+            memo[only.target] = DerivationStrategist.ComposedGenerator(
+                expression: only.body.expression,
+                requiredImports: only.body.imports
+            )
+            return
+        }
+        let group = RecursiveGroup(
+            expressions: Dictionary(uniqueKeysWithValues: bodies.map { ($0.target.name, $0.body.expression) }),
+            integers: integers
+        )
+        let endless = Set(group.endlessTypes().map { GeneratorTarget(name: $0, integers: integers) })
+        guard endless.isEmpty else {
+            ruleOut(endless)
+            return
+        }
+        // Whoever calls one of the functions needs what all of them name.
+        let imports = bodies.reduce(into: Set<String>()) { $0.formUnion($1.body.imports) }
+        for (typeName, helper) in group.helpers() {
+            let target = GeneratorTarget(name: typeName, integers: integers)
+            recursiveDeclarations[target] = helper
+            memo[target] = DerivationStrategist.ComposedGenerator(
                 plan: .recursive(
-                    typeName: shape.name,
-                    helperName: helperName,
-                    declaration: declaration,
-                    imports: strategy.requiredImports
+                    typeName: typeName,
+                    helperName: helper.name,
+                    declaration: helper.declaration,
+                    imports: imports
                 )
             )
         }
+    }
 
-        return DerivationStrategist.ComposedGenerator(
-            expression: expression,
-            requiredImports: strategy.requiredImports
-        )
+    /// Breaks the circles that `endless` types make. One that has an initializer
+    /// outside them uses that from now on, and the others may then be made of
+    /// it. If there is no such type, none of them can be made.
+    ///
+    /// Types with an initializer that needs no open type at all go first, since
+    /// an open one may still turn out not to work. That can still leave a type
+    /// without a generator that another order of asking gives it, but only in
+    /// rare sets of types with several initializers each.
+    private func ruleOut(_ endless: Set<GeneratorTarget>) {
+        let ways = endless.compactMap { target in
+            wayOut(for: target, outOf: endless).map { (target: target, skipped: $0.skipped, isSure: $0.isSure) }
+        }
+        let sure = ways.filter(\.isSure)
+        for way in sure.isEmpty ? ways : sure { skippedInitializers[way.target] = way.skipped }
+        guard ways.isEmpty else { return }
+        for target in endless {
+            failures[target.name] = .unterminatedRecursion
+            memo[target] = .some(nil)
+        }
+    }
+
+    /// How many initializers `target` has to skip to need none of `endless`
+    /// without a list, set or optional around it, or nil if skipping doesn't help.
+    /// It is sure to work when it needs no open type in any other way either.
+    private func wayOut(
+        for target: GeneratorTarget,
+        outOf endless: Set<GeneratorTarget>
+    ) -> (skipped: Int, isSure: Bool)? {
+        guard let shape = universe.shapesByName[target.name] else { return nil }
+        let before = (skipped: skippedInitializers[target], failure: failures[target.name])
+        let openTypes = open.retry(target)
+        defer {
+            open.endRetry(keeping: openTypes)
+            skippedInitializers[target] = before.skipped
+            failures[target.name] = before.failure
+        }
+        let functions = Set(endless.map(\.helperName))
+        for count in stride(from: (before.skipped ?? 0) + 1, through: shape.initializers.count, by: 1) {
+            skippedInitializers[target] = count
+            guard let body = body(of: shape, as: target) else { return nil }
+            let needed = RecursiveGeneratorEmitter.recursionPoints(in: body.expression, bareOnly: true)
+            if needed.isDisjoint(with: functions) { return (count, body.calls.isEmpty) }
+        }
+        return nil
     }
 }

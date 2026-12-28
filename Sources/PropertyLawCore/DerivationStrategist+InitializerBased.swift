@@ -343,7 +343,7 @@ extension DerivationStrategist {
         // `PropertyBackend.check` requires `Input: Sendable` — a generator for any other class
         // could be written and never used. See `TypeShape.isSendableClass`.
         guard shape.kind == .struct || shape.isSendableClass else { return nil }
-        for (index, initializer) in shape.initializers.enumerated() {
+        for (index, initializer) in shape.initializers.enumerated().dropFirst(shape.skippedInitializers) {
             guard !isDeclined(initializer, in: shape, from: emissionSite),
                   let arguments = derivedArguments(initializer, resolve: resolve, integers: integers) else { continue }
             let later = shape.initializers.dropFirst(index + 1)

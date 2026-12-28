@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -256,7 +256,7 @@ public final class GeneratorResolver {
+             }
+             settle(group, integers: target.integers)
+             open.close(from: target)
+-            if let known = memo[target] { return known }
++            return memo[target] ?? nil
+         }
+     }
+ 

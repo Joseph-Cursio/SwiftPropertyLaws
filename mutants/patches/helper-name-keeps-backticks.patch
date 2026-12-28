@@ -1,5 +1,3 @@
-diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
-index 50781b0..66db93f 100644
 --- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
 +++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
 @@ -71,7 +71,7 @@ public enum RecursiveGeneratorEmitter {
@@ -10,4 +8,4 @@ index 50781b0..66db93f 100644
 +        (integers == .bounded ? "__boundedGen" : "__gen") + typeName.filter { $0 != "." }
      }
  
-     /// Foundation-free `replacingOccurrences`. `PropertyLawCore` imports no
+     /// The call this type's recursion points render as, inside the helper body.

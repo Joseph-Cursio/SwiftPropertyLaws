@@ -2385,6 +2385,150 @@
       "expected": "killed",
       "test": "discriminationAppliesOnceWhenItsFirstCaseFails",
       "label": "The trial that failed isn't counted among those in which the law applied."
+    },
+    {
+      "id": "half-built-answer-is-kept",
+      "patch": "patches/half-built-answer-is-kept.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aPairGetsTwoFunctions",
+      "label": "What a type got inside another one's function is used outside it too, where `budget` doesn't exist (issue #143)."
+    },
+    {
+      "id": "failed-type-leaves-its-callers",
+      "patch": "patches/failed-type-leaves-its-callers.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aFailureReachesWhatWasWorkedOutBefore",
+      "label": "A type keeps its call to one that turned out not to be makeable, so nothing declares what it calls."
+    },
+    {
+      "id": "group-closes-too-early",
+      "patch": "patches/group-closes-too-early.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "answersStandByThemselves",
+      "label": "A type counts as done although a type it holds leads back further up, so a function is called from a group that doesn't have it."
+    },
+    {
+      "id": "asked-types-count-as-used",
+      "patch": "patches/asked-types-count-as-used.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "whatIsNotUsedDoesNotCount",
+      "label": "A type leads back to one that only an initializer it turned down would need, and gets a function for nothing."
+    },
+    {
+      "id": "endless-types-get-functions",
+      "patch": "patches/endless-types-get-functions.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "anEndlessPairIsRefused",
+      "label": "Two types that must hold each other get functions that call each other without end."
+    },
+    {
+      "id": "holders-of-endless-types-are-endless",
+      "patch": "patches/holders-of-endless-types-are-endless.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "anEndlessPairIsRefused",
+      "label": "A type that holds an endless one is called endless itself, so its reason no longer names the one to mend."
+    },
+    {
+      "id": "endless-group-is-not-tried-again",
+      "patch": "patches/endless-group-is-not-tried-again.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "anotherInitializerIsTried",
+      "label": "A type that can be made without the endless part of its group gets no generator when it is asked for first."
+    },
+    {
+      "id": "bare-call-spends-the-budget",
+      "patch": "patches/bare-call-spends-the-budget.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aBareCallSpendsNothing",
+      "label": "A type between a folder and its subfolder costs the folder half its levels."
+    },
+    {
+      "id": "empty-list-of-the-wrong-type",
+      "patch": "patches/empty-list-of-the-wrong-type.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aPairGetsTwoFunctions",
+      "label": "At budget 0 a list of another type of the group is written as a list of the type itself, which doesn't compile."
+    },
+    {
+      "id": "group-forgets-its-imports",
+      "patch": "patches/group-forgets-its-imports.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "importsAreShared",
+      "label": "A file that calls one function of a group doesn't import what another of them names."
+    },
+    {
+      "id": "turned-down-initializer-keeps-its-types",
+      "patch": "patches/turned-down-initializer-keeps-its-types.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "whatATurnedDownInitializerAskedForIsForgotten",
+      "label": "A type that only a turned-down initializer asked for counts as part of the group, so it keeps a call that nothing declares."
+    },
+    {
+      "id": "function-name-stops-at-an-emoji",
+      "patch": "patches/function-name-stops-at-an-emoji.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "anyNameThatSwiftTakes",
+      "label": "A type whose name holds an emoji doesn't count as leading back to itself."
+    },
+    {
+      "id": "endless-types-have-no-way-out",
+      "patch": "patches/endless-types-have-no-way-out.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aCircleIsBrokenWhereItCanBe",
+      "label": "A type with an initializer that ends gets no generator, because an earlier one leads around in a circle."
+    },
+    {
+      "id": "way-out-stays-in-the-circle",
+      "patch": "patches/way-out-stays-in-the-circle.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aWayOutLeadsOut",
+      "label": "A type leaves an initializer that would do for one that leads back to the type."
+    },
+    {
+      "id": "group-names-ignore-the-range",
+      "patch": "patches/group-names-ignore-the-range.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aTypeThatAddsEndsToo",
+      "label": "The function of a type that adds calls itself at budget 0, without end."
+    },
+    {
+      "id": "group-keeps-the-last-imports",
+      "patch": "patches/group-keeps-the-last-imports.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "importsAreShared",
+      "label": "Only the modules of the last type of a group are imported."
+    },
+    {
+      "id": "skipped-initializer-stays-skipped",
+      "patch": "patches/skipped-initializer-stays-skipped.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aSkippedInitializerIsTakenUpAgain",
+      "label": "A type goes without an initializer that would do, because the one that replaced it needed a type that failed."
+    },
+    {
+      "id": "unsure-ways-out-go-along",
+      "patch": "patches/unsure-ways-out-go-along.patch",
+      "shape": "recursive-groups",
+      "expected": "killed",
+      "test": "aSureWayOutGoesFirst",
+      "label": "A type leaves an initializer that works once another type has left the circle."
     }
   ]
 }

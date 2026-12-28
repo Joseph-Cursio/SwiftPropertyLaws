@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -260,7 +260,7 @@ public enum RecursiveGeneratorEmitter {
+             making: typeName,
+             lastLevel: rewritingRecursionPoints(in: expression) { helper, wrapper in
+                 guard let wrapper, let called = typeNames[helper] else { return "\(helper)(budget)" }
+-                return terminal(of: wrapper, around: called)
++                return terminal(of: wrapper, around: called.isEmpty ? called : typeName)
+             },
+             otherLevels: rewritingRecursionPoints(in: expression) { helper, wrapper in
+                 wrapper.map { helper + recursiveArgument + $0 } ?? "\(helper)(budget)"

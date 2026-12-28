@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/RecursiveGroup.swift
++++ b/Sources/PropertyLawCore/RecursiveGroup.swift
+@@ -16,7 +16,7 @@ struct RecursiveGroup {
+ 
+     private var typeNamesByFunction: [String: String] {
+         Dictionary(expressions.keys.sorted().map { typeName in
+-            (RecursiveGeneratorEmitter.helperName(for: typeName, integers: integers), typeName)
++            (RecursiveGeneratorEmitter.helperName(for: typeName), typeName)
+         }) { first, _ in first }
+     }
+ 

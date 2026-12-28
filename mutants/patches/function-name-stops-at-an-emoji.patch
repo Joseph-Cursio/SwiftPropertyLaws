@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -130,7 +130,7 @@ public enum RecursiveGeneratorEmitter {
+         for piece in pieces.dropFirst() {
+             // By what can stand before a call, not by what a name is made of:
+             // Swift takes `🌳` and `Col·lecció` as names too.
+-            let helper = rest.reversed().prefix { !" \n(,[{:".contains($0) }.reversed()
++            let helper = rest.reversed().prefix { $0.isLetter || $0.isNumber || $0 == "_" }.reversed()
+             let wrapper = wrappers.first(where: piece.hasPrefix)
+             out += rest.dropLast(helper.count)
+             out += rewrite(String(helper), wrapper)

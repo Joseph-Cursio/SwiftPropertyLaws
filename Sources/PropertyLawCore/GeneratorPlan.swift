@@ -167,6 +167,10 @@ public indirect enum GeneratorPlan: Sendable, Equatable {
     /// `func` declarations `rendered` calls and the stub must therefore emit
     /// above the check. Empty for every non-recursive plan, so existing
     /// consumers that ignore it are unaffected.
+    ///
+    /// Only the function that `rendered` itself calls. That one may call others,
+    /// for types it holds or that lead back to it, and the resolver has them all:
+    /// `GeneratorResolver.supportingDeclarations`.
     public var supportingDeclarations: [String] {
         switch self {
         case .leaf, .hole, .selfReference:

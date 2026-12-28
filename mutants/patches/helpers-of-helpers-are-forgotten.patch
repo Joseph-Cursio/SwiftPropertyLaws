@@ -1,12 +1,10 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift b/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
-index 996fa57..1b390e5 100644
 --- a/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
 +++ b/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
-@@ -23,7 +23,6 @@ enum RecursiveHelperWriter {
-         while let text = unread.popLast() {
-             for helper in helpers where !called.contains(helper) && text.contains("\(helper.name)(") {
-                 called.append(helper)
--                unread.append(helper.declaration)
+@@ -24,7 +24,6 @@ enum RecursiveHelperWriter {
+         while let text = unread.popLast(), !uncalled.isEmpty {
+             uncalled.removeAll { position in
+                 guard text.contains("\(helpers[position].name)(") else { return false }
+-                unread.append(helpers[position].declaration)
+                 return true
              }
          }
-         // In the resolver's order, which is by type name, so that running the

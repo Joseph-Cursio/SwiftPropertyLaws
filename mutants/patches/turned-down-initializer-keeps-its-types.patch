@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/OpenTypes.swift
++++ b/Sources/PropertyLawCore/OpenTypes.swift
+@@ -51,7 +51,7 @@ struct OpenTypes<ID: Hashable, Body> {
+         entries[current].body = body
+         entries[current].calls = calls
+         guard let reached = reached(from: current) else { return nil }
+-        let group = reached.sorted().map { entries[$0] }
++        let group = reached.isEmpty ? [] : Array(entries[current...])
+         // What it asked for and isn't made of may lead further up. The next one
+         // to ask for that derives it again.
+         remove(from: current)

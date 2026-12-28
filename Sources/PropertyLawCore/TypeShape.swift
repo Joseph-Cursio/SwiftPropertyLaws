@@ -82,6 +82,10 @@ public struct TypeShape: Sendable, Equatable {
     /// init signatures (pre-Tier-6 callers, or a type with only the
     /// synthesized memberwise init).
     public let initializers: [InitializerSignature]
+    /// How many of `initializers` the strategist passes over, from the first.
+    /// `GeneratorResolver` sets it for a type whose first one leads back to the
+    /// type itself without end, such as `init(copying: Self)`.
+    var skippedInitializers = 0
     /// Enum cases (name + associated values) captured from the primary body,
     /// in source order. Consumed by the Tier 4 `enumCases` strategy. Empty
     /// for non-enums and pre-Tier-4 callers.

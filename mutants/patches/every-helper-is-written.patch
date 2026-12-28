@@ -1,13 +1,11 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift b/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
-index 996fa57..bc83c65 100644
 --- a/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
 +++ b/Sources/PropertyLawDiscoveryTool/RecursiveHelperWriter.swift
-@@ -28,7 +28,7 @@ enum RecursiveHelperWriter {
+@@ -30,7 +30,7 @@ enum RecursiveHelperWriter {
          }
          // In the resolver's order, which is by type name, so that running the
          // tool again gives the same file.
--        return helpers.filter(called.contains).flatMap { helper in
-+        return helpers.flatMap { helper in
+-        let unused = Set(uncalled)
++        let unused = Set(uncalled.prefix(0))
+         return helpers.indices.filter { !unused.contains($0) }.map { helpers[$0] }.flatMap { helper in
              ["", privateDeclaration(of: helper)]
          }
-     }

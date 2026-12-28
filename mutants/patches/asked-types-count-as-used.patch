@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -289,7 +289,7 @@ public final class GeneratorResolver {
+         return Body(
+             expression: expression,
+             imports: strategy.requiredImports,
+-            calls: open.asked.filter { functions.contains($0.helperName) }
++            calls: open.asked.filter { _ in !functions.isEmpty || true }
+         )
+     }
+ 

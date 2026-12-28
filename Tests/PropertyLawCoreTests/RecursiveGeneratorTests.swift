@@ -120,22 +120,6 @@ struct RecursiveGeneratorTests {
         #expect(resolve("Node", [node]) == nil)
     }
 
-    @Test("mutual recursion across two types stays `.todo`")
-    func mutualRecursionRefused() {
-        // A refers to B refers to A. The cycle is detected at B, so the
-        // recursion point carries B's helper name while the declaration being
-        // built is A's — the rewrite finds no marker it owns and declines.
-        // Correct-but-conservative: emitting one helper per type would need
-        // both funcs in scope, which the single-declaration path cannot express.
-        let typeA = shape("A", [("b", "B")])
-        let typeB = shape("B", [("a", "[A]")])
-        let resolved = resolve("A", [typeA, typeB])
-        if let resolved {
-            #expect(!resolved.expression.contains("budget - 1"),
-                    "a half-built mutual recursion must not escape as an expression")
-        }
-    }
-
     // MARK: - Nothing else moved
 
     @Test("a non-recursive type carries no declarations")
@@ -184,12 +168,5 @@ struct RecursiveGeneratorTests {
         // `__genFooKind`. One file can declare both: they return different
         // types, so Swift takes them for overloads.
         #expect(RecursiveGeneratorEmitter.helperName(for: "Foo.Kind") == "__genFooKind")
-    }
-
-    @Test("Foundation-free replace handles overlap and absence")
-    func replaceIsCorrect() {
-        #expect(RecursiveGeneratorEmitter.replacing("aa", with: "b", in: "aaaa") == "bb")
-        #expect(RecursiveGeneratorEmitter.replacing("x", with: "y", in: "abc") == "abc")
-        #expect(RecursiveGeneratorEmitter.replacing("", with: "y", in: "abc") == "abc")
     }
 }

@@ -60,6 +60,36 @@ struct RecursiveHelperTests {
         ])
     }
 
+    /// The type asked for second got the call that belongs inside the other's function (issue #143). A scan asks in the
+    /// order of the names, so the pair is here under both.
+    @Test("two types that contain each other get a function each, and their tests start from a number", arguments: [
+        ("Person", "Team"), ("Zebra", "Herd"),
+    ])
+    func aPairIsWritten(first: String, second: String) throws {
+        let file = try generated(from: """
+            struct \(first): Equatable { let name: String; let others: [\(second)] }
+            struct \(second): Equatable { let members: [\(first)] }
+            """)
+        #expect(declared(in: file) == [first, second].sorted().map {
+            "private func __gen\($0)(_ budget: Int) -> Generator<\($0), AnySequence<Any>> {"
+        })
+        let suites = try #require(file.firstRange(of: "@Suite")).lowerBound
+        #expect(!file[suites...].contains("budget"))
+        #expect(file[suites...].contains("using: __gen\(first)(4).array(of: 0...8).map { \(second)(members: $0) }"))
+    }
+
+    @Test("a scaffold for one that contains such a type declares both functions")
+    func scaffoldsCarryAPair() throws {
+        let map = try scan("""
+            struct Person: Equatable { let teams: [Team] }
+            struct Team: Equatable { let members: [Person] }
+            struct Doc: Equatable { let owner: Person; let view: Widget }
+            """)
+        let scaffold = try #require(ScaffoldFileEmitter.emit(map: map))
+        #expect(scaffold.contains("zip(__genPerson(4), <#Generator<Widget>#>)"))
+        #expect(declared(in: scaffold).count == 2)
+    }
+
     @Test("a type that adds and one that doesn't get a function each")
     func bothIntegerRangesAreWritten() throws {
         let file = try generated(from: """

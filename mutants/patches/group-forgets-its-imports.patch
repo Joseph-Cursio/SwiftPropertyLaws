@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -323,7 +323,7 @@ public final class GeneratorResolver {
+                     typeName: typeName,
+                     helperName: helper.name,
+                     declaration: helper.declaration,
+-                    imports: imports
++                    imports: typeName == bodies[0].target.name ? bodies[0].body.imports : []
+                 )
+             )
+         }

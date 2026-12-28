@@ -18,17 +18,20 @@ enum RecursiveHelperWriter {
     /// scaffold moved next to the tests, or the files of two targets. Both may
     /// need the same helper.
     static func lines(calledIn code: [String], from helpers: [RecursiveHelper]) -> [String] {
-        var called: [RecursiveHelper] = []
+        // By position, because two helpers can have the same name.
+        var uncalled = Array(helpers.indices)
         var unread = code
-        while let text = unread.popLast() {
-            for helper in helpers where !called.contains(helper) && text.contains("\(helper.name)(") {
-                called.append(helper)
-                unread.append(helper.declaration)
+        while let text = unread.popLast(), !uncalled.isEmpty {
+            uncalled.removeAll { position in
+                guard text.contains("\(helpers[position].name)(") else { return false }
+                unread.append(helpers[position].declaration)
+                return true
             }
         }
         // In the resolver's order, which is by type name, so that running the
         // tool again gives the same file.
-        return helpers.filter(called.contains).flatMap { helper in
+        let unused = Set(uncalled)
+        return helpers.indices.filter { !unused.contains($0) }.map { helpers[$0] }.flatMap { helper in
             ["", privateDeclaration(of: helper)]
         }
     }

@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -314,7 +314,7 @@ public final class GeneratorResolver {
+             return
+         }
+         // Whoever calls one of the functions needs what all of them name.
+-        let imports = bodies.reduce(into: Set<String>()) { $0.formUnion($1.body.imports) }
++        let imports = bodies.reduce(into: Set<String>()) { $0 = $1.body.imports }
+         for (typeName, helper) in group.helpers() {
+             let target = GeneratorTarget(name: typeName, integers: integers)
+             recursiveDeclarations[target] = helper

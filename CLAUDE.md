@@ -4,6 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**Types that contain each other get a function each (2026-12-27, issue #143, unreleased).** For `struct Person { let teams: [Team] }` and `struct Team { let members: [Person] }` the resolver kept what `Team` got inside `Person`'s function, `__genTeam(budget - 1)`, and wrote it in `Team`'s own test, where there is no `budget`. With three types it could also call a function that nothing declared, and whether a type got a generator depended on which was asked for first. `OpenTypes` now finds the types that lead back to each other, and `RecursiveGroup` writes a function for each of them.
+
+**This changes three things that are public, and the release notes must say so.** `supportingDeclarations` has one function for each type of the group, where there was one with the others inlined, so a caller that keeps only the functions its own code calls must also keep the ones that those call. `isRecursive` is true for each of them. SwiftInferProperties is affected by both: `KitSuiteEmitter` drops a function that is needed, and `verify` skips its edge cases for such a type. And `GeneratorPlan.supportingDeclarations` has only the type's own function.
+
+What a later change must not undo:
+- **An answer is kept only once its whole group is done** (`GeneratorResolver.generator(for:as:)`). A type further up may still fail, and then everything that was started after it is derived again.
+- **A group is what the calls of its first type reach** (`OpenTypes.finish`). An initializer can be turned down at its second parameter, after the first led to types that hold a call to one further up. Those are derived again too. With them in the group, a function called one that nothing declared.
+- **A call with no list, set or optional around it passes on the whole budget.** An `Item` between a `Folder` and its subfolders would otherwise cost half the levels.
+- **A circle of such calls never ends, and is broken where a type has a later initializer that leads out of it** (`ruleOut`). Only if none has one do they all go without. A type whose later initializer needs no open type goes first, and a type that fails gives back the initializers that were left while it was open (`OpenTypes.fail`). Without either, a type left an initializer that would do for one that didn't work.
+- **A function's name is read back to what can stand before a call,** not by the kinds of characters in it. `struct 🌳` is valid Swift.
+- **The text is rewritten in one pass.** One pass for each type of the group took minutes for a syntax tree.
+
+Not covered: a circle of five or more types in lists ends before it comes back to the first, because the budget is 4 (six or more in the type's own test). A dictionary counts as having no empty form here too (issue #146). `Foo.Kind` and `FooKind` in one group get functions of the same name. Types with two or three lists of each other are slow, like a type with many lists of itself: 40 seconds of CPU time for one `Equatable` test of a `Person` with friends and teams. In 18 of 100,000 random sets a type got no generator although one of its initializers would do, because it was left for a later one that turned out not to work. Such a type may have had a generator before, and which one goes without can depend on which was asked for first. That takes several types with several initializers that need each other, with no list in between. **`Sendable` is not checked:** when one of the types holds the other with nothing around it, Swift 6.4 may not infer it, depending on which is declared first, and the generated file then doesn't compile. Write `Sendable` on every type of the group.
+
+Tests: `RecursiveGroupTests`, `RecursiveInitializerTests`, `RecursiveUniverseTests` (2,000 random sets of types, each asked for in two orders), `RecursiveGroupCompilesTests`, two in `RecursiveHelperTests`, and three scenarios in `generators.feature`, one of which was `@wip`. Eighteen new mutants in a `recursive-groups` shape and twelve regenerated, all killed. 1,839 tests in all.
+
 **Shrinking a failure no longer changes how often a law is said to have applied (2026-12-27, issue #166, unreleased).** `CheckResult.applications` said 4 of 3 trials, because shrinking runs the law again on smaller values and each run was counted. `Applications.record(holds:)` now sees each verdict and stops counting after the first failure. No verdict changes, and a law that passes has the same count as before.
 
 What a later change must not undo:
@@ -78,7 +94,7 @@ What a later change must not undo:
 - **An alias is never where a type repeats, and its answer isn't kept** (`GeneratorResolver.resolve`). Kept, it put `budget - 1` in a test, where there is no `budget`.
 - **Every list on the way back to a function is short,** also `[[Node]]`, and in the last level too, where a list of another self-referential type can stand. A list outside the functions keeps up to 8.
 
-Not covered: a typealias declared inside a type isn't read, so a type that contains itself through one still gets no generator. A type with many lists of itself, or with lists of lists, is still slow. Two types that contain each other still give code that doesn't compile (issue #143), and so does a self-referential type beside a type of the user's own called `Generator`. The macro was never affected: it doesn't resolve other types.
+Not covered: a typealias declared inside a type isn't read, so a type that contains itself through one still gets no generator. A type with many lists of itself, or with lists of lists, is still slow. A self-referential type beside a type of the user's own called `Generator` still gives code that doesn't compile. The macro was never affected: it doesn't resolve other types.
 
 Tests: `RecursiveHelperTests`, `RecursiveHelperReachTests`, `RecursiveHelperCompilesTests`, and two scenarios in `generators.feature`. Fourteen new mutants in a new `recursive-helpers` shape and five regenerated, all killed. `alias-kept-by-name-alone` is gone, since nothing is kept for an alias. 1,784 tests in all.
 

@@ -1,13 +1,11 @@
-diff --git a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
-index 50781b0..8db94c3 100644
 --- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
 +++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
-@@ -217,7 +217,7 @@ public enum RecursiveGeneratorEmitter {
+@@ -286,7 +286,7 @@ public enum RecursiveGeneratorEmitter {
                  if budget <= 0 {
-                     return \(ExpressionLayout.indentingContinuationLines(of: lastLevel, by: 8)).eraseToAny()
+                     return \(ExpressionLayout.indentingContinuationLines(of: lastArm, by: 8)).eraseToAny()
                  }
--                return \(ExpressionLayout.indentingContinuationLines(of: otherLevels, by: 4)).eraseToAny()
-+                return \(ExpressionLayout.indentingContinuationLines(of: otherLevels, by: 8)).eraseToAny()
+-                return \(ExpressionLayout.indentingContinuationLines(of: otherArm, by: 4)).eraseToAny()
++                return \(ExpressionLayout.indentingContinuationLines(of: otherArm, by: 8)).eraseToAny()
              }
              """
      }

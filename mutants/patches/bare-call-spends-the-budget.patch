@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
++++ b/Sources/PropertyLawCore/RecursiveGeneratorEmitter.swift
+@@ -263,7 +263,7 @@ public enum RecursiveGeneratorEmitter {
+                 return terminal(of: wrapper, around: called)
+             },
+             otherLevels: rewritingRecursionPoints(in: expression) { helper, wrapper in
+-                wrapper.map { helper + recursiveArgument + $0 } ?? "\(helper)(budget)"
++                wrapper.map { helper + recursiveArgument + $0 } ?? helper + recursiveArgument
+             },
+             integers: integers
+         )

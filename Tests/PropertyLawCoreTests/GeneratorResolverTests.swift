@@ -4,8 +4,8 @@ import Testing
 /// Tier 3: nested custom-type derivation through a whole-module
 /// `GeneratorResolver`. A member or init parameter typed as a sibling custom
 /// type now resolves (inlining that type's generator, or referencing its
-/// `gen()`), instead of dead-ending at `.todo`. External types and recursive
-/// cycles stay `.todo`.
+/// `gen()`), instead of dead-ending at `.todo`. External types stay
+/// `.todo`, and so do cycles with no list, set or optional in them.
 struct GeneratorResolverTests {
 
     private func structShape(
@@ -148,7 +148,7 @@ struct GeneratorResolverTests {
         #expect(try strategy(for: "Wrapper", in: [wrapper, stamped]).requiredImports == ["Foundation"])
     }
 
-    // MARK: - Non-resolvable: external types and cycles → .todo
+    // MARK: - Non-resolvable: external types and endless cycles → .todo
 
     @Test func externalTypeNotInUniverseFallsThrough() throws {
         let order = structShape("Order", [("customer", "Customer")])

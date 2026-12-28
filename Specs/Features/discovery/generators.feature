@@ -315,10 +315,6 @@ Feature: What a generated test draws its values from
         """
       Then the generated file declares every function its generators call
 
-    # Team is made from `__genTeam(budget - 1)`, and `budget` exists only inside `__genTeam`. The file doesn't compile:
-    # "cannot find 'budget' in scope". Either Team gets a generator that works, or it gets none.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/143
-    @wip
     Scenario: A person has teams, and a team has people
       Given the source file:
         """swift
@@ -327,3 +323,25 @@ Feature: What a generated test draws its values from
         """
       Then what discovery makes Person from uses no undeclared variable
       And what discovery makes Team from uses no undeclared variable
+      And the generated file declares every function its generators call
+
+    Scenario: A folder holds items, and an item can be a folder
+      Given the source file:
+        """swift
+        struct Folder: Equatable, Sendable { let items: [Item] }
+        enum Item: Equatable { case file(Int); case folder(Folder) }
+        """
+      Then what discovery makes Folder from uses no undeclared variable
+      And what discovery makes Item from uses no undeclared variable
+      And the generated file declares every function its generators call
+
+    Scenario: A chicken comes from an egg, and an egg from a chicken
+      No value of either could ever be finished, so discovery makes neither.
+
+      Given the source file:
+        """swift
+        indirect enum Chicken: Equatable { case hatched(Egg) }
+        indirect enum Egg: Equatable { case laid(Chicken) }
+        """
+      Then discovery can't make Chicken
+      And discovery can't make Egg

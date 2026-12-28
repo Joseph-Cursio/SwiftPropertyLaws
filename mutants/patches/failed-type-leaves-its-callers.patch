@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawCore/OpenTypes.swift
++++ b/Sources/PropertyLawCore/OpenTypes.swift
+@@ -81,7 +81,9 @@ struct OpenTypes<ID: Hashable, Body> {
+     mutating func fail() -> [ID] {
+         let failed = underWay.removeLast()
+         let forgotten = entries[(failed + 1)...].map(\.id)
++        let later = entries[(failed + 1)...]
+         remove(from: failed)
++        for entry in later { add(entry) }
+         return forgotten
+     }
+ 

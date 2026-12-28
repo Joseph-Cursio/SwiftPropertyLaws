@@ -309,6 +309,24 @@ Requires a clean working tree.
 | `vacuity-mark-leaves-the-check` | enforcement-reporting | killed | `theResultEqualsOneMadeOfItsPublicParts` |
 | `applications-count-the-shrinking` | rare-antecedent | killed | `discriminationAppliesOnceWhenItsFirstCaseFails` |
 | `applications-miss-the-failing-trial` | rare-antecedent | killed | `discriminationAppliesOnceWhenItsFirstCaseFails` |
+| `half-built-answer-is-kept` | recursive-groups | killed | `aPairGetsTwoFunctions` |
+| `failed-type-leaves-its-callers` | recursive-groups | killed | `aFailureReachesWhatWasWorkedOutBefore` |
+| `group-closes-too-early` | recursive-groups | killed | `answersStandByThemselves` |
+| `asked-types-count-as-used` | recursive-groups | killed | `whatIsNotUsedDoesNotCount` |
+| `endless-types-get-functions` | recursive-groups | killed | `anEndlessPairIsRefused` |
+| `holders-of-endless-types-are-endless` | recursive-groups | killed | `anEndlessPairIsRefused` |
+| `endless-group-is-not-tried-again` | recursive-groups | killed | `anotherInitializerIsTried` |
+| `bare-call-spends-the-budget` | recursive-groups | killed | `aBareCallSpendsNothing` |
+| `empty-list-of-the-wrong-type` | recursive-groups | killed | `aPairGetsTwoFunctions` |
+| `group-forgets-its-imports` | recursive-groups | killed | `importsAreShared` |
+| `turned-down-initializer-keeps-its-types` | recursive-groups | killed | `whatATurnedDownInitializerAskedForIsForgotten` |
+| `function-name-stops-at-an-emoji` | recursive-groups | killed | `anyNameThatSwiftTakes` |
+| `endless-types-have-no-way-out` | recursive-groups | killed | `aCircleIsBrokenWhereItCanBe` |
+| `way-out-stays-in-the-circle` | recursive-groups | killed | `aWayOutLeadsOut` |
+| `group-names-ignore-the-range` | recursive-groups | killed | `aTypeThatAddsEndsToo` |
+| `group-keeps-the-last-imports` | recursive-groups | killed | `importsAreShared` |
+| `skipped-initializer-stays-skipped` | recursive-groups | killed | `aSkippedInitializerIsTakenUpAgain` |
+| `unsure-ways-out-go-along` | recursive-groups | killed | `aSureWayOutGoesFirst` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -634,6 +652,15 @@ declare it where it can clash, or write one that nothing calls, so the generated
 may not compile. The other six change how long the lists inside a function are.
 `recursive-lists-keep-eight` changes no verdict, but a test that takes seconds then
 takes minutes.
+
+**`recursive-groups` guards types that lead back to each other** (issue #143). Most
+of its mutants write a function, or a call to one, that doesn't compile or never
+ends. `asked-types-count-as-used` and `bare-call-spends-the-budget` still give code
+that runs: the first writes a function for nothing, the second makes flatter values.
+`holders-of-endless-types-are-endless`, `endless-group-is-not-tried-again`,
+`endless-types-have-no-way-out`, `way-out-stays-in-the-circle`,
+`skipped-initializer-stays-skipped` and `unsure-ways-out-go-along` only change which
+types get no generator, or why.
 
 **`hash-distribution` guards what `Hashable.distribution` compares** (issue #179).
 Two of its mutants report a correct type and one lets a hash that is always the same
