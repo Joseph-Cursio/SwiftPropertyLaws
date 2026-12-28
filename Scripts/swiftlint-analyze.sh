@@ -40,6 +40,8 @@ shared="$(cd .. && pwd)/SwiftLintConfig/.swiftlint.yml"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# Dies of Ctrl-C rather than exiting, so that Scripts/check.sh stops too instead of going on to the next rule.
+trap 'rm -rf "$work"; trap - INT; kill -INT $$' INT
 # `included` in .swiftlint.yml would replace the paths given on the command line, so this has the shared rules alone.
 echo "parent_config: $shared" > "$work/analyze.yml"
 
@@ -61,7 +63,8 @@ git -c core.quotePath=false ls-files --cached --others --exclude-standard -- "${
     while read -r file; do
         if [ -L "$file" ]; then target=$(realpath "$file"); else target="$PWD/$file"; fi
         if [ -f "$file" ]; then printf '%s\t%s\n' "$target" "$file"; fi
-    done | LC_ALL=C sort | awk -F '\t' '!seen[$1]++ { print $2 }' | LC_ALL=C sort > "$work/lintable"
+    done | LC_ALL=C sort | awk -F '\t' '!seen[$1]++' > "$work/targets"
+cut -f 2 "$work/targets" | LC_ALL=C sort > "$work/lintable"
 listing=$(wc -l < "$work/lintable" | tr -d ' ')
 linted=$(swiftlint lint --only-rule trailing_newline 2>&1 > /dev/null |
     sed -n 's/^Done linting!.* in \([0-9]*\) files*\.$/\1/p' | tail -n 1 || true)
@@ -73,8 +76,11 @@ else
     {
         git -c core.quotePath=false diff --name-only --diff-filter=d "$base"
         git -c core.quotePath=false ls-files --others --exclude-standard
-    } | LC_ALL=C sort -u > "$work/changed"
-    LC_ALL=C comm -12 "$work/lintable" "$work/changed" > "$work/files"
+    } > "$work/changed"
+    # A file linted through a link counts as changed when the file itself is, though git names only the file.
+    awk -F '\t' -v root="$PWD/" 'FILENAME == ARGV[1] { changed[root $0]; next } FILENAME == ARGV[2] { lintable[$0]; next }
+        $2 in lintable && ($1 in changed || (root $2) in changed) { print $2 }' \
+        "$work/changed" "$work/lintable" "$work/targets" | LC_ALL=C sort > "$work/files"
 fi
 count=$(wc -l < "$work/files" | tr -d ' ')
 if [ "$count" = 0 ]; then
@@ -110,6 +116,12 @@ for batch in "$work"/batch.????; do
     if [ "$analyzed" != "$given" ]; then
         echo "error: $rule analyzed ${analyzed:-none} of $given files (exit status: $code). SwiftLint said:"
         grep -vE "^(Analyzing|Collecting) " "$batch.err" | tail -n 20 || true
+        status=1
+    fi
+    # SwiftLint counts a file as analyzed even when SourceKit couldn't read it, and says so only in a warning.
+    if grep -E '^warning: (Cannot (index file|get cursor info from file|open or read file) at path|Attempted to lint file at path|SourceKit-based rules will be skipped)' "$batch.err" > "$batch.unread"; then
+        echo "error: $rule couldn't check everything. SwiftLint said:"
+        head -n 20 "$batch.unread"
         status=1
     fi
 done

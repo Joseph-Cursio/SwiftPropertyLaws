@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # The checks to pass before a merge: SwiftLint, a build of every target, the unit tests, the specs, unused imports and
-# SwiftLint's other analyzer rules. GitHub's job runs only the tests and the specs, and only when it is started by hand
-# (.github/workflows/ci.yml). This doesn't build for the other platforms: .github/scripts/build-platform.sh does.
+# SwiftLint's other analyzer rules. Of these, GitHub's job runs only the build, the tests and the specs. It also builds
+# for the other platforms, which this doesn't: .github/scripts/build-platform.sh does. That job runs only when it is
+# started by hand (.github/workflows/ci.yml).
 #
 # Every step runs, whatever the ones before it found, but those that need the build are left out if it fails. It exits
 # with 1 if any step failed. Each step's output is kept in .build/check-logs.
@@ -73,7 +74,7 @@ unused_imports() {
 # running several at once. typesafe_array_init looks at one file at a time, so it can share out the files.
 analyzer_rules() {
     local rules rule jobs status=0
-    rules=$(awk '/^analyzer_rules:/ { f = 1; next } f && /^  - / { if ($2 != "unused_import") print $2; next } { f = 0 }' \
+    rules=$(awk '/^analyzer_rules:/ { f = 1; next } /^[^ #]/ { f = 0 } f && $1 == "-" && $2 != "unused_import" { print $2 }' \
         ../SwiftLintConfig/.swiftlint.yml)
     [ -n "$rules" ] || { echo "error: no analyzer_rules in ../SwiftLintConfig/.swiftlint.yml."; return 1; }
     for rule in $rules; do
