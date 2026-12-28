@@ -6,6 +6,7 @@ import Testing
 private struct NumberedReceipt: ValueSemantic {
     enum Mutation: CaseIterable { case add }
 
+    // swiftlint:disable:next unused_declaration - read only by the synthesized ==
     let id = UUID()
     var items = 0
 

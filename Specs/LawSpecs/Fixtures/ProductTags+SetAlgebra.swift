@@ -1,3 +1,5 @@
+// swiftlint:disable unused_declaration - SetAlgebra asks for them, and only the laws call them
+
 /// The rest of `SetAlgebra`, which `Set` does right.
 extension ProductTags {
     func contains(_ name: String) -> Bool { names.contains(name) }
@@ -10,3 +12,5 @@ extension ProductTags {
     mutating func formIntersection(_ other: Self) { names.formIntersection(other.names) }
     mutating func formSymmetricDifference(_ other: Self) { names.formSymmetricDifference(other.names) }
 }
+
+// swiftlint:enable unused_declaration

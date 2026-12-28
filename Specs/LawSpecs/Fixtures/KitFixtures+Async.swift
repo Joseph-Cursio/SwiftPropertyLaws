@@ -196,8 +196,9 @@ struct ReadsInATask: AsyncSequence, Sendable {
         var reading: LifetimeProbeSource<Int>.AsyncIterator
 
         mutating func next() async throws -> Int? {
-            let (result, rest) = await Task { [reading] in
-                var rest = reading
+            let start = reading
+            let (result, rest) = await Task {
+                var rest = start
                 do {
                     return (Result<Int?, any Error>.success(try await rest.next()), rest)
                 } catch {

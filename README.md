@@ -369,6 +369,10 @@ The package has also been tried on other people's code: discovery on four open-s
 ```bash
 swift package clean && swift test
 swiftlint lint
+
+# Everything to pass before a merge: SwiftLint, build, unit tests, specs, unused imports,
+# and SwiftLint's other analyzer rules, which take most of the time
+Scripts/check.sh
 ```
 
 A passing run reports many known issues. They are deliberate: the `@wip` scenarios, and tests of the kit's own warnings. `swiftlint lint` takes its rules from [SwiftLintConfig](https://github.com/Joseph-Cursio/SwiftLintConfig), cloned beside this repository; it reports only the public-API items deferred to the next major version.

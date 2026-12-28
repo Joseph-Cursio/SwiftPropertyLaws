@@ -22,6 +22,8 @@ struct EndToEndVersioned: Equatable, Sendable {
     let version: Int = 1
     // swiftlint:disable:next unused_declaration - the fixture's subject; the expansion reads it
     private let note: String = "fixed"
+    // swiftlint:disable:next unused_declaration - the fixture's subject; the expansion reads it
     let count: Int
+    // swiftlint:disable:next unused_declaration - the fixture's subject; the expansion reads it
     var limit: Int = 4
 }

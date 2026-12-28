@@ -31,7 +31,7 @@ struct AllZeroSeedTests {
         let warnings = try await recordedWarnings {
             let results = try await checkHashablePropertyLaws(
                 using: Gen<Int>.int(in: 0 ... 1_023), options: pooled,
-                coverage: AnyCoverageClassifier(classify: { (["\($0)"], []) })
+                coverage: AnyCoverageClassifier { (["\($0)"], []) }
             )
             // `Hashable.distribution` is the aggregate law. Its classes are the values it drew.
             let distribution = try #require(results.first { $0.protocolLaw == "Hashable.distribution" })

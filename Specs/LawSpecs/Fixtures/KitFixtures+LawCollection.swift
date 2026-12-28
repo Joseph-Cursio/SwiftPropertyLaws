@@ -1,4 +1,4 @@
-import PropertyLawKit
+// swiftlint:disable unused_declaration - the scenarios show these types and the laws read their members
 
 struct SongList: Collection, Sampled {
     static let samples = [Self(songs: ["Intro", "Finale"])]
@@ -157,3 +157,5 @@ extension KitFixtures {
         KitFixture("SaleSeason", checks: ["CaseIterable": .caseIterable(samplesOf: SaleSeason.self)]),
     ]
 }
+
+// swiftlint:enable unused_declaration

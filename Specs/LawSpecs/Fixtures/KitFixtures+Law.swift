@@ -1,5 +1,7 @@
 import Foundation
 
+// swiftlint:disable unused_declaration - the scenarios show these types and the laws read their members
+
 struct FilledParcel: Equatable {
     let grams: Int
 
@@ -179,3 +181,5 @@ extension KitFixtures {
         KitFixture("RoundedTotal", checks: ["AdditiveArithmetic": .additiveArithmetic { RoundedTotal(cents: $0) }]),
     ]
 }
+
+// swiftlint:enable unused_declaration
