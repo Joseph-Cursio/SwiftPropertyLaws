@@ -117,6 +117,17 @@ Feature: Which functions `--advisory` says may undo each other
         | in      | property             | confidence |
         | Archive | thaw(freeze(x)) == x | high       |
 
+    Scenario: It works outside a type too
+      Given the source file:
+        """swift
+        @Discoverable(group: "archive") func freeze(_ order: Order) -> Data { order.data }
+        @Discoverable(group: "archive") func thaw(_ data: Data) -> Order { Order(data: data) }
+        """
+      When discovery runs with "--advisory"
+      Then discovery suggests these round trips:
+        | in       | property             | confidence |
+        | <module> | thaw(freeze(x)) == x | high       |
+
     # These are the names in the documentation of `@Discoverable`. The names don't say which function goes first, so the
     # alphabet decides, and here `x` is any Data, which a correct pair may reject. Should the note say it another way?
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/159

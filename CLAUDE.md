@@ -4,6 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**`@Discoverable` compiles on a function outside a type (2026-12-27, issue #202, unreleased).** It was declared `@attached(peer, names: arbitrary)`, which Swift refuses on a declaration at file scope, though the README and PRD §5.5 offer it for such functions. It is `@attached(peer)` now: the macro writes no code, so it adds no names.
+
+What a later change must not undo:
+- **A macro declares only the names it adds, and never `arbitrary`.** `assertMacroExpansion` doesn't check this rule, so only a file that uses the real macro shows a mistake.
+
+Tests: `EndToEndDiscoverable.swift` (compiling it is the proof), and the scenario "It works outside a type too". The old declaration is not in `mutants/`: it stops that file compiling, and the runner scores a build failure as `error`. 1,842 tests in all.
+
 **A macro on something that isn't a type names itself in its error (2026-12-27, issue #196, unreleased).** `@ValueSemanticTests`, `@DefensiveCopyTests`, `@StableIdentityTests` and `@InteractionInvariantTests` said that `@PropertyLawSuite` must decorate a type. `PropertyLawDiagnostic.nonTypeDecl(macro:)` now takes the macro's name. Only the text changed, and the diagnostic's ID is still `nonTypeDecl`.
 
 What a later change must not undo:
