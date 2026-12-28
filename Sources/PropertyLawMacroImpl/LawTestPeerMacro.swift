@@ -78,7 +78,7 @@ enum LawTestPeerMacro {
 
     struct Config {
         let protocolName: String        // "ValueSemantic"
-        let suffix: String              // "ValueSemanticTests"
+        let suffix: String              // "ValueSemanticTests", also the macro's name
         let testFragment: String        // "valueSemantic"
         let checkFunction: String       // "checkValueSemanticPropertyLaws"
         let missingConformance: PropertyLawDiagnostic
@@ -91,7 +91,10 @@ enum LawTestPeerMacro {
         in context: some MacroExpansionContext
     ) -> [DeclSyntax] {
         guard let target = TargetDecl(declaration: declaration) else {
-            context.diagnose(Diagnostic(node: declaration, message: PropertyLawDiagnostic.nonTypeDecl))
+            context.diagnose(Diagnostic(
+                node: declaration,
+                message: PropertyLawDiagnostic.nonTypeDecl(macro: config.suffix)
+            ))
             return []
         }
         guard inheritedTypeNames(of: target.inheritanceClause).contains(config.protocolName) else {

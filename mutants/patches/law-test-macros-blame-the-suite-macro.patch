@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
++++ b/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
+@@ -93,7 +93,7 @@
+         guard let target = TargetDecl(declaration: declaration) else {
+             context.diagnose(Diagnostic(
+                 node: declaration,
+-                message: PropertyLawDiagnostic.nonTypeDecl(macro: config.suffix)
++                message: PropertyLawDiagnostic.nonTypeDecl(macro: "PropertyLawSuite")
+             ))
+             return []
+         }

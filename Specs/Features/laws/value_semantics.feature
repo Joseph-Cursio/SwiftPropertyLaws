@@ -564,9 +564,6 @@ Feature: Checking that copies are independent and identities are stable
         | DefensiveCopyTests  | final class Playlist: DefensiveCopy | Playlist  | DefensiveCopy  |
         | StableIdentityTests | final class Member: StableIdentity  | Member    | StableIdentity |
 
-    # The message names @PropertyLawSuite, whichever macro was attached.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/196
-    @wip
     Scenario: On something that isn't a type, the error names the macro
       When @ValueSemanticTests is attached to:
         """swift

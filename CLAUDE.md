@@ -4,6 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A macro on something that isn't a type names itself in its error (2026-12-27, issue #196, unreleased).** `@ValueSemanticTests`, `@DefensiveCopyTests`, `@StableIdentityTests` and `@InteractionInvariantTests` said that `@PropertyLawSuite` must decorate a type. `PropertyLawDiagnostic.nonTypeDecl(macro:)` now takes the macro's name. Only the text changed, and the diagnostic's ID is still `nonTypeDecl`.
+
+What a later change must not undo:
+- **`LawTestPeerMacro.Config.suffix` is the macro's name too.** A macro whose suites end in something else needs a field of its own.
+
+Tests: `NonTypeDeclarationTests`, and the scenario "On something that isn't a type, the error names the macro". Two mutants in a new `macro-errors` shape, both killed. 1,840 tests in all.
+
 **Types that contain each other get a function each (2026-12-27, issue #143, unreleased).** For `struct Person { let teams: [Team] }` and `struct Team { let members: [Person] }` the resolver kept what `Team` got inside `Person`'s function, `__genTeam(budget - 1)`, and wrote it in `Team`'s own test, where there is no `budget`. With three types it could also call a function that nothing declared, and whether a type got a generator depended on which was asked for first. `OpenTypes` now finds the types that lead back to each other, and `RecursiveGroup` writes a function for each of them.
 
 **This changes three things that are public, and the release notes must say so.** `supportingDeclarations` has one function for each type of the group, where there was one with the others inlined, so a caller that keeps only the functions its own code calls must also keep the ones that those call. `isRecursive` is true for each of them. SwiftInferProperties is affected by both: `KitSuiteEmitter` drops a function that is needed, and `verify` skips its edge cases for such a type. And `GeneratorPlan.supportingDeclarations` has only the type's own function.

@@ -101,7 +101,7 @@ public struct InteractionInvariantTestsMacro: PeerMacro {
         guard let target = TargetDecl(declaration: declaration) else {
             context.diagnose(Diagnostic(
                 node: declaration,
-                message: PropertyLawDiagnostic.nonTypeDecl
+                message: PropertyLawDiagnostic.nonTypeDecl(macro: "InteractionInvariantTests")
             ))
             return []
         }

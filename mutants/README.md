@@ -327,6 +327,8 @@ Requires a clean working tree.
 | `group-keeps-the-last-imports` | recursive-groups | killed | `importsAreShared` |
 | `skipped-initializer-stays-skipped` | recursive-groups | killed | `aSkippedInitializerIsTakenUpAgain` |
 | `unsure-ways-out-go-along` | recursive-groups | killed | `aSureWayOutGoesFirst` |
+| `law-test-macros-blame-the-suite-macro` | macro-errors | killed | `theErrorNamesTheMacroThatWasAttached` |
+| `interaction-macro-blames-the-suite-macro` | macro-errors | killed | `theErrorNamesTheMacroThatWasAttached` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -681,3 +683,6 @@ leak or unequal probes, one names the wrong changes, and one stops the test run.
 **`interaction-report` guards what a broken rule about interactions is reported as**
 (issue #198), above all for an async reducer. No verdict changes. The report leaves out
 the step, the action or the initial state at fault, or names the wrong one.
+
+**`macro-errors` guards which macro an error names** (issue #196). The code the macros
+write is the same. The error on something that isn't a type names another macro.

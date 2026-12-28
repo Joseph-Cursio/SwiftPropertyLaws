@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawMacroImpl/InteractionInvariantTestsMacro.swift
++++ b/Sources/PropertyLawMacroImpl/InteractionInvariantTestsMacro.swift
+@@ -101,7 +101,7 @@
+         guard let target = TargetDecl(declaration: declaration) else {
+             context.diagnose(Diagnostic(
+                 node: declaration,
+-                message: PropertyLawDiagnostic.nonTypeDecl(macro: "InteractionInvariantTests")
++                message: PropertyLawDiagnostic.nonTypeDecl(macro: "PropertyLawSuite")
+             ))
+             return []
+         }

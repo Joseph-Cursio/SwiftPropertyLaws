@@ -1,7 +1,7 @@
 import PropertyLawCore
 import SwiftDiagnostics
 
-/// Diagnostic messages emitted by `@PropertyLawSuite` expansion. Each case
+/// Diagnostic messages emitted by the kit's macros. Each case
 /// has a stable `MessageID.id` so users can suppress per-rule via
 /// upstream tooling.
 /// Diagnostic identity. The dynamic-message variant
@@ -9,10 +9,10 @@ import SwiftDiagnostics
 /// so the user sees the same text the discovery plugin would print.
 internal enum PropertyLawDiagnostic: DiagnosticMessage {
     /// Macro applied to a non-type declaration (function, property,
-    /// extension, etc.). Compilers usually reject the attachment before
-    /// the macro runs, but we surface a clear message for the cases
-    /// where the attribute slips through.
-    case nonTypeDecl
+    /// extension, etc.). The compiler accepts a peer macro on almost any
+    /// declaration, so this error is the one the user sees. `macro` is the
+    /// attached macro's name, without the `@`.
+    case nonTypeDecl(macro: String)
 
     /// The decoratee conforms to no recognized stdlib protocol — nothing
     /// to emit.
@@ -54,8 +54,8 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
 
     var message: String {
         switch self {
-        case .nonTypeDecl:
-            return "@PropertyLawSuite must decorate a struct, class, enum, or actor."
+        case .nonTypeDecl(let macro):
+            return "@\(macro) must decorate a struct, class, enum, or actor."
 
         case .noKnownConformance:
             // Built from `KnownProtocol.allCases.declarationName` so the

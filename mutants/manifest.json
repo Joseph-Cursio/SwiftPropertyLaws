@@ -2529,6 +2529,22 @@
       "expected": "killed",
       "test": "aSureWayOutGoesFirst",
       "label": "A type leaves an initializer that works once another type has left the circle."
+    },
+    {
+      "id": "law-test-macros-blame-the-suite-macro",
+      "patch": "patches/law-test-macros-blame-the-suite-macro.patch",
+      "shape": "macro-errors",
+      "expected": "killed",
+      "test": "theErrorNamesTheMacroThatWasAttached",
+      "label": "On something that isn't a type, @ValueSemanticTests, @DefensiveCopyTests and @StableIdentityTests blame @PropertyLawSuite."
+    },
+    {
+      "id": "interaction-macro-blames-the-suite-macro",
+      "patch": "patches/interaction-macro-blames-the-suite-macro.patch",
+      "shape": "macro-errors",
+      "expected": "killed",
+      "test": "theErrorNamesTheMacroThatWasAttached",
+      "label": "On something that isn't a type, @InteractionInvariantTests blames @PropertyLawSuite."
     }
   ]
 }

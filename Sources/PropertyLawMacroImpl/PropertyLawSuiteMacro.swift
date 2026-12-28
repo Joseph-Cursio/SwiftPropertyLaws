@@ -25,7 +25,7 @@ public struct PropertyLawSuiteMacro: PeerMacro {
         guard let target = TargetDecl(declaration: declaration) else {
             context.diagnose(Diagnostic(
                 node: declaration,
-                message: PropertyLawDiagnostic.nonTypeDecl
+                message: PropertyLawDiagnostic.nonTypeDecl(macro: "PropertyLawSuite")
             ))
             return []
         }
