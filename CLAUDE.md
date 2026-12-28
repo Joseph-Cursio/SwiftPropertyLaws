@@ -4,6 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**Shrinking a failure no longer changes how often a law is said to have applied (2026-12-27, issue #166, unreleased).** `CheckResult.applications` said 4 of 3 trials, because shrinking runs the law again on smaller values and each run was counted. `Applications.record(holds:)` now sees each verdict and stops counting after the first failure. No verdict changes, and a law that passes has the same count as before.
+
+What a later change must not undo:
+- **A law with a condition returns what `record(holds:)` returns.** The counter can only stop at the failure if it sees the verdict.
+- **The failing trial itself is counted.** A law that fails has applied.
+
+Not covered: with a custom backend that goes on after a failure, or runs trials at the same time, the count needn't match the trials it reports. One that shrinks by itself still inflates the coverage hints, and near-misses too.
+
+Tests: `ApplicationsWhileShrinkingTests`, and the scenario "Trying smaller values doesn't change how often a law's condition held". Two new mutants and two regenerated, all killed. 1,818 tests in all.
+
 **A comparator law that never applied can be marked as an intended violation (2026-12-27, issue #174, unreleased).** `StrictWeakOrdering.transitivity`, `.discrimination` and `.congruence` fail when they never met their condition. That failure is made after the law's driver has looked at the suppressions, so `.intentionalViolation` had no effect on it: the check warned, or threw under `.strict`. `requiringApplicableCases` now takes the options and looks at the suppressions again. No verdict changes for a law that isn't marked, but `checkEveryCarrier` may now report another carrier's failure of it, with that one's seed. The release notes must say so.
 
 What a later change must not undo:

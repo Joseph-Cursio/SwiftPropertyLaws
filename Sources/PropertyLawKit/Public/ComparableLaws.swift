@@ -108,8 +108,7 @@ private func checkAntisymmetry<Value: Comparable & Sendable>(
         options: options,
         property: { first, second in
             guard first <= second, second <= first else { return true }
-            applications.record()
-            return first == second
+            return applications.record(holds: first == second)
         },
         formatCounterexample: { first, second, _ in
             "x = \(first), y = \(second); x <= y and y <= x but x != y"
@@ -128,8 +127,7 @@ private func checkTransitivity<Value: Comparable & Sendable>(
         options: options,
         property: { first, second, third in
             guard first <= second, second <= third else { return true }
-            applications.record()
-            return first <= third
+            return applications.record(holds: first <= third)
         },
         formatCounterexample: { first, second, third, _ in
             "x = \(first), y = \(second), z = \(third); "

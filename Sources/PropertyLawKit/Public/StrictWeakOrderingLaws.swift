@@ -181,8 +181,7 @@ private func checkComparatorDiscriminates<Value: Sendable>(
                 options: options,
                 property: { first, second in
                     guard distinct(first, second) else { return true }
-                    applications.record()
-                    return compare(first, second) || compare(second, first)
+                    return applications.record(holds: compare(first, second) || compare(second, first))
                 },
                 formatCounterexample: { first, second, _ in
                     """
@@ -276,9 +275,10 @@ private func checkComparatorIsCongruent<Value: Equatable & Sendable>(
                 options: options,
                 property: { first, second, probe in
                     guard first == second else { return true }
-                    applications.record()
-                    return compare(first, probe) == compare(second, probe)
-                        && compare(probe, first) == compare(probe, second)
+                    return applications.record(
+                        holds: compare(first, probe) == compare(second, probe)
+                            && compare(probe, first) == compare(probe, second)
+                    )
                 },
                 formatCounterexample: { first, second, probe, _ in
                     """
@@ -339,8 +339,7 @@ private func checkOrderTransitivity<Value: Sendable>(
         options: options,
         property: { first, second, third in
             guard compare(first, second), compare(second, third) else { return true }
-            applications.record()
-            return compare(first, third)
+            return applications.record(holds: compare(first, third))
         },
         formatCounterexample: { first, second, third, _ in
             "x = \(first), y = \(second), z = \(third); x < y and y < z but not x < z"

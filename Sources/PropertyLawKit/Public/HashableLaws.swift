@@ -90,8 +90,7 @@ private func checkEqualityConsistency<Value: Hashable & Sendable>(
         options: options,
         property: { first, second in
             guard first == second else { return true }
-            applications.record()
-            return first.hashValue == second.hashValue
+            return applications.record(holds: first.hashValue == second.hashValue)
         },
         formatCounterexample: { first, second, _ in
             "x = \(first), y = \(second); x == y but hashValues differ "

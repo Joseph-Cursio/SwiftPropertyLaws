@@ -2369,6 +2369,22 @@
       "expected": "killed",
       "test": "theResultEqualsOneMadeOfItsPublicParts",
       "label": "A result keeps an internal mark that makes it differ from an equal one."
+    },
+    {
+      "id": "applications-count-the-shrinking",
+      "patch": "patches/applications-count-the-shrinking.patch",
+      "shape": "rare-antecedent",
+      "expected": "killed",
+      "test": "discriminationAppliesOnceWhenItsFirstCaseFails",
+      "label": "The runs on smaller values after a failure count as trials in which the law applied."
+    },
+    {
+      "id": "applications-miss-the-failing-trial",
+      "patch": "patches/applications-miss-the-failing-trial.patch",
+      "shape": "rare-antecedent",
+      "expected": "killed",
+      "test": "discriminationAppliesOnceWhenItsFirstCaseFails",
+      "label": "The trial that failed isn't counted among those in which the law applied."
     }
   ]
 }

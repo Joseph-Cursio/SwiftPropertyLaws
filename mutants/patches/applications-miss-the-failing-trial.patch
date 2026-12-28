@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawKit/Public/Applications.swift
++++ b/Sources/PropertyLawKit/Public/Applications.swift
+@@ -24,8 +24,8 @@
+     func record(holds: Bool) -> Bool {
+         lock.lock()
+         defer { lock.unlock() }
+-        if !hasFailed { count += 1 }
+         hasFailed = hasFailed || !holds
++        if !hasFailed { count += 1 }
+         return holds
+     }
+ 

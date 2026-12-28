@@ -137,8 +137,7 @@ private func checkTransitivity<Value: Equatable & Sendable>(
         options: options,
         property: { first, second, third in
             guard first == second, second == third else { return true }
-            applications.record()
-            return first == third
+            return applications.record(holds: first == third)
         },
         formatCounterexample: { first, second, third, _ in
             "x = \(first), y = \(second), z = \(third); "

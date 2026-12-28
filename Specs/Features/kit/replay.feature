@@ -217,9 +217,6 @@ Feature: Running a failure again
       When the Equatable laws are checked
       Then the condition of "Equatable.transitivity" held in 2 of 3 trials
 
-    # The runs on smaller values are counted too, so the result says 4 of 3.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/166
-    @wip
     Scenario: Trying smaller values doesn't change how often a law's condition held
       Given the type:
         """swift

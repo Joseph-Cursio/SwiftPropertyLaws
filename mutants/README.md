@@ -307,6 +307,8 @@ Requires a clean working tree.
 | `carrier-vacuous-pass-hides-a-refutation` | carrier-walk | killed | `aRealCounterexampleOnALaterCarrierIsReported` |
 | `carrier-vacuity-judged-by-the-total` | carrier-walk | killed | `aRealCounterexampleOnALaterCarrierIsReported` |
 | `vacuity-mark-leaves-the-check` | enforcement-reporting | killed | `theResultEqualsOneMadeOfItsPublicParts` |
+| `applications-count-the-shrinking` | rare-antecedent | killed | `discriminationAppliesOnceWhenItsFirstCaseFails` |
+| `applications-miss-the-failing-trial` | rare-antecedent | killed | `discriminationAppliesOnceWhenItsFirstCaseFails` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -484,12 +486,13 @@ result can see it.
 
 **`rare-antecedent` guards the two remedies for a law whose antecedent a wide
 generator does not reach**: the count that says the law never applied, and the
-walk that makes it apply. Neither mutant changes a verdict.
+walk that makes it apply. None of these mutants changes a verdict.
 `comparable-antisymmetry-never-counts` leaves the count at zero however often
 the law applied, which is worse than no count, because zero is the number that
 tells a reader to distrust the pass. `walked-comparable-drops-inherited-laws`
 walks Comparable's own laws and silently skips the inherited `Equatable` ones,
-whose transitivity needs equal values exactly as antisymmetry does.
+whose transitivity needs equal values exactly as antisymmetry does. The two
+`applications-` mutants (issue #166) make the count wrong only when the law fails.
 
 **`equal-value-pooling` guards an opt-in whose failure modes are cost and
 honesty more than verdicts.** Pooling exists to find the equal pairs a budget's

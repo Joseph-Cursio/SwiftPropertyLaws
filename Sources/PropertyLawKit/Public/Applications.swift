@@ -1,6 +1,8 @@
 import Foundation
 
-/// Counts how often a conditional law's antecedent held.
+/// Counts how often a conditional law's antecedent held, up to and including the
+/// first failure. Shrinking runs the law again on smaller values, and those runs
+/// are not trials (issue #166).
 ///
 /// Four of the six laws here are conditional — `guard compare(a, b), compare(b, c)`,
 /// `guard first == second`, and so on — and **a conditional law whose antecedent
@@ -15,8 +17,17 @@ import Foundation
 final class Applications: @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
+    private var hasFailed = false
 
-    func record() { lock.lock(); count += 1; lock.unlock() }
+    /// Counts one input that met the law's condition. Returns `holds`, which says
+    /// whether the law held for it.
+    func record(holds: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if !hasFailed { count += 1 }
+        hasFailed = hasFailed || !holds
+        return holds
+    }
 
     var recorded: Int { lock.lock(); defer { lock.unlock() }; return count }
 }

@@ -91,7 +91,8 @@ public struct CheckResult: Sendable, Hashable {
     /// inside a `checkEveryCarrier` suite, so that the walk doesn't repeat it.
     var isWarnedAbout = false
 
-    /// How many times a **conditional** law's antecedent fired.
+    /// How many times a **conditional** law's antecedent fired. Shrinking a
+    /// failure runs the law again on smaller values, which isn't counted.
     ///
     /// `nil` — the case for every unconditional law — means the question does
     /// not apply, not that the answer is zero. A law written
