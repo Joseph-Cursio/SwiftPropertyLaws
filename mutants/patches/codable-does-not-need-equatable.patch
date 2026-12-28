@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/KnownProtocol+Equatable.swift
++++ b/Sources/PropertyLawCore/KnownProtocol+Equatable.swift
+@@ -7,7 +7,7 @@
+     /// compile. The kit's own algebraic protocols are here because their laws
+     /// say that two results are equal.
+     static let needEquatableBesides: Set<Self> = [
+-        .codable, .rawRepresentable, .losslessStringConvertible,
++        .rawRepresentable, .losslessStringConvertible,
+         .semigroup, .monoid, .commutativeMonoid, .group, .semilattice, .ring,
+     ]
+ 

@@ -20,6 +20,9 @@ struct SkippedType: Sendable, Equatable {
         /// `check…PropertyLaws` entry point constrains its value to
         /// `Sendable`, so the call fails to type-check.
         case notSendable
+        /// The declaration says nothing that makes the type `Equatable`, and
+        /// these checks, the only ones it would get, need that.
+        case notEquatable(Set<KnownProtocol>)
     }
 
     let typeName: String
@@ -39,7 +42,20 @@ struct SkippedType: Sendable, Equatable {
         case .notSendable:
             return "`public` without a `Sendable` conformance — "
                 + "the law entry points require one"
+
+        case .notEquatable(let checks):
+            return Self.missingEquatable(for: checks)
         }
+    }
+
+    /// Why a type doesn't get `checks`. Shared with the types that lose only
+    /// some of their checks.
+    static func missingEquatable(for checks: Set<KnownProtocol>) -> String {
+        let names = KnownProtocol.allCases.filter(checks.contains).map(\.declarationName)
+        return "no `Equatable` conformance found — "
+            + (names.count == 1 ? "the check for \(names[0]) compares" : "the checks for "
+                + names.joined(separator: ", ") + " compare")
+            + " values"
     }
 }
 
@@ -152,6 +168,10 @@ struct ConformanceMap: Sendable, Equatable {
         let typeName: String
         /// Most-specific surviving conformances per PRD §4.3 dedupe rule.
         let conformances: Set<KnownProtocol>
+        /// Checks the type would get as well if it were `Equatable`. Empty for
+        /// a type that is, and for one that loses all its checks: that one is
+        /// in `skippedTypes`.
+        let checksLeftOut: Set<KnownProtocol>
         let provenances: [Provenance]
         /// Generator-derivation choice (PRD §5.7) computed at scan time
         /// from the type's kind, inheritance clause, and whether any
@@ -172,10 +192,12 @@ struct ConformanceMap: Sendable, Equatable {
             conformances: Set<KnownProtocol>,
             provenances: [Provenance],
             derivationStrategy: DerivationStrategy,
+            checksLeftOut: Set<KnownProtocol> = [],
             declaringModule: String? = nil
         ) {
             self.typeName = typeName
             self.conformances = conformances
+            self.checksLeftOut = checksLeftOut
             self.provenances = provenances
             self.derivationStrategy = derivationStrategy
             self.declaringModule = declaringModule

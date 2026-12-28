@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -186,8 +186,7 @@
+             place: place,
+             inherited: ConformanceInspector.names(in: node.inheritanceClause) + more,
+             mayBeEquatableAnyway: ConformanceInspector.isEquatableByItself(node)
+-                || ConformanceInspector.mayHideSomething(node)
+-                || enclosing.contains(where: \.hasUnknownAttribute),
++                || ConformanceInspector.mayHideSomething(node),
+             kind: kind,
+             isPublic: isPublic(node.modifiers),
+             isAlwaysThere: isAlwaysThere(node.modifiers, node.attributes),

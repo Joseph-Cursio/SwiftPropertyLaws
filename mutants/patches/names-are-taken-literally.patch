@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -132,7 +132,6 @@
+ 
+     private func withExtensions(_ declaration: Declaration) -> [Declaration] {
+         let candidates = (extensions[declaration.name] ?? [])
+-            + (unclearExtensions[Self.lastPart(of: declaration.name)] ?? [])
+         // A dependency can't extend a type of the target. It can have a type of
+         // the same name, and extend that.
+         return [declaration] + candidates.filter { candidate in

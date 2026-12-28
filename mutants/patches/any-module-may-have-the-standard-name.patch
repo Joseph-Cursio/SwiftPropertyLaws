@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/KnownProtocol+Equatable.swift
++++ b/Sources/PropertyLawCore/KnownProtocol+Equatable.swift
+@@ -42,7 +42,7 @@
+     static func isKnownToLackEquatable(_ name: String) -> Bool {
+         let parts = name.split(separator: ".").map(String.init)
+         guard let last = parts.last, namesWithoutEquatable.contains(last) else { return false }
+-        return parts.count == 1 || (parts.count == 2 && modulesOfKnownNames.contains(parts[0]))
++        return true
+     }
+ 
+     private static let modulesOfKnownNames: Set<String> = [

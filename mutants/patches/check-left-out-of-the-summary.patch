@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
++++ b/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
+@@ -176,7 +176,7 @@
+                 lines.append("    - \(type.typeName): \(type.explanation)")
+             }
+         }
+-        lines.append(contentsOf: leftOutLines(map.entries.filter { !$0.checksLeftOut.isEmpty }))
++        lines.append(contentsOf: leftOutLines(map.entries.filter { $0.checksLeftOut.count < 0 }))
+         // PRD §5.7 weak-generator telemetry — list types that need a
+         // user-supplied gen() because no derivation strategy applied.
+         let todoEntries = map.entries.filter { entry in

@@ -159,7 +159,7 @@ struct BookmarkPropertyLawTests {
 }
 ```
 
-A protocol whose laws another check already runs gets no test of its own: with `Equatable, Hashable`, only the Hashable test is written.
+A protocol whose laws another check already runs gets no test of its own: with `Equatable, Hashable`, only the Hashable test is written. The macro warns about a type that is `Codable`, or anything else whose check compares values, when nothing in its declaration can make it `Equatable`: the test then compiles only if an extension, or a protocol of your own, adds it. To silence the warning, declare `Equatable` on the type itself, and not in an extension too.
 
 Because the tests are written beside the type, the type's target links Swift Testing ([Installation](#installation)). For the types of an app, use one of the other two ways.
 
@@ -175,9 +175,9 @@ swift package --allow-writing-to-package-directory propertylawcheck discover --t
 
 It writes `Tests/MyAppTests/PropertyLawTests.generated.swift`, with one suite for each type that conforms to a protocol the kit knows, wherever in the target the conformance is. The file imports `MyApp` with `@testable`, so internal types are checked too.
 
-Some types get no suite, and the file's header lists them with the reason: those that are `private` or `fileprivate`, and `public` ones that don't say they are `Sendable`. A conditional conformance gets no check either.
+Some types get no suite, and the file's header lists them with the reason: those that are `private` or `fileprivate`, `public` ones that don't say they are `Sendable`, and those that are `Codable`, or anything else whose check compares values, but not `Equatable`. A type that has other checks too keeps those, and a comment names the one left out. `Equatable` can also come from an extension, a protocol of your own or a superclass. An extension in your test target isn't seen, so put it in the target itself. A conditional conformance gets no check either.
 
-Two kinds of type get a test that doesn't compile yet: a generic type ([issue 123](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/123)), and one that is `Codable`, or anything else whose check compares values, but not `Equatable` ([issue 122](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/122)). Leave the test out, as described below. Check a generic type by hand instead, with a concrete type such as `Box<Int>`.
+Some types can still get a test that doesn't compile. One that isn't `Equatable` does if it has a superclass, protocol or attribute that discovery doesn't know, because then it can't be sure. So does a `Sequence` whose elements aren't `Equatable`, and a generic type ([issue 123](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/123)). Leave the test out, as described below. Check a generic type by hand instead, with a concrete type such as `Box<Int>`.
 
 Options:
 

@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -140,7 +140,8 @@
+         let name = conditions == 0 ? ConformanceInspector.name(of: module) : nil
+         if node.importKindSpecifier != nil {
+             imports[imports.count - 1].names[ConformanceInspector.name(of: last), default: []].insert(name)
+-        } else if let name {
++        }
++        if let name {
+             imports[imports.count - 1].modules.insert(name)
+         }
+         return .skipChildren

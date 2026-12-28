@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -93,7 +93,6 @@
+         let found = (inheritable[last] ?? []).filter { candidate in
+             // A bare name at the top level can't mean something inside a type.
+             isVisible(candidate, from: place.origin)
+-                && !(isBare && place.enclosing.isEmpty && !candidate.place.enclosing.isEmpty)
+         }
+         if isBare, place.origin == .target, place.enclosing.isEmpty {
+             let ofTheTarget = found.filter { $0.place.origin == .target }

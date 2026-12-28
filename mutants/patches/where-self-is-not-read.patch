@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -97,7 +97,7 @@
+         enter(node, node.name, as: .protocolOrClass)
+     }
+     override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind {
+-        enter(node, node.name, as: .protocolOrClass, adding: requirementsOnSelf(in: node.genericWhereClause))
++        enter(node, node.name, as: .protocolOrClass, adding: [])
+     }
+     override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
+         let name = ConformanceInspector.names(in: node.extendedType).joined(separator: "&")

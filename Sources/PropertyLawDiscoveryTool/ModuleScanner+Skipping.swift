@@ -1,9 +1,10 @@
 import PropertyLawCore
+import SwiftSyntax
 
 /// Why a detected type gets no emitted suite.
 ///
-/// Both reasons mean the same thing operationally — the generated file would
-/// not compile — and both were invisible until `@testable import` landed. While
+/// All reasons mean the same thing operationally — the generated file would
+/// not compile — and the first ones were invisible until `@testable import` landed. While
 /// the file imported no module at all, every suite failed at "cannot find type
 /// in scope", which masked every subtler reason behind it.
 ///
@@ -11,7 +12,24 @@ import PropertyLawCore
 /// following the `ModuleScanner+Shapes.swift` precedent.
 extension ModuleScanner {
 
-    /// Types the generated file could not name even with `@testable import`.
+    /// What the scan knows about conformances beyond the clause of the type
+    /// itself.
+    struct Refinements {
+        /// Protocols that refine `Sendable`. See `SendableProtocols`.
+        let sendable: Set<String>
+        let equatable: EquatableSources
+
+        init(files: [(file: ScannedFile, tree: SourceFileSyntax)]) {
+            sendable = SendableProtocols.refining(in: files.map(\.tree))
+            equatable = EquatableSources(ConformanceClauses(files: files.map { file, tree in
+                (tree, file.isContext ? .dependency(module: file.module) : .target)
+            }))
+        }
+    }
+
+    /// Types for which a suite would not compile.
+    ///
+    /// Most of them the generated file could not name even with `@testable import`.
     ///
     /// `@testable` promotes `internal` to public-within-the-test-module, which
     /// is why the emitter uses it and why `internal` types stay in the output.
@@ -31,22 +49,21 @@ extension ModuleScanner {
     /// means teaching it qualified names first.
     static func skippedTypes(
         in perType: [String: TypeAggregate],
-        sendableProtocols: Set<String>
+        refinements: Refinements
     ) -> [SkippedType] {
         perType.sorted { $0.key < $1.key }.compactMap { typeName, aggregate in
             // Context-only types are not this target's to test or to report.
             guard aggregate.seenInTarget else { return nil }
-            guard let reason = skipReason(
-                for: aggregate, sendableProtocols: sendableProtocols
-            ) else { return nil }
+            guard let reason = skipReason(for: typeName, aggregate, refinements: refinements) else { return nil }
             return SkippedType(typeName: typeName, reason: reason)
         }
     }
 
     /// `nil` when a suite for this type would compile.
     static func skipReason(
-        for aggregate: TypeAggregate,
-        sendableProtocols: Set<String> = ["Sendable"]
+        for typeName: String,
+        _ aggregate: TypeAggregate,
+        refinements: Refinements
     ) -> SkippedType.Reason? {
         if !aggregate.accessLevel.isCallable(from: .separateFile) {
             return .notNameable(aggregate.accessLevel)
@@ -62,10 +79,31 @@ extension ModuleScanner {
             return .foreignNonPublic(module)
         }
         if requiresExplicitSendable(aggregate),
-           !declaresSendable(aggregate, sendableProtocols) {
+           !declaresSendable(aggregate, refinements.sendable) {
             return .notSendable
         }
+        let checks = checks(for: typeName, aggregate, refinements: refinements)
+        if checks.written.isEmpty, !checks.leftOut.isEmpty {
+            return .notEquatable(checks.leftOut)
+        }
         return nil
+    }
+
+    /// The checks a type gets, and those it would get if it were `Equatable`.
+    static func checks(
+        for typeName: String,
+        _ aggregate: TypeAggregate,
+        refinements: Refinements
+    ) -> (written: Set<KnownProtocol>, leftOut: Set<KnownProtocol>) {
+        let found = KnownProtocol.mostSpecific(
+            in: KnownProtocol.set(from: aggregate.inheritedNames).subtracting(KnownProtocol.unemittable)
+        )
+        guard !found.isDisjoint(with: KnownProtocol.needEquatableBesides),
+              !refinements.equatable.mayBeEquatable(typeName) else { return (found, []) }
+        return (
+            found.subtracting(KnownProtocol.needEquatableBesides),
+            found.intersection(KnownProtocol.needEquatableBesides)
+        )
     }
 
     /// **Swift infers `Sendable` for non-public types only.** Every

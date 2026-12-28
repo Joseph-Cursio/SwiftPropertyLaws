@@ -149,6 +149,9 @@ enum GeneratedFileEmitter {
     ) -> [String] {
         var lines: [String] = []
         lines.append(provenanceComment(for: entry))
+        if !entry.checksLeftOut.isEmpty {
+            lines.append("// Left out: \(SkippedType.missingEquatable(for: entry.checksLeftOut))")
+        }
         // Skip entries whose conformance set is empty after the upstream
         // most-specific + unemittable filter (`ModuleScanner`) — typically
         // types whose only recognized stdlib conformance is `IteratorProtocol`

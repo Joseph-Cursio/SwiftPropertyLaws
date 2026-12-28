@@ -24,6 +24,11 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
     /// requirement: surface which strategy was attempted and why.
     case cannotDeriveGenerator(reason: String)
 
+    /// Nothing in the declaration makes the type `Equatable`, and the checks
+    /// for these protocols need that. The macro writes them all the same,
+    /// because an extension it can't see may add the conformance.
+    case notEquatable(typeName: String, protocols: [String])
+
     /// `@Discoverable(group:)` was supplied a non-literal argument
     /// (variable ref, interpolated string, etc.). The discovery plugin
     /// only reads string literals at scan time — see `RoundTripFinder`
@@ -74,6 +79,14 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         case .cannotDeriveGenerator(let reason):
             return reason
 
+        case let .notEquatable(typeName, protocols):
+            return "\(typeName) doesn't declare Equatable, which the "
+                + (protocols.count == 1 ? "check" : "checks")
+                + " for \(protocols.joined(separator: ", ")) "
+                + (protocols.count == 1 ? "needs" : "need")
+                + ". The test compiles only if an extension or a protocol of your own adds it. "
+                + "To silence this, declare it here and nowhere else."
+
         case .discoverableGroupNotLiteral:
             return "@Discoverable(group:) requires a string literal — the "
                 + "discovery plugin reads the value at scan time and can't "
@@ -117,6 +130,7 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         case .nonTypeDecl: id = "nonTypeDecl"
         case .noKnownConformance: id = "noKnownConformance"
         case .cannotDeriveGenerator: id = "cannotDeriveGenerator"
+        case .notEquatable: id = "notEquatable"
         case .discoverableGroupNotLiteral: id = "discoverableGroupNotLiteral"
         case .noInteractionInvariantConformance: id = "noInteractionInvariantConformance"
         case .noValueSemanticConformance: id = "noValueSemanticConformance"
@@ -130,7 +144,7 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         switch self {
         case .nonTypeDecl: return .error
 
-        case .noKnownConformance, .cannotDeriveGenerator,
+        case .noKnownConformance, .cannotDeriveGenerator, .notEquatable,
              .discoverableGroupNotLiteral,
              .noInteractionInvariantConformance,
              .noValueSemanticConformance,

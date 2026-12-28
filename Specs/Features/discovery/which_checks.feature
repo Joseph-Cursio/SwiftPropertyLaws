@@ -1,7 +1,8 @@
 Feature: The protocols a type declares decide which law checks it gets
   There are two ways to have the tests written. `@PropertyLawSuite` writes them for the type it is attached to, and
   `swift package propertylawcheck discover` writes them for a whole target. Both read the protocols a type names, and
-  both choose the checks by one rule (docs/Protocols/SwiftPropertyLaws PRD.md, §4.3 and §5.3).
+  both choose the checks by one rule (docs/Protocols/SwiftPropertyLaws PRD.md, §4.3 and §5.3). Discovery then leaves out
+  those that can't compile because the type isn't Equatable.
 
   # A name such as `Hashable` stands for the check `checkHashablePropertyLaws`.
 
@@ -200,11 +201,9 @@ Feature: The protocols a type declares decide which law checks it gets
 
   Rule: No check is written that can't compile
 
-    # `checkCodablePropertyLaws` compares values, so it needs Equatable, and so do the others here. Today discovery
-    # writes them, and the tests don't build. An enum such as `Size` above is Equatable without saying so. The macro
-    # writes them too, but it can't know: an extension elsewhere may add Equatable.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/122
-    @wip
+    # `checkCodablePropertyLaws` compares values, so it needs Equatable, and so do the others here. An enum such as
+    # `Size` above is Equatable without saying so. The macro does write these checks, with a warning: an extension it
+    # can't see may add Equatable.
     Scenario Outline: A type that is <protocol> but not Equatable gets no <protocol> check
       Given a type that declares "<protocol>"
       Then discovery writes no check
@@ -215,6 +214,59 @@ Feature: The protocols a type declares decide which law checks it gets
         | Codable          |
         | RawRepresentable |
         | Monoid           |
+
+    Scenario: A type that isn't Equatable keeps the checks that don't compare it
+      Given the source file:
+        """swift
+        struct Settings: Codable, Identifiable {
+          let id: Int
+        }
+        """
+      Then the generated file has these lines together:
+        """
+        // Settings — Sources/Demo/Demo.swift:1 (primary)
+        // Left out: no `Equatable` conformance found — the check for Codable compares values
+        """
+      And discovery writes these checks:
+        | type     | checks       |
+        | Settings | Identifiable |
+
+    Scenario: Equatable can come from an extension, a protocol of your own or a superclass
+      Given the source file:
+        """swift
+        struct Settings: Codable {
+          let volume: Int
+        }
+
+        extension Settings: Hashable {}
+
+        protocol Entity: Equatable {}
+
+        struct User: Entity, Codable {
+          let id: Int
+        }
+
+        class Shape: Equatable {
+          static func == (first: Shape, second: Shape) -> Bool { first === second }
+        }
+
+        final class Circle: Shape, Codable, @unchecked Sendable {}
+        """
+      Then discovery writes these checks:
+        | type     | checks            |
+        | Circle   | Codable           |
+        | Settings | Hashable, Codable |
+        | Shape    | Equatable         |
+        | User     | Codable           |
+
+    Scenario: The macro warns, because it can't see an extension
+      Given the type declared as:
+        """swift
+        struct Settings: Codable {
+          let volume: Int
+        }
+        """
+      Then the macro's warning about Settings says "Settings doesn't declare Equatable, which the check for Codable needs."
 
     # Nothing says what `Tag` is, so the call can't compile. The PRD (§4.4) says to check such types by hand, as
     # `Tagged<Int>`. Today both write a check for `Tagged`.

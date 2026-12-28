@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -105,7 +105,7 @@
+     }
+ 
+     private func isVisible(_ declaration: Declaration, from origin: Origin) -> Bool {
+-        declaration.place.origin == origin || (declaration.isPublic && declaration.place.origin != .target)
++        declaration.place.origin == origin || declaration.place.origin != .target
+     }
+ 
+     /// Whether `name` would mean `candidate` if there were nothing else of that

@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -121,7 +121,7 @@
+     override func visit(_ node: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind {
+         let names = ConformanceInspector.names(in: node.initializer.value)
+         let name = ConformanceInspector.name(of: node.name)
+-        aliases[name, default: []].formUnion(names.map(EquatableSources.lastPart(of:)))
++        aliases[name] = Set(names.map(EquatableSources.lastPart(of:)))
+         declarations.append(Declaration(
+             name: fullName(name),
+             place: place,

@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -205,7 +205,7 @@
+ 
+     private func isAlwaysThere(_ modifiers: DeclModifierListSyntax, _ attributes: AttributeListSyntax) -> Bool {
+         let access = MemberBlockInspector.accessLevel(of: modifiers)
+-        return conditions == 0 && access != .private && access != .fileprivate
++        return conditions == 0 && access != .open
+             && (origin == .target || (access != .package && !isForSomeModulesOnly(attributes)))
+             && enclosing.last?.isAlwaysThere != false
+     }

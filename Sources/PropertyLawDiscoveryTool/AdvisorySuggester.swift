@@ -50,9 +50,13 @@ enum AdvisorySuggester {
         from map: ConformanceMap,
         minConfidence: SuggestionConfidence = .high
     ) -> [Suggestion] {
-        let conformancesByType = Dictionary(
-            uniqueKeysWithValues: map.entries.map { ($0.typeName, $0.conformances) }
+        // With the ones that got no check, which the type declares all the same.
+        var conformancesByType = Dictionary(
+            uniqueKeysWithValues: map.entries.map { ($0.typeName, $0.conformances.union($0.checksLeftOut)) }
         )
+        for type in map.skippedTypes {
+            if case .notEquatable(let checks) = type.reason { conformancesByType[type.typeName] = checks }
+        }
 
         var raw: [Suggestion] = []
         for (typeName, witnesses) in map.witnesses {

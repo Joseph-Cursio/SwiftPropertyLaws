@@ -40,6 +40,15 @@ public struct PropertyLawSuiteMacro: PeerMacro {
             ))
             return []
         }
+        let unsupported = stableOrder(emitSet.intersection(KnownProtocol.needEquatableBesides))
+        if !unsupported.isEmpty, !target.mayBeEquatable {
+            context.diagnose(Diagnostic(
+                node: declaration,
+                message: PropertyLawDiagnostic.notEquatable(
+                    typeName: target.name, protocols: unsupported.map(\.declarationName)
+                )
+            ))
+        }
         let shape = TypeShape(
             name: target.name,
             kind: target.kind,
@@ -81,61 +90,60 @@ public struct PropertyLawSuiteMacro: PeerMacro {
         let hasUserInit: Bool
         let initializers: [InitializerSignature]
         let enumCases: [EnumCase]
+        /// `false` only if every name in the clause is known not to bring
+        /// `Equatable`. An extension may still add it.
+        let mayBeEquatable: Bool
 
         init?(declaration: some DeclSyntaxProtocol) {
             if let decl = declaration.as(StructDeclSyntax.self) {
                 self = Self(
+                    declaration: decl,
                     name: decl.name.text,
-                    kind: .struct,
-                    inheritanceClause: decl.inheritanceClause,
-                    memberBlock: decl.memberBlock
+                    kind: .struct
                 )
                 return
             }
             if let decl = declaration.as(ClassDeclSyntax.self) {
                 self = Self(
+                    declaration: decl,
                     name: decl.name.text,
-                    kind: .class,
-                    inheritanceClause: decl.inheritanceClause,
-                    memberBlock: decl.memberBlock
+                    kind: .class
                 )
                 return
             }
             if let decl = declaration.as(EnumDeclSyntax.self) {
                 self = Self(
+                    declaration: decl,
                     name: decl.name.text,
-                    kind: .enum,
-                    inheritanceClause: decl.inheritanceClause,
-                    memberBlock: decl.memberBlock
+                    kind: .enum
                 )
                 return
             }
             if let decl = declaration.as(ActorDeclSyntax.self) {
                 self = Self(
+                    declaration: decl,
                     name: decl.name.text,
-                    kind: .actor,
-                    inheritanceClause: decl.inheritanceClause,
-                    memberBlock: decl.memberBlock
+                    kind: .actor
                 )
                 return
             }
             return nil
         }
 
-        init(
-            name: String,
-            kind: TypeShape.Kind,
-            inheritanceClause: InheritanceClauseSyntax?,
-            memberBlock: MemberBlockSyntax
-        ) {
+        init(declaration: some DeclGroupSyntax, name: String, kind: TypeShape.Kind) {
+            let memberBlock = declaration.memberBlock
             self.name = name
             self.kind = kind
-            self.inheritanceClause = inheritanceClause
+            self.inheritanceClause = declaration.inheritanceClause
             self.hasUserGen = Self.hasGenMethod(in: memberBlock)
             self.storedMembers = MemberBlockInspector.storedMembers(in: memberBlock)
             self.hasUserInit = MemberBlockInspector.hasUserInit(in: memberBlock)
             self.initializers = MemberBlockInspector.initializers(in: memberBlock)
             self.enumCases = MemberBlockInspector.enumCases(in: memberBlock)
+            self.mayBeEquatable = ConformanceInspector.isEquatableByItself(declaration)
+                || ConformanceInspector.mayHideSomething(declaration)
+                || !ConformanceInspector.names(in: declaration.inheritanceClause)
+                    .allSatisfy(KnownProtocol.isKnownToLackEquatable)
         }
 
         /// Scans the type's primary declaration body for a static `gen()`

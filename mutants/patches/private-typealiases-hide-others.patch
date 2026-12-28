@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -129,7 +129,7 @@
+             mayBeEquatableAnyway: false,
+             kind: .typealias,
+             isPublic: isPublic(node.modifiers),
+-            isAlwaysThere: isAlwaysThere(node.modifiers, node.attributes),
++            isAlwaysThere: true,
+             isConditional: conditions > 0
+         ))
+         return .skipChildren

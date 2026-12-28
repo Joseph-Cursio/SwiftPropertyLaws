@@ -1,7 +1,8 @@
 Feature: Types that discovery finds but writes no suite for
-  The generated file is a test file of its own, so it can check only types that it can name and that are Sendable. One
-  suite that doesn't compile would stop the whole test target. Discovery leaves such types out, and lists them with the
-  reason in the generated file and in the summary it prints (docs/Protocols/SwiftPropertyLaws PRD.md, §5.3).
+  The generated file is a test file of its own, so it can check only types that it can name and that are Sendable. Some
+  checks also need the type to be Equatable. One suite that doesn't compile would stop the whole test target. Discovery
+  leaves such types out, and lists them with the reason in the generated file and in the summary it prints
+  (docs/Protocols/SwiftPropertyLaws PRD.md, §5.3).
 
   Rule: The generated file must be able to name the type
 
@@ -203,6 +204,24 @@ Feature: Types that discovery finds but writes no suite for
         | type    | checks    |
         | Session | Equatable |
       And discovery skips no type
+
+  Rule: A check that compares values needs the type to be Equatable
+
+    Scenario: A type is skipped when all its checks compare values and it isn't Equatable
+      Given the source file:
+        """swift
+        struct Settings: Codable {
+          let volume: Int
+        }
+
+        struct Total: Codable, Monoid {
+          let sum: Int
+        }
+        """
+      Then discovery skips these types:
+        | type     | reason                                                                              |
+        | Settings | no `Equatable` conformance found — the check for Codable compares values            |
+        | Total    | no `Equatable` conformance found — the checks for Codable, Monoid compare values    |
 
   Rule: A type with nothing to check isn't skipped, but it gets no suite either
 

@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
++++ b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
+@@ -41,7 +41,7 @@
+             return []
+         }
+         let unsupported = stableOrder(emitSet.intersection(KnownProtocol.needEquatableBesides))
+-        if !unsupported.isEmpty, !target.mayBeEquatable {
++        if !unsupported.isEmpty {
+             context.diagnose(Diagnostic(
+                 node: declaration,
+                 message: PropertyLawDiagnostic.notEquatable(

@@ -1,16 +1,14 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-index 0e3c9cf..111e8fe 100644
 --- a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
 +++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-@@ -78,6 +78,7 @@ enum ModuleScanner {
-         // is not mistaken for a non-Sendable public type. See `SendableProtocols`.
-         let sendableProtocols = SendableProtocols.refining(in: parsedFiles)
+@@ -74,6 +74,7 @@
+         let shapes = makeShapes(from: perType)
+         let refinements = Refinements(files: parsedByFile)
          let resolver = makeResolver(shapes: shapes, aliases: aliases)
 +        let helpers = resolver.recursiveHelpers
          let entries = makeEntries(
              from: perType, shapes: shapes, resolver: resolver,
-             sendableProtocols: sendableProtocols
-@@ -93,7 +94,7 @@ enum ModuleScanner {
+             refinements: refinements
+@@ -89,7 +90,7 @@
              aliases: aliases,
              // The resolver builds a helper when an entry first needs it, so
              // before `makeEntries` it has none.

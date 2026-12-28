@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
++++ b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
+@@ -40,7 +40,7 @@
+             ))
+             return []
+         }
+-        let unsupported = stableOrder(emitSet.intersection(KnownProtocol.needEquatableBesides))
++        let unsupported = emitSet.isDisjoint(with: KnownProtocol.needEquatableBesides) ? [] : stableOrder(emitSet)
+         if !unsupported.isEmpty, !target.mayBeEquatable {
+             context.diagnose(Diagnostic(
+                 node: declaration,

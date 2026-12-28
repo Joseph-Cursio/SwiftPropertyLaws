@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -126,8 +126,7 @@
+             return name == "\(module).\(candidate.name)" && imports[place.file].modules.contains(module)
+         }
+         let first = name.split(separator: ".").first.map(String.init) ?? name
+-        return imports[place.file].names[first].map { $0 == [module] }
+-            ?? imports[place.file].modules.contains(module)
++        return !first.isEmpty && imports[place.file].modules.contains(module)
+     }
+ 
+     private func withExtensions(_ declaration: Declaration) -> [Declaration] {

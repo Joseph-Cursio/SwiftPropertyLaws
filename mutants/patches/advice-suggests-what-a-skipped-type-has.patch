@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
++++ b/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
+@@ -55,7 +55,7 @@
+             uniqueKeysWithValues: map.entries.map { ($0.typeName, $0.conformances.union($0.checksLeftOut)) }
+         )
+         for type in map.skippedTypes {
+-            if case .notEquatable(let checks) = type.reason { conformancesByType[type.typeName] = checks }
++            if case .notEquatable(let checks) = type.reason { conformancesByType[type.typeName] = checks.subtracting(checks) }
+         }
+ 
+         var raw: [Suggestion] = []

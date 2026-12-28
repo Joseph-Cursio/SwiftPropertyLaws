@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -219,7 +219,6 @@
+     private func isPublic(_ modifiers: DeclModifierListSyntax) -> Bool {
+         let access = MemberBlockInspector.accessLevel(of: modifiers)
+         return [.public, .open, .package].contains(access)
+-            || (access == .implicit && enclosing.last?.isPublicExtension == true)
+     }
+ 
+     /// `protocol Entity where Self: Equatable` says the same as

@@ -670,6 +670,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("Counter", for: "Semigroup")],
             macros: testMacros
         )
     }
@@ -695,6 +696,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("Tally", for: "Monoid")],
             macros: testMacros
         )
     }
@@ -719,6 +721,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("Tally", for: "Monoid")],
             macros: testMacros
         )
     }
@@ -746,6 +749,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("Tally", for: "CommutativeMonoid")],
             macros: testMacros
         )
     }
@@ -768,6 +772,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("Tally", for: "CommutativeMonoid")],
             macros: testMacros
         )
     }
@@ -793,6 +798,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("AdditiveInt", for: "Group")],
             macros: testMacros
         )
     }
@@ -825,6 +831,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("AdditiveInt", for: "CommutativeMonoid, Group")],
             macros: testMacros
         )
     }
@@ -850,6 +857,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("MaxInt", for: "Semilattice")],
             macros: testMacros
         )
     }
@@ -872,6 +880,7 @@ struct MacroExpansionTests {
                 }
             }
             """,
+            diagnostics: [.notEquatable("MaxInt", for: "Semilattice")],
             macros: testMacros
         )
     }

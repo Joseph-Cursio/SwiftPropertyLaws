@@ -2633,6 +2633,430 @@
       "expected": "killed",
       "test": "toolArgumentsPutThePathListsLast",
       "label": "The plugin tells the tool the target's name where it should tell the module's."
+    },
+    {
+      "id": "codable-does-not-need-equatable",
+      "patch": "patches/codable-does-not-need-equatable.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatIsNotEquatableGetsNoCheckThatComparesIt",
+      "label": "`Codable` is dropped from the checks that need Equatable, so a type that is only Codable gets a test that doesn't compile."
+    },
+    {
+      "id": "any-module-may-have-the-standard-name",
+      "patch": "patches/any-module-may-have-the-standard-name.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableIsNotWarnedAbout",
+      "label": "`Kit.Identifiable` is taken for the standard library's Identifiable."
+    },
+    {
+      "id": "payload-enum-counts-as-equatable",
+      "patch": "patches/payload-enum-counts-as-equatable.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anEnumWithoutAssociatedValuesIsEquatableByItself",
+      "label": "An enum with associated values is taken for Equatable, which Swift makes only an enum without them."
+    },
+    {
+      "id": "caseless-enum-counts-as-equatable",
+      "patch": "patches/caseless-enum-counts-as-equatable.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anEnumWithoutAssociatedValuesIsEquatableByItself",
+      "label": "An enum without cases is taken for Equatable. Swift doesn't make it so."
+    },
+    {
+      "id": "distributed-actor-is-not-equatable",
+      "patch": "patches/distributed-actor-is-not-equatable.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "A distributed actor, which Swift makes Equatable, loses its check."
+    },
+    {
+      "id": "attached-macros-are-ignored",
+      "patch": "patches/attached-macros-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "An attached macro may add Equatable. The type loses its check all the same."
+    },
+    {
+      "id": "every-attribute-hides-something",
+      "patch": "patches/every-attribute-hides-something.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "whatSaysNothingAboutEquatableIsNoReasonToKeepIt",
+      "label": "`@available` or `@MainActor` on a type is taken for a macro that may add Equatable, so its check that doesn't compile stays."
+    },
+    {
+      "id": "attributes-in-conditions-are-ignored",
+      "patch": "patches/attributes-in-conditions-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "A macro attached inside `#if` is not seen."
+    },
+    {
+      "id": "enum-cases-in-conditions-are-ignored",
+      "patch": "patches/enum-cases-in-conditions-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "An enum with all its cases inside `#if` is taken for one without cases, and loses a check that compiles."
+    },
+    {
+      "id": "nested-conditions-are-ignored",
+      "patch": "patches/nested-conditions-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "The same for cases inside two `#if`s."
+    },
+    {
+      "id": "backticks-make-another-name",
+      "patch": "patches/backticks-make-another-name.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "A name in backticks is taken for another name."
+    },
+    {
+      "id": "where-self-is-not-read",
+      "patch": "patches/where-self-is-not-read.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aProtocolOfYourOwnSuppliesIt",
+      "label": "`protocol Entity where Self: Hashable` is read as a protocol that inherits nothing."
+    },
+    {
+      "id": "conditional-declarations-hide-others",
+      "patch": "patches/conditional-declarations-hide-others.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "A protocol inside `#if` hides the standard one also where the condition is false."
+    },
+    {
+      "id": "private-declarations-hide-others",
+      "patch": "patches/private-declarations-hide-others.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aPrivateProtocolDecidesNothingInOtherFiles",
+      "label": "A private protocol hides the standard one in the target's other files too."
+    },
+    {
+      "id": "types-in-functions-are-read",
+      "patch": "patches/types-in-functions-are-read.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "whatSaysNothingAboutEquatableIsNoReasonToKeepIt",
+      "label": "A type inside a function is taken for the one of the same name outside it."
+    },
+    {
+      "id": "names-after-an-actor-are-wrong",
+      "patch": "patches/names-after-an-actor-are-wrong.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "whatSaysNothingAboutEquatableIsNoReasonToKeepIt",
+      "label": "Every type after an actor is taken for one inside it, so nothing is known about it."
+    },
+    {
+      "id": "public-extensions-are-ignored",
+      "patch": "patches/public-extensions-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aPublicExtensionMakesWhatIsInItPublic",
+      "label": "What a dependency declares in a `public extension` is taken for internal."
+    },
+    {
+      "id": "macros-on-the-type-around-are-ignored",
+      "patch": "patches/macros-on-the-type-around-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aMacroOnTheTypeAroundItKeepsTheCheck",
+      "label": "A macro on a type may add another one to the types inside. They lose their checks."
+    },
+    {
+      "id": "last-typealias-wins",
+      "patch": "patches/last-typealias-wins.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anExtensionMayNameTheTypeInAnotherWay",
+      "label": "Of two typealiases with one name, as in `#if` and `#else`, only the last counts."
+    },
+    {
+      "id": "unknown-names-count-as-harmless",
+      "patch": "patches/unknown-names-count-as-harmless.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "A superclass or protocol that nobody knows is taken for one without Equatable, so a subclass of a UIKit class loses a check that compiles."
+    },
+    {
+      "id": "any-namesake-will-do",
+      "patch": "patches/any-namesake-will-do.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aFrameworksClassIsNotTakenForADependencys",
+      "label": "`UIKit.Base` is judged by a class called `Base` in another module."
+    },
+    {
+      "id": "chains-end-after-one-step",
+      "patch": "patches/chains-end-after-one-step.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aProtocolOfYourOwnSuppliesIt",
+      "label": "A protocol of the target's own is not followed to what it refines."
+    },
+    {
+      "id": "superclass-extensions-are-ignored",
+      "patch": "patches/superclass-extensions-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "An extension that makes the superclass Equatable is not read."
+    },
+    {
+      "id": "standard-names-ignore-shadowing",
+      "patch": "patches/standard-names-ignore-shadowing.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aProtocolNamedLikeAStandardOneIsJudgedByItsOwnClause",
+      "label": "A protocol of the module's own no longer hides a dependency's of the same name."
+    },
+    {
+      "id": "qualified-names-are-shadowed",
+      "patch": "patches/qualified-names-are-shadowed.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableKeepsItsCheck",
+      "label": "The target's own `FormatStyle` hides Foundation's also in `Foundation.FormatStyle`."
+    },
+    {
+      "id": "nested-names-are-shadowed",
+      "patch": "patches/nested-names-are-shadowed.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aNameInsideAnotherTypeMayMeanOneOfItsOwn",
+      "label": "The target's own protocol is taken for the one that a type inside another type means."
+    },
+    {
+      "id": "nested-declarations-are-taken-for-top-level-ones",
+      "patch": "patches/nested-declarations-are-taken-for-top-level-ones.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "whatSaysNothingAboutEquatableIsNoReasonToKeepIt",
+      "label": "A bare name at the top level is taken for something inside a type, which it can't mean."
+    },
+    {
+      "id": "internal-namesakes-count",
+      "patch": "patches/internal-namesakes-count.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aDependencysInternalNamesakeDoesNotHideAStandardProtocol",
+      "label": "A dependency's internal class vouches for a framework's class of the same name, which the target means."
+    },
+    {
+      "id": "dependencies-see-the-target",
+      "patch": "patches/dependencies-see-the-target.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aDependencyDoesNotSeeWhatTheTargetDeclares",
+      "label": "A dependency's clause is taken to name a protocol of the target."
+    },
+    {
+      "id": "names-mean-the-same-everywhere",
+      "patch": "patches/names-mean-the-same-everywhere.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aDependencysDeclarationsAreNotMixedUpWithTheTargets",
+      "label": "A name that was looked up for the target isn't looked up again for a dependency, where it means something else."
+    },
+    {
+      "id": "dependency-extends-the-targets-type",
+      "patch": "patches/dependency-extends-the-targets-type.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aDependencyCannotMakeTheTargetsTypeEquatable",
+      "label": "An extension in a dependency counts for a type of the target that has the same name."
+    },
+    {
+      "id": "names-are-taken-literally",
+      "patch": "patches/names-are-taken-literally.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anExtensionMayNameTheTypeInAnotherWay",
+      "label": "`extension Alias: Equatable` and `extension Module.Button: Equatable` no longer count for the type they extend."
+    },
+    {
+      "id": "typealiases-count-as-types",
+      "patch": "patches/typealiases-count-as-types.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anExtensionMayNameTheTypeInAnotherWay",
+      "label": "A typealias inside a type is taken for a type of its own, so an extension through it no longer counts."
+    },
+    {
+      "id": "every-namesake-is-the-same",
+      "patch": "patches/every-namesake-is-the-same.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "whatSaysNothingAboutEquatableIsNoReasonToKeepIt",
+      "label": "An extension of `Theme.Button` counts for the `Button` at the top level."
+    },
+    {
+      "id": "extended-types-count-as-not-equatable",
+      "patch": "patches/extended-types-count-as-not-equatable.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeDeclaredElsewhereKeepsItsCheck",
+      "label": "A type that is only extended here is taken for not Equatable, though its declaration was never read."
+    },
+    {
+      "id": "typealiases-are-judged-by-their-name",
+      "patch": "patches/typealiases-are-judged-by-their-name.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anExtensionMayNameTheTypeInAnotherWay",
+      "label": "`extension Alias: Codable` loses its check when the alias stands for a struct that is named like a known protocol."
+    },
+    {
+      "id": "imports-are-ignored",
+      "patch": "patches/imports-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aFrameworksClassIsNotTakenForADependencys",
+      "label": "A dependency's class vouches for a framework's class of the same name also in a file that doesn't import the dependency."
+    },
+    {
+      "id": "conditional-types-make-a-name-clear",
+      "patch": "patches/conditional-types-make-a-name-clear.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "anExtensionMayNameTheTypeInAnotherWay",
+      "label": "A private type named like the module is taken for the one in `extension Module.Button`."
+    },
+    {
+      "id": "names-are-looked-up-once-in-a-file",
+      "patch": "patches/names-are-looked-up-once-in-a-file.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aNameIsLookedUpAgainInsideAnotherType",
+      "label": "A name that was looked up at the top level isn't looked up again inside a type, where it means something else."
+    },
+    {
+      "id": "private-typealiases-hide-others",
+      "patch": "patches/private-typealiases-hide-others.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aPrivateProtocolDecidesNothingInOtherFiles",
+      "label": "A private typealias hides a standard protocol in the target's other files too."
+    },
+    {
+      "id": "types-in-private-ones-count-as-unread",
+      "patch": "patches/types-in-private-ones-count-as-unread.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeInsideAPrivateOneIsRead",
+      "label": "A type nested in a private one keeps its check, as if its declaration hadn't been read."
+    },
+    {
+      "id": "conditional-imports-count-as-certain",
+      "patch": "patches/conditional-imports-count-as-certain.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aFrameworksClassIsNotTakenForADependencys",
+      "label": "A module imported inside `#if` vouches for a framework's class of the same name."
+    },
+    {
+      "id": "single-imports-count-as-whole-modules",
+      "patch": "patches/single-imports-count-as-whole-modules.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aFrameworksClassIsNotTakenForADependencys",
+      "label": "`import struct Core.Token` vouches for every other name in `Core`."
+    },
+    {
+      "id": "single-imports-are-ignored",
+      "patch": "patches/single-imports-are-ignored.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aFrameworksClassIsNotTakenForADependencys",
+      "label": "`import class UIKit.Base` doesn't count, and `Base` is taken for a dependency's class."
+    },
+    {
+      "id": "restricted-declarations-decide",
+      "patch": "patches/restricted-declarations-decide.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aClassForSomeModulesOnlyIsNotTakenForAFrameworks",
+      "label": "A dependency's `package` or `@_spi` class decides, though the target can't use it."
+    },
+    {
+      "id": "private-protocols-never-decide",
+      "patch": "patches/private-protocols-never-decide.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aPrivateProtocolDecidesInItsOwnFile",
+      "label": "A type that conforms to a private protocol in its own file gets a check that doesn't compile."
+    },
+    {
+      "id": "check-left-out-without-a-comment",
+      "patch": "patches/check-left-out-without-a-comment.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeKeepsItsOtherChecks",
+      "label": "A type that keeps some of its checks no longer says in the file which one was left out."
+    },
+    {
+      "id": "check-left-out-of-the-summary",
+      "patch": "patches/check-left-out-of-the-summary.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeKeepsItsOtherChecks",
+      "label": "The printed summary no longer says which types lost a check."
+    },
+    {
+      "id": "advice-suggests-a-check-left-out",
+      "patch": "patches/advice-suggests-a-check-left-out.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "adviceDoesNotSuggestWhatTheTypeDeclares",
+      "label": "`--advisory` suggests Codable to a type that declares it and lost only that check."
+    },
+    {
+      "id": "advice-suggests-what-a-skipped-type-has",
+      "patch": "patches/advice-suggests-what-a-skipped-type-has.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "adviceDoesNotSuggestWhatTheTypeDeclares",
+      "label": "The same, for a type that lost all its checks."
+    },
+    {
+      "id": "macro-warns-whatever-the-clause-names",
+      "patch": "patches/macro-warns-whatever-the-clause-names.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aTypeThatMayBeEquatableIsNotWarnedAbout",
+      "label": "The macro warns also about a type that declares Equatable, or a protocol that may refine it."
+    },
+    {
+      "id": "macro-does-not-warn-about-equatable",
+      "patch": "patches/macro-does-not-warn-about-equatable.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "aCodableTypeThatIsNotEquatableIsWarnedAbout",
+      "label": "The macro writes a check that can't compile without a word."
+    },
+    {
+      "id": "macro-names-every-check",
+      "patch": "patches/macro-names-every-check.patch",
+      "shape": "needs-equatable",
+      "expected": "killed",
+      "test": "onlyTheChecksThatNeedItAreNamed",
+      "label": "The macro's warning blames checks that don't need Equatable as well."
     }
   ]
 }

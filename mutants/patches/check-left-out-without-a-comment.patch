@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
++++ b/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
+@@ -149,7 +149,7 @@
+     ) -> [String] {
+         var lines: [String] = []
+         lines.append(provenanceComment(for: entry))
+-        if !entry.checksLeftOut.isEmpty {
++        if entry.checksLeftOut.isEmpty, entry.typeName.isEmpty {
+             lines.append("// Left out: \(SkippedType.missingEquatable(for: entry.checksLeftOut))")
+         }
+         // Skip entries whose conformance set is empty after the upstream

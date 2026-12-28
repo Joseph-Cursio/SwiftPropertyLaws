@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -45,8 +45,7 @@
+             .mapValues { Set($0.map(\.name)) }
+         for found in clauses.extensions {
+             let isClear = Self.prefixes(of: found.name).allSatisfy { name in
+-                clauses.aliases[Self.lastPart(of: name)] == nil
+-                    && declaredNames[found.place.origin]?.contains(name) == true
++                declaredNames[found.place.origin]?.contains(name) == true
+             }
+             if isClear {
+                 extensions[found.name, default: []].append(found)

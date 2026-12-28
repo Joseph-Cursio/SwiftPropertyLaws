@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
+@@ -34,7 +34,7 @@
+ 
+     /// A name without the backticks it may be written in.
+     package static func name(of token: TokenSyntax) -> String {
+-        token.text.filter { $0 != "`" }
++        token.text
+     }
+ 
+     /// Whether Swift makes the type `Equatable` by itself. It does for an enum

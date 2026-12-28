@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
+@@ -43,7 +43,7 @@
+     package static func isEquatableByItself(_ declaration: some DeclGroupSyntax) -> Bool {
+         if declaration.is(EnumDeclSyntax.self) {
+             let cases = MemberBlockInspector.enumCases(in: declaration.memberBlock)
+-            return !cases.isEmpty && cases.allSatisfy(\.associatedValues.isEmpty)
++            return cases.allSatisfy(\.associatedValues.isEmpty)
+         }
+         return declaration.is(ActorDeclSyntax.self)
+             && declaration.modifiers.contains { $0.name.text == "distributed" }

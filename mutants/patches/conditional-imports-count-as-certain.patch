@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -137,7 +137,7 @@
+ 
+     override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
+         guard let module = node.path.first?.name, let last = node.path.last?.name else { return .skipChildren }
+-        let name = conditions == 0 ? ConformanceInspector.name(of: module) : nil
++        let name: String? = ConformanceInspector.name(of: module)
+         if node.importKindSpecifier != nil {
+             imports[imports.count - 1].names[ConformanceInspector.name(of: last), default: []].insert(name)
+         } else if let name {

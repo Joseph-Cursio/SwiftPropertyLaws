@@ -253,7 +253,7 @@ struct ModuleScannerTests {
     @Test func encodableDecodablePairResolvesToCodable() throws {
         let dir = try makeFixtureDir([
             "Record.swift": """
-                struct Record: Encodable, Decodable {
+                struct Record: Encodable, Decodable, Equatable {
                     let id: Int
                 }
                 """,
@@ -262,7 +262,7 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.codable])
+        #expect(map.entries[0].conformances == [.equatable, .codable])
     }
 
     // MARK: - Unemittable protocol filter
@@ -305,7 +305,7 @@ struct ModuleScannerTests {
     @Test func bareSemigroupSurvivesScan() throws {
         let dir = try makeFixtureDir([
             "Counter.swift": """
-                struct Counter: Semigroup {
+                struct Counter: Semigroup, Equatable {
                     let value: Int
                     static func combine(_ lhs: Counter, _ rhs: Counter) -> Counter {
                         Counter(value: lhs.value + rhs.value)
@@ -317,7 +317,7 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.semigroup])
+        #expect(map.entries[0].conformances == [.equatable, .semigroup])
     }
 
     @Test func monoidSubsumesSemigroupAfterScan() throws {
@@ -326,7 +326,7 @@ struct ModuleScannerTests {
         // combineAssociativity via .all.
         let dir = try makeFixtureDir([
             "Tally.swift": """
-                struct Tally: Semigroup, Monoid {
+                struct Tally: Semigroup, Monoid, Equatable {
                     let value: Int
                     static let identity = Tally(value: 0)
                     static func combine(_ lhs: Tally, _ rhs: Tally) -> Tally {
@@ -339,13 +339,13 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.monoid])
+        #expect(map.entries[0].conformances == [.equatable, .monoid])
     }
 
     @Test func bareMonoidConformanceSurvivesScan() throws {
         let dir = try makeFixtureDir([
             "Tally.swift": """
-                struct Tally: Monoid {
+                struct Tally: Monoid, Equatable {
                     let value: Int
                     static let identity = Tally(value: 0)
                     static func combine(_ lhs: Tally, _ rhs: Tally) -> Tally {
@@ -358,7 +358,7 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.monoid])
+        #expect(map.entries[0].conformances == [.equatable, .monoid])
     }
 
     // MARK: - v1.9 kit-defined CommutativeMonoid / Group / Semilattice
@@ -370,7 +370,7 @@ struct ModuleScannerTests {
         // combineAssociativity via .all.
         let dir = try makeFixtureDir([
             "Tally.swift": """
-                struct Tally: Semigroup, Monoid, CommutativeMonoid {
+                struct Tally: Semigroup, Monoid, CommutativeMonoid, Equatable {
                     let value: Int
                     static let identity = Tally(value: 0)
                     static func combine(_ lhs: Tally, _ rhs: Tally) -> Tally {
@@ -383,7 +383,7 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.commutativeMonoid])
+        #expect(map.entries[0].conformances == [.equatable, .commutativeMonoid])
     }
 
     @Test func groupSubsumesMonoidAfterScan() throws {
@@ -392,7 +392,7 @@ struct ModuleScannerTests {
         // `[.group]`.
         let dir = try makeFixtureDir([
             "AdditiveInt.swift": """
-                struct AdditiveInt: Monoid, Group {
+                struct AdditiveInt: Monoid, Group, Equatable {
                     let value: Int
                     static let identity = AdditiveInt(value: 0)
                     static func combine(
@@ -410,14 +410,14 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.group])
+        #expect(map.entries[0].conformances == [.equatable, .group])
     }
 
     @Test func commutativeMonoidPlusGroupBothSurviveScan() throws {
         // Incomparable arms — both surface in the conformance set.
         let dir = try makeFixtureDir([
             "AdditiveInt.swift": """
-                struct AdditiveInt: CommutativeMonoid, Group {
+                struct AdditiveInt: CommutativeMonoid, Group, Equatable {
                     let value: Int
                     static let identity = AdditiveInt(value: 0)
                     static func combine(
@@ -435,7 +435,7 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.commutativeMonoid, .group])
+        #expect(map.entries[0].conformances == [.equatable, .commutativeMonoid, .group])
     }
 
     @Test func semilatticeSubsumesCommutativeMonoidChainAfterScan() throws {
@@ -443,7 +443,7 @@ struct ModuleScannerTests {
         // `[.semilattice]`.
         let dir = try makeFixtureDir([
             "MaxInt.swift": """
-                struct MaxInt: Semigroup, Monoid, CommutativeMonoid, Semilattice {
+                struct MaxInt: Semigroup, Monoid, CommutativeMonoid, Semilattice, Equatable {
                     let value: Int
                     static let identity = MaxInt(value: .min)
                     static func combine(_ lhs: MaxInt, _ rhs: MaxInt) -> MaxInt {
@@ -456,13 +456,13 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.semilattice])
+        #expect(map.entries[0].conformances == [.equatable, .semilattice])
     }
 
     @Test func bareSemilatticeConformanceSurvivesScan() throws {
         let dir = try makeFixtureDir([
             "MaxInt.swift": """
-                struct MaxInt: Semilattice {
+                struct MaxInt: Semilattice, Equatable {
                     let value: Int
                     static let identity = MaxInt(value: .min)
                     static func combine(_ lhs: MaxInt, _ rhs: MaxInt) -> MaxInt {
@@ -475,7 +475,7 @@ struct ModuleScannerTests {
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
         try #require(map.entries.count == 1)
-        #expect(map.entries[0].conformances == [.semilattice])
+        #expect(map.entries[0].conformances == [.equatable, .semilattice])
     }
 
     @Test func strideableOnlyEmitsAsComparable() throws {

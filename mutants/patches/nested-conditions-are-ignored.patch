@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
+@@ -70,7 +70,7 @@
+         guard let condition = member.decl.as(IfConfigDeclSyntax.self) else { return false }
+         return condition.clauses.contains { clause in
+             guard case .decls(let members)? = clause.elements else { return false }
+-            return members.contains { $0.decl.is(EnumCaseDeclSyntax.self) || hidesCases($0) }
++            return members.contains { $0.decl.is(EnumCaseDeclSyntax.self) }
+         }
+     }
+ 

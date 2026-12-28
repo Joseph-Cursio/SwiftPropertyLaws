@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -113,7 +113,7 @@
+ 
+     override func visitPost(_: StructDeclSyntax) { enclosing.removeLast() }
+     override func visitPost(_: EnumDeclSyntax) { enclosing.removeLast() }
+-    override func visitPost(_: ActorDeclSyntax) { enclosing.removeLast() }
++    override func visitPost(_: ActorDeclSyntax) {}
+     override func visitPost(_: ClassDeclSyntax) { enclosing.removeLast() }
+     override func visitPost(_: ProtocolDeclSyntax) { enclosing.removeLast() }
+     override func visitPost(_: ExtensionDeclSyntax) { enclosing.removeLast() }

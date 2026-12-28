@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
++++ b/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
+@@ -52,7 +52,7 @@
+     ) -> [Suggestion] {
+         // With the ones that got no check, which the type declares all the same.
+         var conformancesByType = Dictionary(
+-            uniqueKeysWithValues: map.entries.map { ($0.typeName, $0.conformances.union($0.checksLeftOut)) }
++            uniqueKeysWithValues: map.entries.map { ($0.typeName, $0.conformances) }
+         )
+         for type in map.skippedTypes {
+             if case .notEquatable(let checks) = type.reason { conformancesByType[type.typeName] = checks }

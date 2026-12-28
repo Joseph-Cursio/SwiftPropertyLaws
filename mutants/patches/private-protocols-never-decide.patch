@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -113,7 +113,7 @@
+     /// such as UIKit.
+     private func isCertain(_ candidate: Declaration, for name: String, at place: Place) -> Bool {
+         // A private one can be seen in its own file.
+-        guard candidate.isAlwaysThere || (candidate.place.file == place.file && !candidate.isConditional) else {
++        guard candidate.isAlwaysThere else {
+             return false
+         }
+         if candidate.place.origin == place.origin {

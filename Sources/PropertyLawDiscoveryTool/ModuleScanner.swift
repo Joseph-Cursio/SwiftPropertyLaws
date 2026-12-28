@@ -41,7 +41,6 @@ enum ModuleScanner {
         var failures: [ConformanceMap.ParseFailure] = []
         var topLevelFunctions: [FunctionSignature] = []
         var aliases: [String: String] = [:]
-        var parsedFiles: [SourceFileSyntax] = []
         var parsedByFile: [(file: ScannedFile, tree: SourceFileSyntax)] = []
 
         // Sorted input → sorted scan order → deterministic output. Context
@@ -59,7 +58,6 @@ enum ModuleScanner {
                 continue
             }
             let parsed = Parser.parse(source: source)
-            parsedFiles.append(parsed)
             parsedByFile.append((file, parsed))
             topLevelFunctions.append(contentsOf: RoundTripFinder.findTopLevel(in: parsed))
         }
@@ -74,18 +72,16 @@ enum ModuleScanner {
             )
         }
         let shapes = makeShapes(from: perType)
-        // Protocols that refine `Sendable`, so a type conforming to one of them
-        // is not mistaken for a non-Sendable public type. See `SendableProtocols`.
-        let sendableProtocols = SendableProtocols.refining(in: parsedFiles)
+        let refinements = Refinements(files: parsedByFile)
         let resolver = makeResolver(shapes: shapes, aliases: aliases)
         let entries = makeEntries(
             from: perType, shapes: shapes, resolver: resolver,
-            sendableProtocols: sendableProtocols
+            refinements: refinements
         )
         return ConformanceMap(
             entries: entries,
             parseFailures: failures,
-            skippedTypes: skippedTypes(in: perType, sendableProtocols: sendableProtocols),
+            skippedTypes: skippedTypes(in: perType, refinements: refinements),
             witnesses: makeWitnesses(from: perType),
             memberFunctions: makeMemberFunctions(from: perType),
             topLevelFunctions: topLevelFunctions,
@@ -270,33 +266,32 @@ enum ModuleScanner {
         from perType: [String: TypeAggregate],
         shapes shapesByName: [String: TypeShape],
         resolver: GeneratorResolver,
-        sendableProtocols: Set<String>
+        refinements: Refinements
     ) -> [ConformanceMap.Entry] {
         // Skipped types stay in the resolver's universe — a `private` helper
         // struct is still a fine *member* type for a public type's generator,
         // and dropping it there would cost derivations that compile perfectly
         // well. Only the emitted suite goes away.
-        let usable = perType.sorted { $0.key < $1.key }.filter { _, aggregate in
+        let usable = perType.sorted { $0.key < $1.key }.filter { typeName, aggregate in
             aggregate.seenInTarget
-                && skipReason(for: aggregate, sendableProtocols: sendableProtocols) == nil
+                && skipReason(for: typeName, aggregate, refinements: refinements) == nil
         }
         return usable.map { typeName, aggregate -> ConformanceMap.Entry in
-            let raw = KnownProtocol.set(from: aggregate.inheritedNames)
+            let checks = checks(for: typeName, aggregate, refinements: refinements)
             // `makeShapes(from:)` builds one shape per key of `perType`.
             guard let shape = shapesByName[typeName] else {
                 preconditionFailure("no TypeShape for scanned type \(typeName)")
             }
             return ConformanceMap.Entry(
                 typeName: typeName,
-                conformances: KnownProtocol.mostSpecific(
-                    in: raw.subtracting(KnownProtocol.unemittable)
-                ),
+                conformances: checks.written,
                 provenances: aggregate.provenances.sorted(),
                 derivationStrategy: DerivationStrategist.strategy(
                     for: shape,
                     resolve: resolver.resolve(within: shape.name),
                     integers: .boundedInTypesThatAdd
                 ),
+                checksLeftOut: checks.leftOut,
                 declaringModule: aggregate.declaringModule
             )
         }

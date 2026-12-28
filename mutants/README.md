@@ -340,6 +340,59 @@ Requires a clean working tree.
 | `generated-file-imports-the-target-name` | module-name | killed | `importsTheModuleNotTheTarget` |
 | `tool-loses-the-module-name` | module-name | killed | `theModuleIsImportedByItsOwnName` |
 | `plugin-passes-the-target-as-the-module` | module-name | killed | `toolArgumentsPutThePathListsLast` |
+| `codable-does-not-need-equatable` | needs-equatable | killed | `aTypeThatIsNotEquatableGetsNoCheckThatComparesIt` |
+| `any-module-may-have-the-standard-name` | needs-equatable | killed | `aTypeThatMayBeEquatableIsNotWarnedAbout` |
+| `payload-enum-counts-as-equatable` | needs-equatable | killed | `anEnumWithoutAssociatedValuesIsEquatableByItself` |
+| `caseless-enum-counts-as-equatable` | needs-equatable | killed | `anEnumWithoutAssociatedValuesIsEquatableByItself` |
+| `distributed-actor-is-not-equatable` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `attached-macros-are-ignored` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `every-attribute-hides-something` | needs-equatable | killed | `whatSaysNothingAboutEquatableIsNoReasonToKeepIt` |
+| `attributes-in-conditions-are-ignored` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `enum-cases-in-conditions-are-ignored` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `nested-conditions-are-ignored` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `backticks-make-another-name` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `where-self-is-not-read` | needs-equatable | killed | `aProtocolOfYourOwnSuppliesIt` |
+| `conditional-declarations-hide-others` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `private-declarations-hide-others` | needs-equatable | killed | `aPrivateProtocolDecidesNothingInOtherFiles` |
+| `types-in-functions-are-read` | needs-equatable | killed | `whatSaysNothingAboutEquatableIsNoReasonToKeepIt` |
+| `names-after-an-actor-are-wrong` | needs-equatable | killed | `whatSaysNothingAboutEquatableIsNoReasonToKeepIt` |
+| `public-extensions-are-ignored` | needs-equatable | killed | `aPublicExtensionMakesWhatIsInItPublic` |
+| `macros-on-the-type-around-are-ignored` | needs-equatable | killed | `aMacroOnTheTypeAroundItKeepsTheCheck` |
+| `last-typealias-wins` | needs-equatable | killed | `anExtensionMayNameTheTypeInAnotherWay` |
+| `unknown-names-count-as-harmless` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `any-namesake-will-do` | needs-equatable | killed | `aFrameworksClassIsNotTakenForADependencys` |
+| `chains-end-after-one-step` | needs-equatable | killed | `aProtocolOfYourOwnSuppliesIt` |
+| `superclass-extensions-are-ignored` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `standard-names-ignore-shadowing` | needs-equatable | killed | `aProtocolNamedLikeAStandardOneIsJudgedByItsOwnClause` |
+| `qualified-names-are-shadowed` | needs-equatable | killed | `aTypeThatMayBeEquatableKeepsItsCheck` |
+| `nested-names-are-shadowed` | needs-equatable | killed | `aNameInsideAnotherTypeMayMeanOneOfItsOwn` |
+| `nested-declarations-are-taken-for-top-level-ones` | needs-equatable | killed | `whatSaysNothingAboutEquatableIsNoReasonToKeepIt` |
+| `internal-namesakes-count` | needs-equatable | killed | `aDependencysInternalNamesakeDoesNotHideAStandardProtocol` |
+| `dependencies-see-the-target` | needs-equatable | killed | `aDependencyDoesNotSeeWhatTheTargetDeclares` |
+| `names-mean-the-same-everywhere` | needs-equatable | killed | `aDependencysDeclarationsAreNotMixedUpWithTheTargets` |
+| `dependency-extends-the-targets-type` | needs-equatable | killed | `aDependencyCannotMakeTheTargetsTypeEquatable` |
+| `names-are-taken-literally` | needs-equatable | killed | `anExtensionMayNameTheTypeInAnotherWay` |
+| `typealiases-count-as-types` | needs-equatable | killed | `anExtensionMayNameTheTypeInAnotherWay` |
+| `every-namesake-is-the-same` | needs-equatable | killed | `whatSaysNothingAboutEquatableIsNoReasonToKeepIt` |
+| `extended-types-count-as-not-equatable` | needs-equatable | killed | `aTypeDeclaredElsewhereKeepsItsCheck` |
+| `typealiases-are-judged-by-their-name` | needs-equatable | killed | `anExtensionMayNameTheTypeInAnotherWay` |
+| `imports-are-ignored` | needs-equatable | killed | `aFrameworksClassIsNotTakenForADependencys` |
+| `conditional-types-make-a-name-clear` | needs-equatable | killed | `anExtensionMayNameTheTypeInAnotherWay` |
+| `names-are-looked-up-once-in-a-file` | needs-equatable | killed | `aNameIsLookedUpAgainInsideAnotherType` |
+| `private-typealiases-hide-others` | needs-equatable | killed | `aPrivateProtocolDecidesNothingInOtherFiles` |
+| `types-in-private-ones-count-as-unread` | needs-equatable | killed | `aTypeInsideAPrivateOneIsRead` |
+| `conditional-imports-count-as-certain` | needs-equatable | killed | `aFrameworksClassIsNotTakenForADependencys` |
+| `single-imports-count-as-whole-modules` | needs-equatable | killed | `aFrameworksClassIsNotTakenForADependencys` |
+| `single-imports-are-ignored` | needs-equatable | killed | `aFrameworksClassIsNotTakenForADependencys` |
+| `restricted-declarations-decide` | needs-equatable | killed | `aClassForSomeModulesOnlyIsNotTakenForAFrameworks` |
+| `private-protocols-never-decide` | needs-equatable | killed | `aPrivateProtocolDecidesInItsOwnFile` |
+| `check-left-out-without-a-comment` | needs-equatable | killed | `aTypeKeepsItsOtherChecks` |
+| `check-left-out-of-the-summary` | needs-equatable | killed | `aTypeKeepsItsOtherChecks` |
+| `advice-suggests-a-check-left-out` | needs-equatable | killed | `adviceDoesNotSuggestWhatTheTypeDeclares` |
+| `advice-suggests-what-a-skipped-type-has` | needs-equatable | killed | `adviceDoesNotSuggestWhatTheTypeDeclares` |
+| `macro-warns-whatever-the-clause-names` | needs-equatable | killed | `aTypeThatMayBeEquatableIsNotWarnedAbout` |
+| `macro-does-not-warn-about-equatable` | needs-equatable | killed | `aCodableTypeThatIsNotEquatableIsWarnedAbout` |
+| `macro-names-every-check` | needs-equatable | killed | `onlyTheChecksThatNeedItAreNamed` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -705,3 +758,9 @@ The others hide what went wrong, name the wrong mistake, or miss one.
 **`module-name` guards the name that a generated file imports its target by** (issue #134).
 It differs from the target's own name when that has a hyphen, and most targets' names have none,
 so a mistake here is easy to miss.
+
+**`needs-equatable` guards which types get a check that compares values** (issue #122).
+Some of its mutants write a check that doesn't compile, and others leave out one that does,
+which nobody would notice. Two leave a check out without saying so, and two make `--advisory`
+suggest a protocol that the type declares. In the last three the macro's warning comes too
+often, never, or names the wrong checks.

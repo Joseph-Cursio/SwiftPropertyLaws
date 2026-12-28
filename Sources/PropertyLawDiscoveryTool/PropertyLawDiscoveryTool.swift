@@ -176,6 +176,7 @@ enum PropertyLawDiscoveryTool {
                 lines.append("    - \(type.typeName): \(type.explanation)")
             }
         }
+        lines.append(contentsOf: leftOutLines(map.entries.filter { !$0.checksLeftOut.isEmpty }))
         // PRD §5.7 weak-generator telemetry — list types that need a
         // user-supplied gen() because no derivation strategy applied.
         let todoEntries = map.entries.filter { entry in
@@ -200,6 +201,14 @@ enum PropertyLawDiscoveryTool {
             }
         }
         return lines
+    }
+
+    /// The types that got a suite without some of their checks, and why.
+    private static func leftOutLines(_ entries: [ConformanceMap.Entry]) -> [String] {
+        guard !entries.isEmpty else { return [] }
+        return ["  types with a check left out (\(entries.count)):"] + entries.map { entry in
+            "    - \(entry.typeName): \(SkippedType.missingEquatable(for: entry.checksLeftOut))"
+        }
     }
 
     /// Buckets a `.todo` strategy's reason into a coarse derivation-gap

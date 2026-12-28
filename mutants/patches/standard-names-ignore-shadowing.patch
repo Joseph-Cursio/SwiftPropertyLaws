@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -95,7 +95,7 @@
+             isVisible(candidate, from: place.origin)
+                 && !(isBare && place.enclosing.isEmpty && !candidate.place.enclosing.isEmpty)
+         }
+-        if isBare, place.origin == .target, place.enclosing.isEmpty {
++        if isBare, place.origin != .target, place.enclosing.isEmpty {
+             let ofTheTarget = found.filter { $0.place.origin == .target }
+             if ofTheTarget.contains(where: \.isAlwaysThere) { return ofTheTarget }
+         }
