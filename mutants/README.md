@@ -335,6 +335,8 @@ Requires a clean working tree.
 | `plugin-calls-a-crash-a-status` | command-errors | killed | `aCrashIsNotAStatus` |
 | `plugin-calls-a-flag-without-its-value-missing` | command-errors | killed | `aValueFlagAsTheLastArgumentThrows` |
 | `tool-calls-a-missing-flag-a-missing-value` | command-errors | killed | `missingTargetThrows` |
+| `plugin-takes-a-flag-for-a-value` | command-errors | killed | `aValueFlagBeforeAnotherFlagThrows` |
+| `tool-takes-a-flag-for-a-value` | command-errors | killed | `aValueFlagBeforeAnotherFlagThrows` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -695,4 +697,4 @@ write is the same. The error on something that isn't a type names another macro.
 
 **`command-errors` guards what the discovery command says when it can't do its work**
 (issues #157 and #162). One of its mutants makes a failed run look like one that worked.
-The others hide what went wrong, or name the wrong mistake.
+The others hide what went wrong, name the wrong mistake, or miss one.

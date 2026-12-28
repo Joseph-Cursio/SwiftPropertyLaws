@@ -1,9 +1,9 @@
 --- a/Plugins/PropertyLawDiscoveryPlugin/ParsedArguments.swift
 +++ b/Plugins/PropertyLawDiscoveryPlugin/ParsedArguments.swift
-@@ -100,7 +100,7 @@
+@@ -102,7 +102,7 @@
          from rest: inout IndexingIterator<ArraySlice<String>>
      ) throws -> String {
-         guard let value = rest.next() else {
+         guard let value = rest.next(), !value.hasPrefix("--") else {
 -            throw PluginError.missingValue(flag)
 +            throw PluginError.missingFlag(flag)
          }

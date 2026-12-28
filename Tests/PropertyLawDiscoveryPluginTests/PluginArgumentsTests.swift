@@ -61,6 +61,23 @@ struct PluginArgumentsTests {
         #expect(PluginError.missingValue(flag).description == "missing value for \(flag)")
     }
 
+    /// The next flag was taken for the value, so `--output --advisory` wrote a
+    /// file called `--advisory`. A mistyped flag is no value either.
+    @Test(arguments: ["--target", "--output", "--scaffold-out", "--extra-import", "--advisory-min"])
+    func aValueFlagBeforeAnotherFlagThrows(flag: String) {
+        for next in ["--advisory", "--target", "--advisry"] {
+            #expect(throws: PluginError.missingValue(flag)) {
+                _ = try ParsedArguments(arguments: ["discover", flag, next, "MyModule"])
+            }
+        }
+    }
+
+    @Test func aPathMayStartWithDashesInsideAFolder() throws {
+        let parsed = try ParsedArguments(arguments: ["discover", "--output", "./--out.swift", "--scaffold-out", "-"])
+        #expect(parsed.outputPath == "./--out.swift")
+        #expect(parsed.scaffoldOutputPath == "-")
+    }
+
     // MARK: - The argv handed to the tool
 
     @Test func toolArgumentsPutThePathListsLast() throws {

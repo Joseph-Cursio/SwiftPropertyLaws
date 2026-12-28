@@ -2593,6 +2593,22 @@
       "expected": "killed",
       "test": "missingTargetThrows",
       "label": "Without `--target` the tool asks for the flag's value, as if the flag were there."
+    },
+    {
+      "id": "plugin-takes-a-flag-for-a-value",
+      "patch": "patches/plugin-takes-a-flag-for-a-value.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "aValueFlagBeforeAnotherFlagThrows",
+      "label": "`--output --advisory` writes a file called `--advisory`, and shows no advice."
+    },
+    {
+      "id": "tool-takes-a-flag-for-a-value",
+      "patch": "patches/tool-takes-a-flag-for-a-value.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "aValueFlagBeforeAnotherFlagThrows",
+      "label": "The tool takes the next flag for the value of the one before it."
     }
   ]
 }

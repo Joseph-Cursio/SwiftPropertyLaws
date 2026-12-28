@@ -131,13 +131,15 @@ struct ToolInvocation: Sendable {
         }
     }
 
+    /// The word after `flag`. As in `consumePaths`, one that starts with `--`
+    /// is the next flag.
     private static func requireValue(
         after flag: String,
         arguments: [String],
         at index: Int
     ) throws -> String {
         let next = index + 1
-        guard next < arguments.count else {
+        guard next < arguments.count, !arguments[next].hasPrefix("--") else {
             throw InvocationError.missingValue(flag)
         }
         return arguments[next]

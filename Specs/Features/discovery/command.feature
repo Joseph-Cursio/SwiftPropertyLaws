@@ -247,6 +247,10 @@ Feature: What the discovery command prints
       When the command is "propertylawcheck discover --target Demo --output"
       Then it stops with the error "missing value for --output"
 
+    Scenario: The mistake is a flag where a value should be
+      When the command is "propertylawcheck discover --target Demo --output --advisory"
+      Then it stops with the error "missing value for --output"
+
     # The tool behind the command has a usage text, which even shows this command. The command never prints it.
     # Should it?
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/161

@@ -95,11 +95,13 @@ struct ParsedArguments: Equatable {
         return arguments
     }
 
+    /// The word after `flag`. One that starts with `--` is the next flag, or a
+    /// mistyped one, and not a value. A path that does can be written `./--name`.
     private static func value(
         of flag: String,
         from rest: inout IndexingIterator<ArraySlice<String>>
     ) throws -> String {
-        guard let value = rest.next() else {
+        guard let value = rest.next(), !value.hasPrefix("--") else {
             throw PluginError.missingValue(flag)
         }
         return value

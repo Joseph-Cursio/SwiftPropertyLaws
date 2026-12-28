@@ -4,9 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
-**A flag without its value is reported as that (2026-12-27, issue #157, unreleased).** `discover --target Demo --output` said `missing required flag --output`. The plugin now says `missing value for --output`. The tool had it the other way round: without `--target` it asked for the flag's value. Both have two errors now, `missingFlag` and `missingValue`, with the same words.
+**A flag is no longer taken for another flag's value (2026-12-27, unreleased).** `discover --target Demo --output --advisory` wrote a file called `--advisory` and showed no advice. It now says `missing value for --output`. The plugin and the tool both refuse a value that starts with `--`.
 
-Not covered: only a flag at the end of the command is noticed. In `--output --advisory` the second flag is taken for the path.
+What a later change must not undo:
+- **Any word that starts with `--` is refused,** not only the flags the command knows. A mistyped flag would otherwise still name a file. A path that does start with `--` can be written `./--name`.
+
+Tests: `aValueFlagBeforeAnotherFlagThrows` (one for each parser), `aPathMayStartWithDashesInsideAFolder`, and the scenario "The mistake is a flag where a value should be". Two new mutants in `command-errors` and one regenerated, all killed. 1,853 tests in all.
+
+**A flag without its value is reported as that (2026-12-27, issue #157, unreleased).** `discover --target Demo --output` said `missing required flag --output`. The plugin now says `missing value for --output`. The tool had it the other way round: without `--target` it asked for the flag's value. Both have two errors now, `missingFlag` and `missingValue`, with the same words.
 
 Tests: `aValueFlagAsTheLastArgumentThrows`, three in `ToolInvocationTests`, and the scenario "The mistake is a flag without its value". Two new mutants in `command-errors`, both killed. 1,850 tests in all.
 

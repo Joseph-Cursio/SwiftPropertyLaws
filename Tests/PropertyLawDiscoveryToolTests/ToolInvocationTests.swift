@@ -67,6 +67,11 @@ struct ToolInvocationTests {
         #expect(complaint(about: ["--target", "MyModule", "--output"]) == "missing value for --output")
     }
 
+    @Test(arguments: ["--target", "--output", "--scaffold-out", "--extra-import", "--advisory-min"])
+    func aValueFlagBeforeAnotherFlagThrows(flag: String) {
+        #expect(complaint(about: [flag, "--advisory"]) == "missing value for \(flag)")
+    }
+
     @Test func unknownArgumentThrows() {
         #expect(throws: InvocationError.self) {
             _ = try ToolInvocation(arguments: [

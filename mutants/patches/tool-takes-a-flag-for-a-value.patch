@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawDiscoveryTool/ToolInvocation.swift
++++ b/Sources/PropertyLawDiscoveryTool/ToolInvocation.swift
+@@ -139,7 +139,7 @@
+         at index: Int
+     ) throws -> String {
+         let next = index + 1
+-        guard next < arguments.count, !arguments[next].hasPrefix("--") else {
++        guard next < arguments.count else {
+             throw InvocationError.missingValue(flag)
+         }
+         return arguments[next]
