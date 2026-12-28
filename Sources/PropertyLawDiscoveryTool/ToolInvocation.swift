@@ -1,10 +1,12 @@
 enum InvocationError: Error, CustomStringConvertible {
+    case missingFlag(String)
     case missingValue(String)
     case unknownArgument(String)
     case invalidValue(flag: String, value: String, allowed: String)
 
     var description: String {
         switch self {
+        case .missingFlag(let flag): return "missing required flag \(flag)"
         case .missingValue(let flag): return "missing value for \(flag)"
         case .unknownArgument(let arg): return "unknown argument: \(arg)"
 
@@ -48,10 +50,10 @@ struct ToolInvocation: Sendable {
 
     private init(builder: Builder) throws {
         guard let targetValue = builder.target else {
-            throw InvocationError.missingValue("--target")
+            throw InvocationError.missingFlag("--target")
         }
         guard let outputValue = builder.outputPath else {
-            throw InvocationError.missingValue("--output")
+            throw InvocationError.missingFlag("--output")
         }
         self.target = targetValue
         self.outputPath = outputValue

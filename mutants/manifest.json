@@ -2577,6 +2577,22 @@
       "expected": "killed",
       "test": "aCrashIsNotAStatus",
       "label": "The number of the signal that ended the tool is reported as its exit status."
+    },
+    {
+      "id": "plugin-calls-a-flag-without-its-value-missing",
+      "patch": "patches/plugin-calls-a-flag-without-its-value-missing.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "aValueFlagAsTheLastArgumentThrows",
+      "label": "A flag at the end of the command is called missing, when only its value is (issue #157)."
+    },
+    {
+      "id": "tool-calls-a-missing-flag-a-missing-value",
+      "patch": "patches/tool-calls-a-missing-flag-a-missing-value.patch",
+      "shape": "command-errors",
+      "expected": "killed",
+      "test": "missingTargetThrows",
+      "label": "Without `--target` the tool asks for the flag's value, as if the flag were there."
     }
   ]
 }

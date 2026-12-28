@@ -43,16 +43,28 @@ struct ToolInvocationTests {
         #expect(flag.rawValue.hasPrefix("--"))
     }
 
-    @Test func missingTargetThrows() {
-        #expect(throws: InvocationError.self) {
-            _ = try ToolInvocation(arguments: ["--output", "/tmp/out.swift"])
+    /// What the error for these arguments says, or `nil` if they can be read.
+    private func complaint(about arguments: [String]) -> String? {
+        do {
+            _ = try ToolInvocation(arguments: arguments)
+            return nil
+        } catch {
+            return String(describing: error)
         }
     }
 
+    @Test func missingTargetThrows() {
+        #expect(complaint(about: ["--output", "/tmp/out.swift"]) == "missing required flag --target")
+    }
+
     @Test func missingOutputThrows() {
-        #expect(throws: InvocationError.self) {
-            _ = try ToolInvocation(arguments: ["--target", "MyModule"])
-        }
+        #expect(complaint(about: ["--target", "MyModule"]) == "missing required flag --output")
+    }
+
+    /// The flag is there, so what is missing is its value (issue #157).
+    @Test func aRequiredFlagWithoutItsValueThrows() {
+        #expect(complaint(about: ["--target"]) == "missing value for --target")
+        #expect(complaint(about: ["--target", "MyModule", "--output"]) == "missing value for --output")
     }
 
     @Test func unknownArgumentThrows() {

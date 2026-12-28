@@ -243,8 +243,6 @@ Feature: What the discovery command prints
         | a flag only the plugin may use      | propertylawcheck discover --target Demo --source-files Price.swift     | unknown argument: --source-files                                                 |
 
     # `--output` is there, and it is optional: what is missing is the path after it.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/157
-    @wip
     Scenario: The mistake is a flag without its value
       When the command is "propertylawcheck discover --target Demo --output"
       Then it stops with the error "missing value for --output"

@@ -3,7 +3,10 @@
 enum PluginError: Error, Equatable, CustomStringConvertible {
     case missingSubcommand
     case unknownSubcommand(String)
+    /// A flag the command can't do without isn't there.
     case missingFlag(String)
+    /// A flag is there, and the value after it isn't.
+    case missingValue(String)
     case unknownArgument(String)
     case unknownTarget(String)
     /// The tool stopped with this error.
@@ -43,6 +46,9 @@ enum PluginError: Error, Equatable, CustomStringConvertible {
 
         case .missingFlag(let flag):
             return "missing required flag \(flag)"
+
+        case .missingValue(let flag):
+            return "missing value for \(flag)"
 
         case .unknownArgument(let arg):
             return "unknown argument: \(arg)"

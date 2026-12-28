@@ -4,6 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A flag without its value is reported as that (2026-12-27, issue #157, unreleased).** `discover --target Demo --output` said `missing required flag --output`. The plugin now says `missing value for --output`. The tool had it the other way round: without `--target` it asked for the flag's value. Both have two errors now, `missingFlag` and `missingValue`, with the same words.
+
+Not covered: only a flag at the end of the command is noticed. In `--output --advisory` the second flag is taken for the path.
+
+Tests: `aValueFlagAsTheLastArgumentThrows`, three in `ToolInvocationTests`, and the scenario "The mistake is a flag without its value". Two new mutants in `command-errors`, both killed. 1,850 tests in all.
+
 **The discovery command prints an error where it used to crash (2026-12-27, issue #162, unreleased).** An error that left the tool's `main()` stopped the process with a trap, so a wrong `--advisory-min` level, or an output file that can't be written, came with a crash report and `exited with status 5`, which was the number of the signal. The tool now prints `error: …` and ends with status 1 (`exitStatus(arguments:output:)`), and the plugin throws that text as its own error, so it is printed once.
 
 What a later change must not undo:
