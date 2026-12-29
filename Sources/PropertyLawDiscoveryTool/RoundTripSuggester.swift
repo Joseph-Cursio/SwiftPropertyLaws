@@ -25,7 +25,7 @@ enum RoundTripSuggester {
         ("compress", "decompress"),
         ("marshal", "unmarshal"),
         ("pack", "unpack"),
-        ("parse", "format"),
+        ("format", "parse"),
         ("push", "pop"),
     ]
 
