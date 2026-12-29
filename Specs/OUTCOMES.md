@@ -13,7 +13,7 @@ A *feature* here is a file of *scenarios*, examples that [run as tests](README.m
 - **Not met** is where the package does what its docs say, and that isn't enough.
 - An **open question** is one that nobody has decided yet.
 
-**The README is ahead of the release.** It says that everything it describes is released, [except where it says otherwise](../README.md#status). But some of it came after 4.16.0, the version it tells you to install, and isn't marked. This page is about `main`.
+**The README is ahead of the release.** It says that everything it describes is released, [except where it says otherwise](../README.md#status). But some of it came after 4.16.0, the version it tells you to install, and [isn't marked](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/244). This page is about `main`.
 
 **How far to trust this page.** The measurements are the maintainer's own, many of them on made-up types. The gaps were found by reading the docs, the features, the code and the open issues on 29 December 2026, not by using the package. Only the ones that matter most to a user are here. For the rest, see the [open issues](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues) and [what has no scenario yet](README.md#what-has-no-scenario-yet). The docs have errors of their own, listed in [#119](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/119), [#209](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/209) and [#210](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/210).
 
