@@ -20,6 +20,7 @@ A run that passes reports many known issues. They are the `@wip` scenarios, and 
 Specs/
   README.md     this file
   STEPS.md      the step vocabulary: every phrase a feature may use, and what it does
+  OUTCOMES.md   what users should be able to do, the features behind each outcome, and what is missing
   Features/
     discovery/  what the macro and `swift package propertylawcheck discover` write, and what they leave out
       which_checks.feature     which checks a type gets for the protocols it declares
@@ -57,6 +58,8 @@ Specs/
 ```
 
 The parser and runner are [SwiftGherkin](https://github.com/Joseph-Cursio/SwiftGherkin)'s, not Cucumber's: a package with no dependencies of its own, which only the `LawSpecs` target uses. It reads English keywords only, and its step phrases are a subset of Cucumber Expressions (STEPS.md says which). It is stricter than Cucumber wherever a slip would let a scenario pass having checked nothing: a scenario with no steps fails, and an outline needs at least one example row.
+
+[OUTCOMES.md](OUTCOMES.md) groups the features by what they let a user do, and says what is missing. A new feature has to be added there: `OutcomesPageTests` fails if the page leaves one out.
 
 ## Reading a feature
 
