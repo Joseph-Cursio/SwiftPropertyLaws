@@ -44,12 +44,10 @@ Feature: Which functions `--advisory` says may undo each other
         | compress  | decompress  |
         | marshal   | unmarshal   |
         | pack      | unpack      |
+        | format    | parse       |
         | push      | pop         |
 
-    # Any price can be formatted and parsed back. The other way round, "007" comes back as "7", so a correct pair fails
-    # the property that the note tells the reader to write.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/154
-    @wip
+    # The value 7 survives a round trip even when the spelling "007" becomes "7".
     Scenario: What is formatted should parse back
       Given the source file:
         """swift
@@ -59,9 +57,14 @@ Feature: Which functions `--advisory` says may undo each other
         }
         """
       When discovery runs with "--advisory"
-      Then discovery suggests these round trips:
-        | in        | property              | confidence |
-        | CentsText | parse(format(x)) == x | high       |
+      Then discovery prints this advice:
+        """
+        PropertyLawDiscoveryTool: 1 round-trip pair candidate(s):
+          note: CentsText.format(_:) and CentsText.parse(_:) form a round-trip pair candidate.
+                Consider writing a property that asserts parse(format(x)) == x for all x.
+                confidence: high
+                evidence: signature inverse (Int → String, String → Int) + name pair (format/parse)
+        """
 
     Scenario: A decoder that throws is still a pair
       Given the source file:

@@ -1025,7 +1025,7 @@ Four detectors ship, each High confidence and each firing only when the protocol
 With `--advisory`, the plugin also detects function pairs with inverse type signatures and suggests round-trip properties:
 
 - Detection criteria: functions `f: T → U` and `g: U → T` among one type's members, or among the module's free functions. Generic functions are skipped.
-- Confidence: **High** when the signatures invert *and* either the names match a curated pair (`encode`/`decode`, `serialize`/`deserialize`, `encrypt`/`decrypt`, `compress`/`decompress`, `marshal`/`unmarshal`, `pack`/`unpack`, `parse`/`format`, `push`/`pop`) or both functions carry the same `@Discoverable(group:)`. **Medium** on signature inversion alone. **Low** on a name or group match without inversion.
+- Confidence: **High** when the signatures invert *and* either the names match a curated pair (`encode`/`decode`, `serialize`/`deserialize`, `encrypt`/`decrypt`, `compress`/`decompress`, `marshal`/`unmarshal`, `pack`/`unpack`, `format`/`parse`, `push`/`pop`) or both functions carry the same `@Discoverable(group:)`. **Medium** on signature inversion alone. **Low** on a name or group match without inversion.
 - `@Discoverable(group: "serialization")` is a marker peer macro that emits nothing; it exists to be read here.
 
 The default floor is High, so Medium and Low suggestions appear only with `--advisory-min`. Adding a curated name pair requires a maintainer commit.
