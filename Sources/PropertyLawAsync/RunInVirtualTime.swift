@@ -31,6 +31,11 @@ import PropertyLawKit
 /// quiescence, earliest deadline first and equal deadlines in the order they
 /// went to sleep. `trace` records the order the jobs ran in.
 ///
+/// **Context.** The body runs in a task of its own, created by the calling one.
+/// So it has the caller's task-local values, `Test.current` among them, and an
+/// expectation that fails inside counts against the right test. Its priority is
+/// always `.medium`, as the order of jobs depends on it.
+///
 /// **Hops.** Every job runs under the scheduler's own executor identity, so a
 /// hop back to the generic executor after an `await` pauses the task. Under
 /// ``ThreadingModel/splitAtHops`` the rest joins the queue as a new job: a
@@ -41,7 +46,8 @@ import PropertyLawKit
 /// **Contract.** Every job of the run must be created or resumed from inside
 /// the run. A real `Task.sleep`, `MainActor`, an actor on a custom executor,
 /// real I/O and callbacks from other threads take work out of the scheduler,
-/// and `Task.yield()` inside an actor usually does. When that work shows
+/// and `Task.yield()` usually does once its task has called an actor, also in a
+/// plain function, until the task next waits for something. When that work shows
 /// itself, the run ends with ``VirtualTimeError/escaped(at:evidence:)``,
 /// whatever the body returned, because virtual time may have moved while the
 /// work was away. ``EscapeEvidence/Kind`` lists the signs. A task sent to
@@ -96,41 +102,59 @@ import PropertyLawKit
 ///   ``VirtualTimeError/horizonExceeded(horizon:nextDeadline:)`` instead of
 ///   advancing, so a pipeline that never settles is reported rather than
 ///   simulated forever.
+/// - Parameter onlyTasksHop: under `.singleThreaded`, makes an order the same
+///   whatever else the process does (``VirtualTimeScheduler/divert(_:)``).
 /// - Parameter graceWindow: how long the run waits, in real time, for work
 ///   from outside before it calls itself deadlocked, and for the tasks its body
 ///   left behind.
-/// - Parameter report: told whether the body left a task unfinished.
+/// - Parameter cancellation: ends the run with `CancellationError` once it is
+///   asked for. Without one, the run takes no notice when the calling task is
+///   cancelled. The laws rely on that: a check that was cancelled would otherwise
+///   report a law as broken.
+/// - Parameter report: told whether the body left a task unfinished, when the
+///   run is being ended by force, and whether the body tried to start another
+///   run. With one, the tasks asleep on the clock at the end are cancelled, and
+///   not only woken.
+/// - Parameter hook: a test's own, to try what happens when it is taken.
 func runInVirtualTime<Value: Sendable>(
     horizon: Duration? = nil,
     order: JobOrder = .fifo,
     threading: ThreadingModel = .splitAtHops,
+    onlyTasksHop: Bool = false,
     stepLimit: Int = StepBudget.defaultDriveLimit,
     graceWindow: Duration = VirtualTimeScheduler.defaultGraceWindow,
+    cancellation: RunCancellation? = nil,
     trace: ScheduleTrace? = nil,
     report: RunReport? = nil,
+    hook: GlobalEnqueueHook = .shared,
     _ body: @escaping @Sendable (VirtualClock) async throws -> Value
 ) async throws -> Value {
     // From inside a run, the outer body would be resumed from the inner
     // run's thread, escape the outer scheduler, and leave it reporting a
     // deadlock that is not one. Refused instead.
-    guard VirtualTimeScheduler.current == nil else { throw VirtualTimeError.nestedRun }
+    if let outer = VirtualTimeScheduler.current {
+        outer.noteNestedRun()
+        throw VirtualTimeError.nestedRun
+    }
     RunOrderLog.current?.record(order, threading)
-    let leftoverAllowance = LeftoverAllowance.current
+    let scheduler = VirtualTimeScheduler(
+        order: order,
+        threading: threading,
+        onlyTasksHop: onlyTasksHop,
+        stepLimit: stepLimit,
+        graceWindow: graceWindow,
+        leftoverAllowance: LeftoverAllowance.current,
+        cancellation: cancellation,
+        trace: trace,
+        report: report
+    )
+    let started = try scheduler.begin(hook: hook, body)
     return try await withCheckedThrowingContinuation { continuation in
         // A thread of its own rather than a cooperative one: the run loop
         // blocks for the whole run, and a blocked pool thread is one the rest
         // of the process cannot use.
         let thread = Thread {
-            let scheduler = VirtualTimeScheduler(
-                order: order,
-                threading: threading,
-                stepLimit: stepLimit,
-                graceWindow: graceWindow,
-                leftoverAllowance: leftoverAllowance,
-                trace: trace,
-                report: report
-            )
-            continuation.resume(with: scheduler.run(horizon: horizon, body))
+            continuation.resume(with: scheduler.finish(started, horizon: horizon))
         }
         thread.start()
     }

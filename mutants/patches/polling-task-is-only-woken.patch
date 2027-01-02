@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/VirtualClock.swift b/Sources/PropertyLawAsync/VirtualClock.swift
+index 2138135..5ff98d8 100644
+--- a/Sources/PropertyLawAsync/VirtualClock.swift
++++ b/Sources/PropertyLawAsync/VirtualClock.swift
+@@ -169,7 +169,6 @@ final class VirtualTimeline: @unchecked Sendable {
+         lock.lock()
+         cancelledTasks.insert(id)
+         lock.unlock()
+-        withUnsafeCurrentTask { $0?.cancel() }
+     }
+ 
+     /// Whether the running task was cancelled by ``cancelRunningTaskIfEnding()``.

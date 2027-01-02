@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderFailure.swift b/Sources/PropertyLawAsync/JobOrderFailure.swift
+index f15e377..faeb7c9 100644
+--- a/Sources/PropertyLawAsync/JobOrderFailure.swift
++++ b/Sources/PropertyLawAsync/JobOrderFailure.swift
+@@ -36,7 +36,7 @@ struct JobOrderFailure: Error, CustomStringConvertible {
+             let scheduling = SchedulingStrategy.seeded.identifier ?? ""
+             lines.append(
+                 "  Replay with seed: \(seed) (scheduling: \(scheduling); threading: \(threading)"
+-                    + ViolationFormatter.hashingNote(deterministicHashing: deterministicHashing) + ")"
++                    + ViolationFormatter.hashingNote(deterministicHashing: true) + ")"
+             )
+         }
+         lines.append("  To run only this order: \(call) { ... }")

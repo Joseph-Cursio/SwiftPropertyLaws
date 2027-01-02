@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..b916980 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -30,7 +30,6 @@ struct JobOrderRuns {
+     }
+ 
+     private func tryOrder(_ order: JobOrder, passedBefore: Int) async throws {
+-        try Task.checkCancellation()
+         let report = RunReport()
+         let issues = IssueWatch(during: report)
+         let result = await issues.watch { await run(order, report) }

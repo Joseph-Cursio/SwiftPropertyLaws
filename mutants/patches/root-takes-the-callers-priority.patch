@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler+Start.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler+Start.swift
+index 2a13304..11af8f9 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler+Start.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler+Start.swift
+@@ -30,7 +30,7 @@ extension VirtualTimeScheduler {
+         let token = RunToken(of: self)
+         unfinished = token
+         return RunMembership.$token.withValue(token) {
+-            Task(priority: .medium) {
++            Task {
+                 let result: Result<Value, Error>
+                 do {
+                     result = .success(try await body(clock))

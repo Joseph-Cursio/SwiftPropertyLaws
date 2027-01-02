@@ -14,6 +14,7 @@ enum LawSteps {
         try defineLawSteps(in: &registry)
         try defineKitDefinedSteps(in: &registry)
         try defineAsyncSteps(in: &registry)
+        try defineOwnTestSteps(in: &registry)
         return registry
     }
 

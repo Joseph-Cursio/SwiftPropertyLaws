@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..92b60bf 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -20,7 +20,7 @@ struct JobOrderRuns {
+             // Counted, not listed: a list of a million seeds takes longer to
+             // make than the first run.
+             for index in 0 ..< seeds {
+-                try await tryOrder(.seeded(UInt64(index) + 1), passedBefore: index + 1)
++                try await tryOrder(.seeded(UInt64(index)), passedBefore: index + 1)
+             }
+         }
+     }

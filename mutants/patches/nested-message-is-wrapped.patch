@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..e92c9f7 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -79,7 +79,6 @@ struct JobOrderRuns {
+         _ issue: String?,
+         _ report: RunReport
+     ) throws -> JobOrderFailure.Cause? {
+-        if report.refusedANestedRun { return .run(.nestedRun) }
+         switch result {
+         case .failure(let error as VirtualTimeError):
+             return .run(error)

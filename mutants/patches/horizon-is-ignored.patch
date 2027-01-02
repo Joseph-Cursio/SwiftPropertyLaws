@@ -1,10 +1,10 @@
 diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-index 64b60af..cb55bb3 100644
+index dcfd568..69a19a6 100644
 --- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
 +++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-@@ -299,7 +299,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
-             let cameBack = evidence.appears(within: graceWindow)
-             return cameBack ? nil : .deadlock(stuckAt: timeline.now.offset, waited: graceWindow)
+@@ -280,7 +280,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+             let goesOn = evidence.appears(within: graceWindow) { isCancelled }
+             return goesOn ? nil : .deadlock(stuckAt: timeline.now.offset, waited: graceWindow)
          }
 -        if let horizon, next.offset > horizon {
 +        if let horizon, next.offset > horizon, false {

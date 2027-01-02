@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..ec062f9 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -52,7 +52,6 @@ struct JobOrderRuns {
+             try await withTaskCancellationHandler {
+                 try await runInVirtualTime(
+                     order: order,
+-                    threading: threading,
+                     onlyTasksHop: true,
+                     cancellation: cancellation,
+                     report: report,

@@ -4,6 +4,8 @@
 /// `checkTimedAsyncSequencePropertyLaws` and `checkAsyncLifetimePropertyLaws`.
 /// Every other law ignores it, draws exactly what it draws under ``fifo``, and
 /// records the same environment fingerprint and failure text as under ``fifo``.
+/// For a test of your own, `withJobOrders` tries the default order and then
+/// seeded ones.
 ///
 /// Under ``seeded`` each trial draws one schedule seed from the run's generator,
 /// right after its input, and that seed picks among the runnable jobs. So

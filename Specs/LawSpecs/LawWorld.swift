@@ -10,6 +10,9 @@ final class LawWorld {
     /// For the async laws.
     let asyncLaws = AsyncWorld()
 
+    /// For `withJobOrders`.
+    let ownTests = OwnTestWorld()
+
     // What only one group of features needs.
     let checks = CheckWorld()
     let advisory = AdvisoryWorld()

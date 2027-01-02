@@ -4297,6 +4297,302 @@
       "expected": "killed",
       "test": "waitingOnAfterAnEscapeHasAnAllowance",
       "label": "Each run of a failing check waits the whole window for a parked task, though the escape is known."
+    },
+    {
+      "id": "root-takes-the-callers-priority",
+      "patch": "patches/root-takes-the-callers-priority.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "theOrderDoesNotDependOnTheCallersPriority",
+      "label": "The run's root task has the priority of the task that called, so a stored seed replays another order."
+    },
+    {
+      "id": "root-starts-on-the-runs-thread",
+      "patch": "patches/root-starts-on-the-runs-thread.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "theBodyAndItsTasksSeeTheCallersValues",
+      "label": "The body doesn't see the caller's task-local values, so an expectation that fails belongs to no test."
+    },
+    {
+      "id": "laws-obey-cancellation",
+      "patch": "patches/laws-obey-cancellation.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aLawCheckThatIsCancelledKeepsItsVerdict",
+      "label": "A law check that is cancelled reports laws as broken that hold."
+    },
+    {
+      "id": "cancelled-run-goes-on",
+      "patch": "patches/cancelled-run-goes-on.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aLoopThatYieldsIsStopped",
+      "label": "A cancelled test whose tasks never stop goes on to the step limit."
+    },
+    {
+      "id": "cancelled-run-waits-on",
+      "patch": "patches/cancelled-run-waits-on.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aBodyThatIsStuckIsStopped",
+      "label": "A cancelled test that is stuck waits out the whole window."
+    },
+    {
+      "id": "stopped-body-is-not-wound-up",
+      "patch": "patches/stopped-body-is-not-wound-up.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "whatABodyRecordsAsItIsStoppedIsNotTheReason",
+      "label": "What a stuck body records as it is cancelled fails the test too."
+    },
+    {
+      "id": "woken-sleeper-is-not-wound-up",
+      "patch": "patches/woken-sleeper-is-not-wound-up.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTimeoutWokenAtTheEndFailsNothing",
+      "label": "A timeout that is woken early at the end of a correct test fails it."
+    },
+    {
+      "id": "matcher-keeps-the-issues",
+      "patch": "patches/matcher-keeps-the-issues.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "whatIsRecordedStillCountsAgainstTheTest",
+      "label": "An expectation that fails in the body is turned into a known issue."
+    },
+    {
+      "id": "warnings-stop-the-orders",
+      "patch": "patches/warnings-stop-the-orders.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aWarningFailsNothing",
+      "label": "A warning fails the order in which it is recorded."
+    },
+    {
+      "id": "winding-up-is-not-excused",
+      "patch": "patches/winding-up-is-not-excused.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTimeoutWokenAtTheEndFailsNothing",
+      "label": "What a task records after it was woken early counts as a failure."
+    },
+    {
+      "id": "winding-up-starts-as-the-body-returns",
+      "patch": "patches/winding-up-starts-as-the-body-returns.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "anExpectationInATaskNobodyWaitsForCounts",
+      "label": "An expectation that fails in a task that nobody waits for is excused."
+    },
+    {
+      "id": "orders-go-on-after-a-failure",
+      "patch": "patches/orders-go-on-after-a-failure.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "itStopsAtTheFirstOrderThatFails",
+      "label": "The orders after the first that fails are tried as well."
+    },
+    {
+      "id": "default-order-is-skipped",
+      "patch": "patches/default-order-is-skipped.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "itTriesTheDefaultOrderAndThenEachSeed",
+      "label": "Only the seeded orders are tried."
+    },
+    {
+      "id": "seeds-start-at-zero",
+      "patch": "patches/seeds-start-at-zero.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "itTriesTheDefaultOrderAndThenEachSeed",
+      "label": "The seeds are 0 to one less than the number asked for."
+    },
+    {
+      "id": "negative-number-of-seeds-traps",
+      "patch": "patches/negative-number-of-seeds-traps.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aNegativeNumberOfSeedsIsRefused",
+      "label": "A negative number of seeds stops the whole test process."
+    },
+    {
+      "id": "replay-runs-the-default-order",
+      "patch": "patches/replay-runs-the-default-order.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aReplayTriesItsSeedAlone",
+      "label": "A replay doesn't use the seed."
+    },
+    {
+      "id": "orders-forget-the-threading-model",
+      "patch": "patches/orders-forget-the-threading-model.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aReplayTriesItsSeedAlone",
+      "label": "Every order runs with hops as scheduling points, whatever was asked for."
+    },
+    {
+      "id": "orders-share-no-allowance",
+      "patch": "patches/orders-share-no-allowance.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTaskThatIsMeantToWaitPasses",
+      "label": "Each order waits 100 ms for a task that is meant to stay."
+    },
+    {
+      "id": "unfinished-task-passes",
+      "patch": "patches/unfinished-task-passes.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTaskLeftWaitingFails",
+      "label": "A task that nothing will ever wake goes unnoticed if the body doesn't wait for it."
+    },
+    {
+      "id": "unfinished-task-is-always-refused",
+      "patch": "patches/unfinished-task-is-always-refused.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTaskThatIsMeantToWaitPasses",
+      "label": "A task that is meant to stay fails the test all the same."
+    },
+    {
+      "id": "cancelled-task-tries-an-order",
+      "patch": "patches/cancelled-task-tries-an-order.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aCancelledTaskTriesNoOrder",
+      "label": "The body starts in a task that was cancelled before."
+    },
+    {
+      "id": "cancellation-reads-as-a-failure",
+      "patch": "patches/cancellation-reads-as-a-failure.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "noOrderFollowsTheOneThatIsCancelled",
+      "label": "A cancelled test says that an order broke it."
+    },
+    {
+      "id": "nested-message-is-wrapped",
+      "patch": "patches/nested-message-is-wrapped.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aCallInsideAnotherIsRefusedInItsOwnWords",
+      "label": "The message about a call inside another is buried in one about an order."
+    },
+    {
+      "id": "error-after-an-expectation-is-lost",
+      "patch": "patches/error-after-an-expectation-is-lost.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "anErrorAfterAnExpectationThatFailed",
+      "label": "An error that the body throws after an expectation failed is not shown."
+    },
+    {
+      "id": "failed-requirement-is-told-twice",
+      "patch": "patches/failed-requirement-is-told-twice.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aRequirementThatFails",
+      "label": "The message names the error that #require throws besides the expectation."
+    },
+    {
+      "id": "issue-hides-the-escape",
+      "patch": "patches/issue-hides-the-escape.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "workThatLeavesCannotBeJudged",
+      "label": "A test whose work left the simulation reads as a failure of the code."
+    },
+    {
+      "id": "escape-reads-as-a-failure",
+      "patch": "patches/escape-reads-as-a-failure.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTestThatLeftTheSimulation",
+      "label": "The message of an escape says that the test fails in this order."
+    },
+    {
+      "id": "actors-job-counts-as-a-hop",
+      "patch": "patches/actors-job-counts-as-a-hop.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aSeedIsOneOrderWhateverTheMemoryIsUsedFor",
+      "label": "One seed can be two orders with .singleThreaded, by what memory other threads use."
+    },
+    {
+      "id": "call-forgets-the-threading-model",
+      "patch": "patches/call-forgets-the-threading-model.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aSeededOrderWithOneThreadAndFixedHashing",
+      "label": "The call in the message runs another order, as it leaves out the threading model."
+    },
+    {
+      "id": "call-forgets-the-unfinished-tasks",
+      "patch": "patches/call-forgets-the-unfinished-tasks.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aSeededOrderWithOneThreadAndFixedHashing",
+      "label": "The call in the message fails for a task that is meant to stay."
+    },
+    {
+      "id": "message-forgets-the-hashing",
+      "patch": "patches/message-forgets-the-hashing.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aSeededOrder",
+      "label": "The message doesn't say that a replay may differ with random hashing."
+    },
+    {
+      "id": "replay-forgets-the-unfinished-tasks",
+      "patch": "patches/replay-forgets-the-unfinished-tasks.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aReplayAllowsSuchATaskToo",
+      "label": "A replay fails for a task that is meant to stay, whatever it was told."
+    },
+    {
+      "id": "skip-reads-as-a-failure",
+      "patch": "patches/skip-reads-as-a-failure.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "testASkipInTheBodyArrivesUnchanged",
+      "label": "A test that skips itself in the body fails."
+    },
+    {
+      "id": "polling-task-is-only-woken",
+      "patch": "patches/polling-task-is-only-woken.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aLoopOnTheClockThatEndsWhenCancelledDoesNotCount",
+      "label": "A loop that polls until it is cancelled fails a correct test."
+    },
+    {
+      "id": "laws-sleepers-are-cancelled",
+      "patch": "patches/laws-sleepers-are-cancelled.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "withoutAReportATaskIsWokenAndNotCancelled",
+      "label": "A law check cancels the tasks that are asleep at the end, where it only woke them."
+    },
+    {
+      "id": "shared-actor-names-a-seed",
+      "patch": "patches/shared-actor-names-a-seed.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTestThatSharesAnActorWithAnother",
+      "label": "The message about an actor shared with another test gives a seed, which passes when that test runs alone."
+    },
+    {
+      "id": "shared-actor-gets-the-usual-advice",
+      "patch": "patches/shared-actor-gets-the-usual-advice.patch",
+      "shape": "own-tests",
+      "expected": "killed",
+      "test": "aTestThatSharesAnActorWithAnother",
+      "label": "The message about an actor shared with another test says to use a stand-in."
     }
   ]
 }

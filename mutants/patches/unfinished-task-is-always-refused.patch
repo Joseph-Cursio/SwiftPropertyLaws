@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..2440f90 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -93,7 +93,7 @@ struct JobOrderRuns {
+ 
+         case .success:
+             if let issue { return .recorded(issue, andThrown: nil) }
+-            return report.leftATaskUnfinished && !allowsUnfinishedTasks ? .unfinishedTask : nil
++            return report.leftATaskUnfinished ? .unfinishedTask : nil
+         }
+     }
+ 

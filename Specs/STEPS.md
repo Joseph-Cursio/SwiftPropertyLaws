@@ -302,6 +302,33 @@ A scenario about async laws has one operator and one kind of source. A second of
 | `Then the replay fails at the same trial, with the same counterexample` | The same laws failed, each after as many trials and with the same counterexample. | `CheckResult.trials` and `counterexample`. |
 | `Then the replay is refused, because it runs in another environment` | It ran no trial. | It threw `ReplayEnvironmentMismatch`. |
 
+## Your own async tests
+
+A scenario about `withJobOrders` has one test body. A second fails the step.
+
+### Given
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given the test body:` and a doc string | One function that takes the simulated clock, as the closure that you pass to `withJobOrders` does, and the types it uses. The code must be, word for word, what `Fixtures/KitFixtures+OwnTests.swift` compiles. | The `OwnTestFixture` of that name. |
+| `Given the option allowsUnfinishedTasks is on` | A task that the body leaves waiting doesn't fail the test. | `allowsUnfinishedTasks: true`. |
+
+### When
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `When the test runs in the default order` | Once, in the order in which its tasks became ready. A body whose work leaves the simulation and comes back at once is run again while the message says that it got stuck, for a minute at most, as on a busy machine the way back can take longer than the 100 ms a run waits. | `withJobOrders(seeds: 0)`. |
+| `When the test runs in the default order and {int} seeded ones` | The same, and then once for each seed from 1 to that number, up to the first that fails. | `withJobOrders(seeds:)`. |
+| `When the seed in the message runs alone` | The order that the last message names, and no other. A message without a seed fails the step. | `withJobOrders(replaying:)`. |
+
+### Then
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Then the test passes` | The last run threw nothing, and no expectation in the body failed. | `withJobOrders` returned. It throws for an expectation that failed, too. |
+| `Then the test fails with a message that mentions {string}` | The error that the last run threw holds these words. | The description of the error. |
+| `Then it took less than {int} seconds` | Real time, for the last run. | `ContinuousClock`. |
+
 ## Tags
 
 | Tag | Means |

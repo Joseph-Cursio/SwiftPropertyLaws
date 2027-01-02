@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..b4a27bf 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -86,7 +86,6 @@ struct JobOrderRuns {
+ 
+         case .failure(let error):
+             guard let issue else {
+-                if Self.skipsTheTest(error) { throw error }
+                 return .thrown(error)
+             }
+             return .recorded(issue, andThrown: error is ExpectationFailedError ? nil : error)

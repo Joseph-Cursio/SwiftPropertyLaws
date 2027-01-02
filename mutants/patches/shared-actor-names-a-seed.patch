@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderFailure.swift b/Sources/PropertyLawAsync/JobOrderFailure.swift
+index f15e377..27eca71 100644
+--- a/Sources/PropertyLawAsync/JobOrderFailure.swift
++++ b/Sources/PropertyLawAsync/JobOrderFailure.swift
+@@ -31,7 +31,6 @@ struct JobOrderFailure: Error, CustomStringConvertible {
+         if case .run(let error) = cause, let message = Self.whyNothingRan(error) { return message }
+         var lines = [headline, "  " + reason]
+         // The other test's timing decides, so the order alone shows nothing.
+-        if case .run(.escaped(_, evidence: .sharedWithAnotherRun)) = cause { return lines.joined(separator: "\n") }
+         if case .seeded(let seed) = order {
+             let scheduling = SchedulingStrategy.seeded.identifier ?? ""
+             lines.append(

@@ -1,12 +1,14 @@
 diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-index 605e16e..61b10e2 100644
+index dcfd568..8574afa 100644
 --- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
 +++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-@@ -84,7 +84,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
-     /// that reaches the global hook as the task itself: it runs next.
+@@ -97,9 +97,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     /// for `.singleThreaded` replays.
      func divert(_ job: UnownedJob) {
          noteRunningTask(enqueueing: job)
--        guard hopsAreFree, hoppedBack == nil, unsafeBitCast(job, to: UInt.self) == runningJob else {
+-        guard hopsAreFree, hoppedBack == nil, unsafeBitCast(job, to: UInt.self) == runningJob,
+-              !onlyTasksHop || TaskIdentity.id(of: job) != nil
+-        else {
 +        guard hopsAreFree, hoppedBack == nil, runningJob != nil else {
              schedule(job)
              return

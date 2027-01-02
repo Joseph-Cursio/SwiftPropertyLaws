@@ -1,12 +1,12 @@
 diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-index 64b60af..a11c46e 100644
+index dcfd568..acc1311 100644
 --- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
 +++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-@@ -281,7 +281,6 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+@@ -262,7 +262,6 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
      private func runLeftovers(_ timeline: VirtualTimeline) -> Bool {
          guard unfinished != nil, steps.left(for: .leftovers) > 0 else { return false }
          _ = drainAndSettle(timeline, .leftovers)
--        timeline.cancelAll()
+-        _ = wakeSleepers(timeline)
          return true
      }
  

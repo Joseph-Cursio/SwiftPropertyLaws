@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..3afedae 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -14,7 +14,6 @@ struct JobOrderRuns {
+     /// for tasks left behind: with tasks that are meant to stay, each run would
+     /// otherwise wait out the whole grace window.
+     func tryOrders(seeds: Int) async throws {
+-        guard seeds >= 0 else { throw NegativeSeedCount(seeds: seeds) }
+         try await LeftoverAllowance.$current.withValue(LeftoverAllowance()) {
+             try await tryOrder(.fifo, passedBefore: 0)
+             // Counted, not listed: a list of a million seeds takes longer to

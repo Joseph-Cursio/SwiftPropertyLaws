@@ -76,6 +76,35 @@ Not covered: a property inside `#if`, a struct that a macro rewrites, a list of 
 
 Tests: `InitialValueTypeTests`, `UntypedPropertyTests`, `EndToEndUntyped.swift` (compiling it is the proof), and scenarios in `generators.feature` and `no_generator.feature`. Thirty-two new mutants in an `untyped-properties` shape and one regenerated, all killed.
 
+**`withJobOrders` runs a test of your own in many job orders (2027-01-02, issue #246, unreleased).** Until now only the laws could use the virtual-time scheduler. `withJobOrders(seeds:threading:allowsUnfinishedTasks:_:)` runs the body in the default order and then once for each seed from 1, stops at the first order that fails, and throws an error that says how to run that one alone. `withJobOrders(replaying:)` does so. These two functions are all that is public. **The release notes must say that an operator under a law now sees the caller's task-local values, `Test.current` among them, so an expectation that fails inside one counts against the right test.**
+
+How it works:
+- **A run begins in the caller's task** (`VirtualTimeScheduler.begin`), which makes the root task there, and only then does the run get its thread (`finish`).
+- **`IssueWatch` sees what the body records** through the matcher of an intermittent `withKnownIssue`. A failed `#expect` throws nothing, so without it such a failure would lead to no seed.
+- **`JobOrderRuns`** decides what an order came to, and `JobOrderFailure` says it.
+
+What a later change must not undo:
+- **The root is made in the caller's task, and at `.medium`.** Made on the run's thread it sees none of the caller's task-local values, and a failed expectation belongs to no test. Without a priority it takes the caller's. An actor then takes up what waits for it in another order, and a stored seed replays another one. Called from a task with high or background priority, about 44 of 61 orders changed in a body whose tasks had different priorities.
+- **The laws ignore cancellation.** `runInVirtualTime` stops early only if it is given a `RunCancellation`, and only `withJobOrders` gives it one. Laws that stopped would report a correct operator as broken when a test's time limit ends.
+- **The matcher returns `false`,** so an issue stays what it was. It returns `true` only while the run winds up.
+- **Nothing counts that is recorded while a run winds up** (`RunReport.isWindingUp`), which starts just before the run wakes its sleepers or cancels its root. A correct timeout would otherwise fail. What a leftover task records before that still counts.
+- **All the orders share one `LeftoverAllowance`.** Otherwise a task that is meant to stay would cost 100 ms in each.
+- **A run that left the simulation is no verdict,** even if an expectation failed in it, and its message says so first.
+- **The laws' texts stay as they are** (`VirtualTimeError.description`), since reports quote them. `JobOrderFailure` has its own.
+- **`withJobOrders` takes only a task for a hop** (`onlyTasksHop`). Under `.singleThreaded` the scheduler knows a hop by the address of the running job. An actor's processing job is freed as it starts, so the next one can have its address, and that depends on what other threads allocate: up to 8% of the runs of one seed went another way while other checks ran at the same time. **The laws still have this bug.** To mend it there changes what a seed stored for `scheduling: .seeded` with `threading: .singleThreaded` replays if the code uses an actor, so it needs a new version in an identifier. The default, `.splitAtHops`, never had it.
+- **A task asleep on the clock at the end is cancelled, and not only woken** (`VirtualTimeline.cancelRunningTaskIfEnding`). `while !Task.isCancelled { try? await clock.sleep(…) }` otherwise goes back to sleep each time, and a correct test that polls fails. It happens only in a run with a `RunReport`, so the laws go on as they did.
+- **Such a task's next sleep waits for teardown's next round** instead of throwing at once. `while true { try? await clock.sleep(…) }` would otherwise never hand the thread back. A mutant that undoes this hangs, so there is none.
+- **An `XCTSkip` goes through as it is,** or XCTest counts it as a failure. It is known by its type's name, because the library doesn't link XCTest.
+- **A run that is refused inside another fails the outer test** (`RunReport.refusedANestedRun`), even if the body hides the error. A law check inside would otherwise say that all its laws are broken.
+
+**The limit that is easiest to miss: a call that the body makes itself, right after it has started a task, gets to its actor before that task in every order.** The README's own race then passes. The runtime puts the call in the actor's queue before the scheduler hears of it, and no hook comes earlier. A prototype let the seed raise the priority of some tasks by one (`swift_task_escalate`), so that an actor takes them first, and 16 of 201 orders then found the race. It is not in, because it changes `Task.currentPriority`, and may break an order that correct code relies on, which wasn't tried. The README says to start both sides as tasks.
+
+A cancelled run doesn't wait for work it left behind. `XCTExpectFailure` doesn't take a failure recorded on a run's thread unless the assertion is in its closure, and a failed `XCTAssert` reaches `IssueWatch` only with Swift 6.4 on Apple's platforms. XCTest puts a thrown error at the line that throws it, which is in `JobOrderRuns`.
+
+The limits of the entry below hold here as well. `MainActor` matters most: a test whose code goes there can't be judged. That rules out most view models, and every target that is isolated to it by default. The README section has the rest.
+
+Tests: `JobOrderRunsTests`, `ExactReplayTests`, `JobOrderFailureTests`, `OwnTestVerdictTests`, `OwnTestLimitsTests`, `IssueWatchTests`, `RunCancellationTests`, `CallerContextTests`, the new target `PropertyLawAsyncPublicTests`, which has only the public import, and nine scenarios in `own_tests.feature`. Thirty-seven mutants in a new `own-tests` shape and ten regenerated, all killed. 2,028 tests in all, and four XCTests.
+
 **A virtual-time run sees more of the work that leaves it, and blames itself for less (2027-01-01, issue #117, unreleased).** Work that the body started and left behind passed, a task that only went to `MainActor` wasn't seen, and an outside task newer than the run was taken for the run's own. Now a run that returns with tasks unfinished waits up to the grace window for them. One that comes back (`taskResumedFromOutside`) or ends elsewhere (`taskFinishedOutside`) makes the run an escape. A trip to `MainActor` is reported as it starts (`wentToMainActor`). Outside tasks are known by their first enqueue and not only by their age, and so are the tasks they start. Nothing public changed. **The release notes must say that an operator which leaves real work behind, or touches `MainActor` without waiting for it, now fails where it passed.**
 
 How it works:
@@ -600,7 +629,7 @@ The umbrella prototype's `docs/async-plan.md` (M2) has the probes and both revie
 - **The grace window is waited only on the deadlock path** and polls nothing but the evidence. A run that finishes or sleeps on the virtual clock pays nothing. (Since issue #117 a run that returns with tasks unfinished waits too, and one with none still pays nothing.)
 - **The escape tests never assume the cooperative pool or `DispatchQueue.global()` runs anything soon.** Before Swift 6.4, `swift test` runs every test target in one process. On CI's 3-core macos-15 runner, the other suites held every pool thread for about 12 s, and the first CI run failed 15 escape tests. Locally, Swift 6.4 runs each target in its own process, so it never showed. Every real-time wait is bounded by `patience` (60 s) and ends as soon as its condition holds. Outside work goes through the private serial `outsideQueue`, which gets a thread when the pool has none. Escape probes retry a deadlock until `patience` runs out. Tests that could pass without taking their path check that they took it (`resumedInTheRun`, `calling`). The stand-in for CI is a test that holds every pool thread for 15 s in the same process.
 
-The entry of 2027-01-01 has the limits that are left. Also, `Task.yield()` inside an actor usually escapes.
+The entry of 2027-01-01 has the limits that are left. Also, `Task.yield()` usually escapes once its task has come back from a call to an actor, in a plain function as well as inside the actor.
 
 Linux's Dispatch has no `DispatchSerialQueue`, so the tests' custom executor is written out (`QueueExecutor`). Escape probes go through `escapingVerdict`, which retries a deadlock until `patience` runs out. The trip back can outlast the window: under load (at a load average of 160, p99 40 ms and worst 98 ms), and for seconds while other tests hold the pool.
 

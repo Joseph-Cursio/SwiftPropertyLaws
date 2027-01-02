@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..f5c0404 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -16,7 +16,6 @@ struct JobOrderRuns {
+     func tryOrders(seeds: Int) async throws {
+         guard seeds >= 0 else { throw NegativeSeedCount(seeds: seeds) }
+         try await LeftoverAllowance.$current.withValue(LeftoverAllowance()) {
+-            try await tryOrder(.fifo, passedBefore: 0)
+             // Counted, not listed: a list of a million seeds takes longer to
+             // make than the first run.
+             for index in 0 ..< seeds {

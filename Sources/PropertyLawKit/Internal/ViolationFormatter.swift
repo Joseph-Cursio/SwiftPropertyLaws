@@ -8,7 +8,7 @@ import Foundation
 /// only when the per-law check populated them — preserving the §4.6 contract
 /// where `nil` means "this law/backend doesn't track" and `[]` /  empty
 /// counts mean "tracked but found none".
-internal enum ViolationFormatter {
+package enum ViolationFormatter {
     static func format(_ result: CheckResult) -> String {
         format(result, deterministicHashing: processHasDeterministicHashing)
     }
@@ -16,7 +16,7 @@ internal enum ViolationFormatter {
     /// Whether this process runs with `SWIFT_DETERMINISTIC_HASHING=1`. Read
     /// once: the standard library fixes its hashing seed at launch, so a
     /// later change to the variable would not change what a replay does.
-    static let processHasDeterministicHashing = hasDeterministicHashing(ProcessInfo.processInfo.environment)
+    package static let processHasDeterministicHashing = hasDeterministicHashing(ProcessInfo.processInfo.environment)
 
     /// Whether `environment` turns deterministic hashing on: only the exact
     /// value `"1"` does, as the standard library reads it.
@@ -72,11 +72,18 @@ internal enum ViolationFormatter {
             named.append("threading: \(threading)")
         }
         guard !named.isEmpty else { return line }
-        let hashingNote = scheduling == nil || deterministicHashing
+        let hashingNote = scheduling == nil ? "" : hashingNote(deterministicHashing: deterministicHashing)
+        return line + " (" + named.joined(separator: "; ") + hashingNote + ")"
+    }
+
+    /// What a seed that picks an order of jobs can't pin: the order in which a
+    /// `Dictionary` or `Set` is iterated. Empty where hashing is the same each
+    /// time. `PropertyLawAsync` ends its own replay line with it too.
+    package static func hashingNote(deterministicHashing: Bool) -> String {
+        deterministicHashing
             ? ""
             : "; SWIFT_DETERMINISTIC_HASHING is not set to 1, so a replay may differ "
                 + "if the code under test iterates a Dictionary or Set"
-        return line + " (" + named.joined(separator: "; ") + hashingNote + ")"
     }
 
     private static func headerLine(_ result: CheckResult) -> String {

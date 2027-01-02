@@ -1,11 +1,11 @@
 diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-index 91f9eb4..b753e5c 100644
+index dcfd568..8bd6804 100644
 --- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
 +++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
-@@ -182,7 +182,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+@@ -201,7 +201,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
          }
          trace?.markVerdict()
-         tearDown(root, timeline)
+         windUp(root, timeline)
 -        if case .escaped = failure {
 +        if case .escaped = failure, graceWindow < .zero {
              // The verdict stands. This gives the work that left the time to
