@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
+index 34fe25c..ef3d0b0 100644
+--- a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
++++ b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
+@@ -141,7 +141,7 @@ final class GlobalEnqueueHook: @unchecked Sendable {
+     /// Called with the lock held, by the first run. Leaves a hook that is
+     /// already there alone.
+     private func fillMainExecutorSlot() {
+-        guard let mainExecutorSlot, mainExecutorSlot.pointee == nil else { return }
++        guard let mainExecutorSlot else { return }
+         mainExecutorSlot.pointee = { original in
+             guard let run = VirtualTimeScheduler.current, run.isRunningItsOwnTask else { return original() }
+             // Once the task is on its way, its token can't be read.

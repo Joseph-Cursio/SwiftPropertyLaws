@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 64b60af..f7ffecf 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -265,7 +265,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+         let allowance = leftoverAllowance ?? LeftoverAllowance(graceWindow)
+         let giveUp = ContinuousClock.now + graceWindow
+         let looked = allowance.wait(.forASign, until: giveUp) { evidence.kind == nil && runLeftovers(timeline) }
+-        if leftATask, unfinished == nil {
++        if leftATask, unfinished == nil, false {
+             evidence.record(.taskFinishedOutside)
+         }
+         if evidence.kind == nil {

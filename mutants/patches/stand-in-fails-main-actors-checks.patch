@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/MainActorDoor.swift b/Sources/PropertyLawAsync/MainActorDoor.swift
+index ea3cd07..18a26c2 100644
+--- a/Sources/PropertyLawAsync/MainActorDoor.swift
++++ b/Sources/PropertyLawAsync/MainActorDoor.swift
+@@ -27,7 +27,7 @@ final class MainActorDoor: SerialExecutor {
+     /// such as the real one, which runs the jobs. The same check as the real
+     /// one makes. Not `MainActor.preconditionIsolated()`, which on a run's
+     /// thread could be given this one and ask again.
+-    func checkIsolated() {
++    func isNotAsked() {
+         dispatchPrecondition(condition: .onQueue(.main))
+     }
+ 

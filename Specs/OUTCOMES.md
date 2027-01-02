@@ -58,10 +58,10 @@ The most serious first, as judged from this page on 29 December 2026. The order 
 ## 3. I also find out when my code breaks a promise that no Swift protocol states, such as how it merges, copies or sorts
 
 - **Features:** [algebra](Features/laws/algebra.feature), [value_semantics](Features/laws/value_semantics.feature), [interaction_invariants](Features/laws/interaction_invariants.feature), [comparators](Features/kit/comparators.feature), [lifetime](Features/async/lifetime.feature) and [job_orders](Features/async/job_orders.feature).
-- **Mismatches:**
-  - An app's actions that carry a value, such as `select(Int)`, [can't be drawn from a generator](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/203), though the doc comments tell you to write one.
-  - An async operator that starts work on the real clock and leaves it running [can pass](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/117), though the release notes say that such work [is reported](../docs/releases/v4.14.0.md).
-- **Not met:** by default the async check runs an operator's tasks in one fixed order, so it can miss a bug that shows only in another. [`scheduling: .seeded`](Features/async/job_orders.feature) tries random orders and finds more of them, but the README doesn't mention that option.
+- **Mismatch:** an app's actions that carry a value, such as `select(Int)`, [can't be drawn from a generator](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/203), though the doc comments tell you to write one.
+- **Not met:**
+  - An async operator that starts work on the real clock and doesn't wait for it [passes](Features/async/virtual_time.feature) if that work takes more than 100 ms. To the check it looks the same as a task that waits for good.
+  - By default the async check runs an operator's tasks in one fixed order, so it can miss a bug that shows only in another. [`scheduling: .seeded`](Features/async/job_orders.feature) tries random orders and finds more of them, but the README doesn't mention that option.
 - **Gaps:**
   - catching a wrong inverse in a [`Group`](../README.md#what-it-covers), or a `Ring` whose two operations don't fit together;
   - the ready-made laws for [swift-async-algorithms' operators](../README.md#what-it-covers).

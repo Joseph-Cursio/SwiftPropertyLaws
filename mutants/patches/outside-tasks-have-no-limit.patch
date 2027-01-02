@@ -1,0 +1,14 @@
+diff --git a/Sources/PropertyLawAsync/OutsideTasks.swift b/Sources/PropertyLawAsync/OutsideTasks.swift
+index 59f9acd..4eb245c 100644
+--- a/Sources/PropertyLawAsync/OutsideTasks.swift
++++ b/Sources/PropertyLawAsync/OutsideTasks.swift
+@@ -20,9 +20,6 @@ struct OutsideTasks {
+     mutating func insert(_ id: UInt64) {
+         guard known.insert(id).inserted else { return }
+         order.append(id)
+-        if known.count > Self.limit {
+-            dropOldest()
+-        }
+     }
+ 
+     /// Forget tasks older than every live run, whose IDs already say that

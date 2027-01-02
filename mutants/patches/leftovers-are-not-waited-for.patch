@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 64b60af..426b0eb 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -279,7 +279,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+ 
+     /// Run what has come back, unless nothing is left to wait for.
+     private func runLeftovers(_ timeline: VirtualTimeline) -> Bool {
+-        guard unfinished != nil, steps.left(for: .leftovers) > 0 else { return false }
++        guard unfinished != nil, steps.left(for: .leftovers) < 0 else { return false }
+         _ = drainAndSettle(timeline, .leftovers)
+         timeline.cancelAll()
+         return true

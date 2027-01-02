@@ -506,6 +506,48 @@ Requires a clean working tree.
 | `suite-macro-does-not-warn-about-sendable` | macro-sendable | killed | `everyMacroWarnsAndWritesTheTest` |
 | `suite-macro-warns-twice-about-sendable` | macro-sendable | killed | `aClassWithoutAGeneratorIsWarnedAboutOnce` |
 | `documented-class-is-not-sendable` | macro-sendable | killed | `theExampleInTheDocsIsTheOneThatCompiles` |
+| `run-keeps-its-token-alive` | escapes | killed | `aRunWhoseTasksHaveFinishedDoesNotWait` |
+| `newer-outside-task-is-claimed` | escapes | killed | `anOutsideTaskNewerThanTheRunIsNotTheRuns` |
+| `ended-runs-tasks-are-not-remembered` | escapes | killed | `aRunsTasksAreOutsideOnesOnceItHasEnded` |
+| `run-without-a-root-loses-outside-tasks` | escapes | killed | `nothingIsForgottenWhileARunHasNoRootYet` |
+| `outside-tasks-have-no-limit` | escapes | killed | `theOldestTaskIsDroppedPastTheLimit` |
+| `outside-tasks-outlive-every-run` | escapes | killed | `tasksOlderThanEveryLiveRunAreForgotten` |
+| `outside-tasks-are-not-pruned` | escapes | killed | `tasksOlderThanEveryLiveRunAreForgotten` |
+| `leftovers-are-not-waited-for` | escapes | killed | `aTaskLeftBehindThatIsAwayIsAnEscape` |
+| `task-ending-elsewhere-goes-unnoticed` | escapes | killed | `aTaskTheRunNeverClaimedIsSeenToFinishElsewhere` |
+| `parked-task-counts-as-away` | escapes | killed | `aTaskLeftParkedIsNotAnEscapeAndIsReported` |
+| `run-forgets-its-tasks-before-it-waits` | escapes | killed | `aTaskLeftBehindThatIsAwayIsAnEscape` |
+| `escaped-run-does-not-wait-for-its-body` | escapes | killed | `anEscapedBodyFinishesInTheRun` |
+| `leftovers-sleeper-stays-parked` | escapes | killed | `aTaskThatComesBackFinishesBeforeTheRunReturns` |
+| `leftovers-are-traced` | escapes | killed | `workThatComesBackIsNotInTheTrace` |
+| `wait-for-leftovers-has-no-allowance` | escapes | killed | `theTrialsOfACheckShareOneAllowance` |
+| `allowance-is-never-used-up` | escapes | killed | `theTrialsOfACheckShareOneAllowance` |
+| `checks-set-no-allowance` | escapes | killed | `eachCheckSetsAnAllowance` |
+| `trip-to-main-actor-goes-unnoticed` | escapes | killed | `aTripToMainActorNeedsNoWindow` |
+| `hook-replaces-a-foreign-main-executor-hook` | escapes | killed | `aHookInTheMainExecutorsSlotIsLeftAlone` |
+| `hook-removes-a-foreign-main-executor-hook` | escapes | killed | `aHookThatReplacedTheMainExecutorsIsLeftInPlace` |
+| `main-executor-hook-removed-while-runs-remain` | escapes | killed | `theMainExecutorsSlotIsFilledWhileARunIsActive` |
+| `unfinished-task-is-not-in-the-report` | escapes | killed | `aTaskLeftParkedIsNotAnEscapeAndIsReported` |
+| `deadlock-names-the-default-window` | escapes | killed | `aDeadlockNamesTheWindowOfItsOwnRun` |
+| `teardown-excuses-nothing` | escapes | killed | `aSleeperWokenByTeardownMayLeave` |
+| `asking-for-main-actor-counts-as-going` | escapes | killed | `castingToAConformanceOfMainActorsIsNoTrip` |
+| `escape-uses-up-the-allowance` | escapes | killed | `aWaitThatFindsAnEscapeIsFree` |
+| `outside-tasks-child-is-claimed` | escapes | killed | `aTaskStartedByAnOutsideTaskIsNotTheRuns` |
+| `older-task-is-not-known-as-outside` | escapes | killed | `aTaskStartedByAnOutsideTaskIsNotTheRuns` |
+| `outside-tasks-grandchild-is-claimed` | escapes | killed | `aTaskStartedByAnOutsideTaskIsNotTheRuns` |
+| `own-task-stays-an-outside-one` | escapes | killed | `anOwnTaskFirstSeenComingBackIsAnEscape` |
+| `clock-does-not-show-whose-a-task-is` | escapes | killed | `anOwnTaskFirstSeenComingBackIsAnEscape` |
+| `own-task-resumed-by-an-outside-one-is-an-escape` | escapes | killed | `anOwnTaskResumedByAnOutsideOneIsStillTheRuns` |
+| `own-task-at-work-outside-goes-unnoticed` | escapes | killed | `anOwnTaskAtWorkOutsideTheRunIsAnEscape` |
+| `outside-task-is-given-the-stand-in` | escapes | killed | `anOutsideTaskIsGivenTheRealExecutor` |
+| `stand-in-fails-main-actors-checks` | escapes | killed | `anActorThatKeepsItPassesItsOwnChecks` |
+| `trip-is-blamed-on-the-run-of-the-thread` | escapes | killed | `aTaskOfAnEndedRunGoesBackToMainActor` |
+| `outside-tasks-start-on-main-actor-is-blamed` | escapes | killed | `anOutsideTaskUsesAnActorThatKeepsIt` |
+| `detached-tasks-start-on-main-actor-goes-unnoticed` | escapes | killed | `anOwnTaskThatUsesAnActorThatKeepsItIsAnEscape` |
+| `isolated-deinit-counts-as-a-trip` | escapes | killed | `anOperatorWhoseValuesHaveAnIsolatedDeinitPasses` |
+| `main-actor-does-not-show-whose-a-task-is` | escapes | killed | `anOwnTaskFirstSeenComingBackIsAnEscape` |
+| `another-live-runs-task-counts-as-the-runs` | escapes | killed | `aTaskStartedByAnotherLiveRunsTaskIsNotTheRuns` |
+| `waiting-on-after-an-escape-is-free` | escapes | killed | `waitingOnAfterAnEscapeHasAnAllowance` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -903,3 +945,12 @@ them lose a generator that compiles, which no build shows.
 (issue #247). Most of its mutants warn about a class whose test compiles, which stops a build
 with warnings as errors. The others say nothing about one whose test doesn't compile, or break
 an example in the docs.
+
+**`escapes` guards which work a virtual-time run reports as having left it** (issue #117).
+Some of its mutants miss an escape, and others blame a run for work that isn't its own or that
+teardown set off. `run-keeps-its-token-alive`, `wait-for-leftovers-has-no-allowance`,
+`allowance-is-never-used-up`, `checks-set-no-allowance` and `waiting-on-after-an-escape-is-free`
+change no verdict but make a check wait up to 100 ms in every trial. `outside-tasks-have-no-limit`,
+`outside-tasks-outlive-every-run` and `outside-tasks-are-not-pruned` only let a table grow.
+`stand-in-fails-main-actors-checks` stops the process. The rest touch
+someone else's hook, the trace, or what a run says beside its verdict.

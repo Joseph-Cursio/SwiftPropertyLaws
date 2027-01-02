@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 605e16e..db61e7b 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -337,7 +337,6 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+         if phase != .drive {
+             evidence.excuseTheRest()
+         }
+-        guard phase != .leftovers else { return }
+         let ordinal = id.map { tasks.ordinal(of: $0) }
+         trace?.record(ScheduleTrace.Step(pending: pick.pending, picked: pick.picked, task: ordinal))
+     }

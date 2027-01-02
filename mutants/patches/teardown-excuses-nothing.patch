@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/EscapeEvidence.swift b/Sources/PropertyLawAsync/EscapeEvidence.swift
+index 0f9c387..76ea876 100644
+--- a/Sources/PropertyLawAsync/EscapeEvidence.swift
++++ b/Sources/PropertyLawAsync/EscapeEvidence.swift
+@@ -63,7 +63,7 @@ final class EscapeEvidence: @unchecked Sendable {
+     /// Keep the first sign; later ones add nothing to the verdict.
+     func record(_ kind: Kind) {
+         lock.lock()
+-        if first == nil, !restIsExcused {
++        if first == nil {
+             first = kind
+         }
+         lock.unlock()

@@ -128,9 +128,13 @@ final class VirtualTimeline: @unchecked Sendable {
         return !woken.isEmpty
     }
 
-    /// Tell the owning run when its clock is used from a thread outside it.
+    /// Tell the owning run when its clock is used from a thread outside it, and
+    /// otherwise which task uses it.
     private func noteCallingThread() {
-        if let owner, VirtualTimeScheduler.current !== owner {
+        guard let owner else { return }
+        if VirtualTimeScheduler.current === owner {
+            owner.noteRunningTask()
+        } else {
             owner.noteEscape(.clockUsedFromOutside)
         }
     }

@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 91f9eb4..acef0bb 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -34,7 +34,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     private var steps: StepBudget
+     private var tasks = RunTasks()
+     /// `nil` once every task of the run has finished (``RunMembership``).
+-    private weak var unfinished: RunToken?
++    private var unfinished: RunToken?
+     /// Where the run records the order it ran its jobs in, if anyone asked.
+     private let trace: ScheduleTrace?
+     /// Where the run says what it left behind, if anyone asked.

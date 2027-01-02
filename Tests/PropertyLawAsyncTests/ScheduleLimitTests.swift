@@ -1,5 +1,4 @@
 import Foundation
-import PropertyBased
 @testable import PropertyLawAsync
 import PropertyLawKit
 import Testing
@@ -63,16 +62,16 @@ struct ScheduleLimitTests {
     /// the cause, not as the step limit it runs into.
     @Test func anEscapeBehindALivelockIsReportedAsTheEscape() async throws {
         let handedBack = Latch()
-        let ended = try await verdict(stepLimit: 1_000) { _ -> Int in
+        let slot = ContinuationSlot()
+        let ended = try await verdict(stepLimit: 1_000) { clock -> Int in
             Task {
-                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                    outsideQueue.async {
-                        continuation.resume()
-                        handedBack.set()
-                    }
-                }
+                await slot.park()
             }
-            await Task.yield()
+            await clock.settle()
+            outsideQueue.async {
+                slot.resume()
+                handedBack.set()
+            }
             let giveUp = ContinuousClock.now.advanced(by: patience)
             while !handedBack.isSet, ContinuousClock.now < giveUp {
                 restThisThread()
@@ -115,7 +114,7 @@ struct ScheduleLimitTests {
         }
         stop.set()
         let boundary = try #require(trace.verdictStep)
-        #expect(trace.steps.count - boundary == VirtualTimeScheduler.teardownStepLimit)
+        #expect(trace.steps.count - boundary == StepBudget.teardownLimit)
         #expect(trace.stepsBeforeVerdict.count == boundary)
     }
 

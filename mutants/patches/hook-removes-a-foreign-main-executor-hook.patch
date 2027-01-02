@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
+index dabe040..58c744a 100644
+--- a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
++++ b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
+@@ -119,7 +119,7 @@ final class GlobalEnqueueHook: @unchecked Sendable {
+             slot.pointee = nil
+         }
+         if activeRuns == 0, let mainExecutorSlot, let installed = installedMainExecutorBits {
+-            if Self.bits(of: mainExecutorSlot) == installed {
++            if Self.bits(of: mainExecutorSlot) != 0 || installed == 0 {
+                 mainExecutorSlot.pointee = nil
+             }
+             installedMainExecutorBits = nil

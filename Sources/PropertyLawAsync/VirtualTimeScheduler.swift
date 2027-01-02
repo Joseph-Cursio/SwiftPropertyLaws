@@ -1,23 +1,4 @@
-import Foundation
 import PropertyLawKit
-
-/// The body's result, set once from inside the run.
-private final class RunOutcome<Value: Sendable>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: Result<Value, Error>?
-
-    var result: Result<Value, Error>? {
-        lock.lock()
-        defer { lock.unlock() }
-        return stored
-    }
-
-    func record(_ result: Result<Value, Error>) {
-        lock.lock()
-        stored = result
-        lock.unlock()
-    }
-}
 
 /// The single-threaded executor behind ``runInVirtualTime(horizon:_:)``.
 ///
@@ -36,44 +17,27 @@ private final class RunOutcome<Value: Sendable>: @unchecked Sendable {
 /// Not the generic identity: from there `Task.yield()` escapes the hook (PRD,
 /// "Hops as scheduling points").
 final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
-    /// How long a run that looks deadlocked waits for work from outside before
-    /// it says so. Escaped work that takes longer to come back is not seen.
-    static let graceWindow: Duration = .milliseconds(100)
-
-    /// How many jobs a run may run in all before its verdict, counted across
-    /// every drain, so a run that settles in a loop is caught as well as one
-    /// whose queue never empties. The most any lifetime-law trial over the real
-    /// swift-async-algorithms operators has taken is 198, and this package's
-    /// own tests stay under about 20,000.
-    static let defaultStepLimit = 1_000_000
-    /// How many jobs teardown may run, all rounds together. The verdict is
-    /// decided before teardown, so this only bounds the clean-up: a livelock
-    /// that outlives the verdict is abandoned, not run forever.
-    static let teardownStepLimit = 10_000
-    /// How many jobs the run's last drain may run, apart from teardown's, so a
-    /// job handed back before the registry forgot the run still runs after a
-    /// teardown that used up its own allowance.
-    static let finalDrainStepLimit = 1_000
+    /// How long a run waits in real time for work from outside: before it says
+    /// that it is deadlocked, and, once its body has returned, for the tasks
+    /// the body left behind. Work that takes longer to come back is not seen.
+    static let defaultGraceWindow: Duration = .milliseconds(100)
 
     private let queue: JobQueue<UnownedJob>
     private let stepLimit: Int
-    /// What each phase may still run: the drive loop, teardown, the last drain.
-    private var driveSteps: Int
-    private var teardownSteps = VirtualTimeScheduler.teardownStepLimit
-    private var finalSteps = VirtualTimeScheduler.finalDrainStepLimit
+    private let graceWindow: Duration
+    /// What the runs of one check may wait for tasks left behind, if this run
+    /// belongs to one.
+    private let leftoverAllowance: LeftoverAllowance?
     private let evidence = EscapeEvidence()
     // Touched only on the run's own thread.
-    /// The root task's ID. Task IDs only grow, so a task with a smaller one
-    /// was created before the run and is not the run's.
-    private var rootID: UInt64?
-    /// Every task whose jobs this run has run, so each is claimed once.
-    private var seenIDs: Set<UInt64> = []
-    /// The tasks this run claimed in ``RunRegistry``, to forget at the end.
-    private var ownedIDs: Set<UInt64> = []
+    private var steps: StepBudget
+    private var tasks = RunTasks()
+    /// `nil` once every task of the run has finished (``RunMembership``).
+    private weak var unfinished: RunToken?
     /// Where the run records the order it ran its jobs in, if anyone asked.
     private let trace: ScheduleTrace?
-    /// Each task's ordinal within the run, in first-seen order, for the trace.
-    private var ordinals: [UInt64: Int] = [:]
+    /// Where the run says what it left behind, if anyone asked.
+    private let report: RunReport?
     /// ``ThreadingModel/singleThreaded``. The two below are touched only on
     /// the run's thread: the job running now, and the task that hopped out of it.
     private let hopsAreFree: Bool
@@ -83,37 +47,30 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
     init(
         order: JobOrder = .fifo,
         threading: ThreadingModel = .splitAtHops,
-        stepLimit: Int = VirtualTimeScheduler.defaultStepLimit,
-        trace: ScheduleTrace? = nil
+        stepLimit: Int = StepBudget.defaultDriveLimit,
+        graceWindow: Duration = VirtualTimeScheduler.defaultGraceWindow,
+        leftoverAllowance: LeftoverAllowance? = nil,
+        trace: ScheduleTrace? = nil,
+        report: RunReport? = nil
     ) {
         queue = JobQueue(order: order)
         hopsAreFree = threading == .singleThreaded
         self.stepLimit = stepLimit
-        driveSteps = stepLimit
+        steps = StepBudget(drive: stepLimit)
+        self.graceWindow = graceWindow
+        self.leftoverAllowance = leftoverAllowance
         self.trace = trace
+        self.report = report
     }
-
-    /// The scheduler that owns the calling thread, if any. Read by the
-    /// enqueue hook on every global enqueue in the process.
-    static var current: VirtualTimeScheduler? {
-        pthread_getspecific(threadKey).map {
-            Unmanaged<VirtualTimeScheduler>.fromOpaque($0).takeUnretainedValue()
-        }
-    }
-
-    private static let threadKey: pthread_key_t = {
-        var key = pthread_key_t()
-        pthread_key_create(&key, nil)
-        return key
-    }()
 
     /// A job for this executor. From a thread outside the run, it is work
     /// coming back from wherever it escaped to.
     func enqueue(_ job: consuming ExecutorJob) {
+        let unowned = UnownedJob(job)
         if Self.current !== self {
             evidence.record(.taskResumedFromOutside)
         }
-        schedule(UnownedJob(job))
+        schedule(unowned)
     }
 
     func schedule(_ job: UnownedJob) {
@@ -125,6 +82,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
     /// itself is a task hopping back to the generic executor, the only switch
     /// that reaches the global hook as the task itself: it runs next.
     func divert(_ job: UnownedJob) {
+        noteRunningTask(enqueueing: job)
         guard hopsAreFree, hoppedBack == nil, unsafeBitCast(job, to: UInt.self) == runningJob else {
             schedule(job)
             return
@@ -132,15 +90,31 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         hoppedBack = job
     }
 
+    /// The task running on this thread enqueues `job`, uses the run's clock or
+    /// asks for `MainActor`'s executor, which may show whose it is, and that it
+    /// has been away.
+    func noteRunningTask(enqueueing job: UnownedJob? = nil) {
+        if tasks.learnFromRunningTask(enqueueing: job, in: self) {
+            evidence.record(.taskResumedFromOutside)
+        }
+    }
+
     func asUnownedSerialExecutor() -> UnownedSerialExecutor {
         UnownedSerialExecutor(ordinary: self)
     }
 
-    /// A task of this run, enqueued from another thread: back from wherever it
-    /// escaped to. Run it here, and report the escape.
+    /// A job of a task of this run, enqueued from another thread: back from
+    /// wherever it escaped to. Run it here, and report the escape.
     func takeBack(_ job: UnownedJob) {
         evidence.record(.taskResumedFromOutside)
         schedule(job)
+    }
+
+    /// On the run's thread, `job` was sent to `MainActor` through the stand-in.
+    func noteTripToMainActor(of job: UnownedJob) {
+        if tasks.ownJob(job, sentToMainActorIn: self) {
+            evidence.record(.wentToMainActor)
+        }
     }
 
     func noteEscape(_ kind: EscapeEvidence.Kind) {
@@ -160,16 +134,17 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
             return .failure(error)
         }
         defer { hook.release() }
-        pthread_setspecific(Self.threadKey, Unmanaged.passUnretained(self).toOpaque())
+        RunRegistry.shared.begin(self)
+        Self.current = self
         // Cleared before returning, so the caller's continuation — resumed
         // from this thread once `run` is done — is not diverted into a queue
         // nobody will drain again.
-        defer { pthread_setspecific(Self.threadKey, nil) }
+        defer { Self.current = nil }
         let result = drive(horizon: horizon, hook: hook, body)
         // From here a task of this run enqueued from another thread goes to
         // the runtime. One handed back before the registry forgot it is still
         // queued; run it rather than strand it.
-        RunRegistry.shared.forget(ownedIDs, of: self)
+        RunRegistry.shared.forget(tasks.claimed, of: self)
         _ = drain(.final)
         return result
     }
@@ -182,20 +157,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         let timeline = VirtualTimeline(owner: self)
         let clock = VirtualClock(timeline: timeline)
         let outcome = RunOutcome<Value>()
-        let root = Task {
-            let result: Result<Value, Error>
-            do {
-                result = .success(try await body(clock))
-            } catch {
-                result = .failure(error)
-            }
-            // Before the result, so a run that sees the result also sees why
-            // it cannot keep it.
-            if Self.current !== self {
-                self.evidence.record(.bodyFinishedOutside)
-            }
-            outcome.record(result)
-        }
+        let root = startRoot(clock, outcome, body)
         let failure: VirtualTimeError
         while true {
             if drain(.drive) == .stoppedAtLimit {
@@ -220,12 +182,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
                 break
             }
             if let result = finished {
-                // The body is done, but a task it started may still be asleep.
-                // Wake it with `CancellationError` rather than leave it parked
-                // on a clock nobody will advance again.
-                trace?.markVerdict()
-                tearDown(root, timeline)
-                return result
+                return finish(with: result, root, timeline)
             }
             if let stuck = advanceTime(horizon: horizon, hook: hook, timeline: timeline) {
                 failure = stuck
@@ -234,7 +191,97 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         }
         trace?.markVerdict()
         tearDown(root, timeline)
+        if case .escaped = failure {
+            // The verdict stands. This gives the work that left the time to
+            // come back and finish, so it doesn't outlive the run.
+            _ = awaitLeftovers(timeline)
+        }
         return .failure(failure)
+    }
+
+    /// Start the task that runs `body`, the first of the run's. A function of
+    /// its own, so that nothing on the run's thread holds the token after it
+    /// returns: only the tasks that inherited it do.
+    private func startRoot<Value: Sendable>(
+        _ clock: VirtualClock,
+        _ outcome: RunOutcome<Value>,
+        _ body: @escaping @Sendable (VirtualClock) async throws -> Value
+    ) -> Task<Void, Never> {
+        let token = RunToken(of: self)
+        unfinished = token
+        return RunMembership.$token.withValue(token) {
+            Task {
+                let result: Result<Value, Error>
+                do {
+                    result = .success(try await body(clock))
+                } catch {
+                    result = .failure(error)
+                }
+                // Before the result, so a run that sees the result also sees
+                // why it cannot keep it.
+                if Self.current !== self {
+                    self.evidence.record(.bodyFinishedOutside)
+                }
+                outcome.record(result)
+            }
+        }
+    }
+
+    /// The body is done, but a task it started may not be. Wake one asleep on
+    /// the run's clock, rather than leave it parked on a clock nobody will
+    /// advance again, and wait a moment for the others: one that left the run
+    /// makes `result` an escape.
+    private func finish<Value: Sendable>(
+        with result: Result<Value, Error>,
+        _ root: Task<Void, Never>,
+        _ timeline: VirtualTimeline
+    ) -> Result<Value, Error> {
+        trace?.markVerdict()
+        let leftATask = unfinished != nil
+        tearDown(root, timeline)
+        if let kind = awaitLeftovers(timeline, leftATask: leftATask) {
+            return .failure(VirtualTimeError.escaped(at: timeline.now.offset, evidence: kind))
+        }
+        report?.record(leftATaskUnfinished: unfinished != nil)
+        return result
+    }
+
+    /// Wait for the tasks still unfinished after teardown, and say whether any
+    /// of them left the run. A task that is away shows itself by coming back
+    /// or by finishing elsewhere. One parked in the run does neither, and
+    /// neither does one that stays away for longer, so this waits at most the
+    /// grace window, and no more than the check's allowance has left. A wait
+    /// up to the first sign of an escape is free: an operator that escapes is run
+    /// many times over while its counterexample shrinks, and the check's later
+    /// laws must still see it escape. Waiting on after that only lets the work
+    /// finish in its run, so it comes out of an allowance of its own.
+    /// A run with nothing unfinished waits for nothing.
+    ///
+    /// - Parameter leftATask: whether a task was unfinished when the body
+    ///   returned. If none is now, and teardown woke none, it finished on
+    ///   another thread.
+    private func awaitLeftovers(_ timeline: VirtualTimeline, leftATask: Bool = false) -> EscapeEvidence.Kind? {
+        let allowance = leftoverAllowance ?? LeftoverAllowance(graceWindow)
+        let giveUp = ContinuousClock.now + graceWindow
+        let looked = allowance.wait(.forASign, until: giveUp) { evidence.kind == nil && runLeftovers(timeline) }
+        if leftATask, unfinished == nil {
+            evidence.record(.taskFinishedOutside)
+        }
+        if evidence.kind == nil {
+            allowance.spend(looked, .forASign)
+        } else {
+            let waitedOn = allowance.wait(.afterAnEscape, until: giveUp) { runLeftovers(timeline) }
+            allowance.spend(waitedOn, .afterAnEscape)
+        }
+        return evidence.kind
+    }
+
+    /// Run what has come back, unless nothing is left to wait for.
+    private func runLeftovers(_ timeline: VirtualTimeline) -> Bool {
+        guard unfinished != nil, steps.left(for: .leftovers) > 0 else { return false }
+        _ = drainAndSettle(timeline, .leftovers)
+        timeline.cancelAll()
+        return true
     }
 
     /// Nothing in the run can go on: wake the earliest sleeper, or say why the
@@ -244,13 +291,12 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         hook: GlobalEnqueueHook,
         timeline: VirtualTimeline
     ) -> VirtualTimeError? {
-        guard hook.isIntact else {
-            return .foreignHookInstalled
-        }
+        guard hook.isIntact else { return .foreignHookInstalled }
         guard let next = timeline.earliestDeadline else {
             // Only work outside the run can change anything now. Give it the
             // grace window to come back before calling this a deadlock.
-            return awaitEvidence() ? nil : .deadlock(stuckAt: timeline.now.offset)
+            let cameBack = evidence.appears(within: graceWindow)
+            return cameBack ? nil : .deadlock(stuckAt: timeline.now.offset, waited: graceWindow)
         }
         if let horizon, next.offset > horizon {
             return .horizonExceeded(horizon: horizon, nextDeadline: next.offset)
@@ -259,29 +305,18 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         return nil
     }
 
-    /// The three phases that drain the queue, each with its own allowance.
-    private enum Phase {
-        case drive, teardown, final
-    }
-
-    private enum DrainEnd {
-        /// The queue is empty: quiescence.
-        case settled
-        /// The phase's allowance ran out with jobs still pending.
-        case stoppedAtLimit
-    }
-
     /// Run every queued job, and every job those enqueue, until none remain or
     /// `phase`'s allowance runs out. A job that ends on the last step with the
     /// queue empty still settles. Outside the last drain, claim each job's task
     /// first, so the task is recognised if it ever comes back from another
-    /// thread, and add the job to the trace. Each job runs under the identity
-    /// the threading model asks for (see the type's documentation).
-    private func drain(_ phase: Phase) -> DrainEnd {
-        while allowance(phase) > 0, let pick = nextPick() {
-            spend(phase)
+    /// thread, and add the job to the trace (``record(_:in:)``). Each job runs
+    /// under the identity the threading model asks for (see the type's
+    /// documentation).
+    private func drain(_ phase: StepBudget.Phase) -> StepBudget.DrainEnd {
+        while steps.left(for: phase) > 0, let pick = nextPick() {
+            steps.spend(on: phase)
             if phase != .final {
-                record(pick)
+                record(pick, in: phase)
             }
             runningJob = hopsAreFree ? unsafeBitCast(pick.job, to: UInt.self) : nil
             pick.job.runSynchronously(on: asUnownedSerialExecutor())
@@ -290,7 +325,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         // Decided by why the loop ended, not by a second look at the queue: a
         // job handed back from another thread just after `next()` came back
         // empty is the caller's next round's, not a spent allowance.
-        return allowance(phase) == 0 && (hoppedBack != nil || !queue.isEmpty) ? .stoppedAtLimit : .settled
+        return steps.left(for: phase) == 0 && (hoppedBack != nil || !queue.isEmpty) ? .stoppedAtLimit : .settled
     }
 
     /// A task that just hopped back, as a step with no choice and no draw;
@@ -303,79 +338,29 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
         return queue.next()
     }
 
-    private func allowance(_ phase: Phase) -> Int {
-        switch phase {
-        case .drive: driveSteps
-        case .teardown: teardownSteps
-        case .final: finalSteps
-        }
-    }
-
-    private func spend(_ phase: Phase) {
-        switch phase {
-        case .drive: driveSteps -= 1
-        case .teardown: teardownSteps -= 1
-        case .final: finalSteps -= 1
-        }
-    }
-
-    private func record(_ pick: JobQueue<UnownedJob>.Pick) {
+    /// What to note of a job before it runs. After the verdict it runs because
+    /// teardown woke something, so what happens from then on is excused. A job
+    /// run while waiting for leftovers stays out of the trace: when one
+    /// arrives depends on real time.
+    private func record(_ pick: JobQueue<UnownedJob>.Pick, in phase: StepBudget.Phase) {
         let id = TaskIdentity.id(of: pick.job)
-        if let id, seenIDs.insert(id).inserted {
-            claim(id)
+        if let id {
+            tasks.claim(id, for: self)
         }
-        trace?.record(ScheduleTrace.Step(pending: pick.pending, picked: pick.picked, task: id.map(ordinal(of:))))
-    }
-
-    private func ordinal(of id: UInt64) -> Int {
-        if let known = ordinals[id] {
-            return known
+        if phase != .drive {
+            evidence.excuseTheRest()
         }
-        let next = ordinals.count
-        ordinals[id] = next
-        return next
-    }
-
-    /// Claim a task seen for the first time. The first job a run drains is
-    /// its root's, since the root's is the first enqueued.
-    private func claim(_ id: UInt64) {
-        let floor = rootID ?? id
-        rootID = floor
-        switch RunRegistry.shared.claim(id, for: self, createdSince: floor) {
-        case .claimed:
-            ownedIDs.insert(id)
-
-        case .createdBeforeTheRun:
-            break
-
-        case .ownedBy(let other):
-            // The other run's work left it; this run's own did not. Blaming
-            // this run too would depend on which of the other run's tasks
-            // happened to reach this queue.
-            other.noteEscape(.sharedWithAnotherRun)
-        }
-    }
-
-    /// Wait up to ``graceWindow`` of real time for evidence of an escape.
-    /// Every way work from outside can show itself — a job handed back or
-    /// enqueued here, the body finishing, the clock used — records evidence
-    /// before it changes anything else, so evidence is the one thing to watch.
-    /// Polls, because a run that reaches here is already a failure.
-    private func awaitEvidence() -> Bool {
-        let giveUp = ContinuousClock.now.advanced(by: Self.graceWindow)
-        while evidence.kind == nil {
-            guard ContinuousClock.now < giveUp else { return false }
-            Thread.sleep(forTimeInterval: 0.001)
-        }
-        return true
+        guard phase != .leftovers else { return }
+        let ordinal = id.map { tasks.ordinal(of: $0) }
+        trace?.record(ScheduleTrace.Step(pending: pick.pending, picked: pick.picked, task: ordinal))
     }
 
     /// End a run so that none of it outlives the scheduler: cancel the body
     /// (a no-op once it has returned), wake every sleeper with
     /// `CancellationError`, and let the tasks run out. Bounded in rounds,
     /// because a task that ignores cancellation and sleeps again would keep it
-    /// going, and in steps (``teardownStepLimit``), because one that re-enqueues
-    /// itself would too. A sleeper left after the rounds is leaked; jobs left
+    /// going, and in steps (``StepBudget/teardownLimit``), because one that
+    /// re-enqueues itself would too. A sleeper left after the rounds is leaked; jobs left
     /// when the steps run out are abandoned, apart from what the last drain's
     /// own allowance runs, and an actor one of them held stays unusable.
     private func tearDown(_ root: Task<Void, Never>, _ timeline: VirtualTimeline) {
@@ -390,11 +375,14 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
     /// Drain, resuming `settle()` callers each time the queue empties, so a
     /// task that settles while being torn down is not left parked forever.
     /// Bounded like teardown itself; stops at once when its steps run out.
-    private func drainAndSettle(_ timeline: VirtualTimeline) -> DrainEnd {
+    private func drainAndSettle(
+        _ timeline: VirtualTimeline,
+        _ phase: StepBudget.Phase = .teardown
+    ) -> StepBudget.DrainEnd {
         for _ in 0 ..< 8 {
-            guard drain(.teardown) == .settled else { return .stoppedAtLimit }
+            guard drain(phase) == .settled else { return .stoppedAtLimit }
             guard timeline.resumeSettled() else { return .settled }
         }
-        return drain(.teardown)
+        return drain(phase)
     }
 }

@@ -7,6 +7,7 @@ import Testing
 /// real hook is never touched while other runs may be using it.
 struct GlobalEnqueueHookTests {
     private static let foreign: GlobalEnqueueHook.Hook = { job, original in original(job) }
+    private static let foreignMain: GlobalEnqueueHook.MainExecutorHook = { original in original() }
 
     @Test func installsOnceAndRemovesWithTheLastRun() throws {
         try withFakeSlot { slot, hook in
@@ -47,6 +48,52 @@ struct GlobalEnqueueHookTests {
         }
     }
 
+    @Test func theMainExecutorsSlotIsFilledWhileARunIsActive() throws {
+        try withFakeSlots { mainSlot, hook in
+            try hook.acquire()
+            try hook.acquire()
+            hook.release()
+            #expect(mainSlot.pointee != nil, "emptied while a run was still active")
+            hook.release()
+            #expect(mainSlot.pointee == nil)
+        }
+    }
+
+    /// Runs can do without it, so a hook that is already there is no reason to
+    /// refuse them.
+    @Test func aHookInTheMainExecutorsSlotIsLeftAlone() throws {
+        try withFakeSlots { mainSlot, hook in
+            mainSlot.pointee = Self.foreignMain
+            let before = rawBits(mainSlot)
+            try hook.acquire()
+            #expect(rawBits(mainSlot) == before, "a foreign hook was replaced")
+            hook.release()
+            #expect(rawBits(mainSlot) == before, "a foreign hook was removed")
+        }
+    }
+
+    @Test func aHookThatReplacedTheMainExecutorsIsLeftInPlace() throws {
+        try withFakeSlots { mainSlot, hook in
+            try hook.acquire()
+            mainSlot.pointee = Self.foreignMain
+            let replaced = rawBits(mainSlot)
+            #expect(hook.isIntact)
+            hook.release()
+            #expect(rawBits(mainSlot) == replaced, "removed someone else's hook")
+        }
+    }
+
+    private func withFakeSlots(
+        _ body: (UnsafeMutablePointer<GlobalEnqueueHook.MainExecutorHook?>, GlobalEnqueueHook) throws -> Void
+    ) throws {
+        let mainSlot = UnsafeMutablePointer<GlobalEnqueueHook.MainExecutorHook?>.allocate(capacity: 1)
+        mainSlot.initialize(to: nil)
+        defer { mainSlot.deallocate() }
+        try withFakeSlot { slot, _ in
+            try body(mainSlot, GlobalEnqueueHook(slot: slot, mainExecutorSlot: mainSlot))
+        }
+    }
+
     private func withFakeSlot(
         _ body: (UnsafeMutablePointer<GlobalEnqueueHook.Hook?>, GlobalEnqueueHook) throws -> Void
     ) throws {
@@ -56,7 +103,7 @@ struct GlobalEnqueueHookTests {
         try body(slot, GlobalEnqueueHook(slot: slot))
     }
 
-    private func rawBits(_ slot: UnsafeMutablePointer<GlobalEnqueueHook.Hook?>) -> UInt {
+    private func rawBits<Function>(_ slot: UnsafeMutablePointer<Function?>) -> UInt {
         UnsafeRawPointer(slot).load(as: UInt.self)
     }
 
@@ -266,9 +313,10 @@ struct VirtualTimeTests {
     /// will advance the clock again, so the run wakes it on the way out
     /// rather than leaving it parked on a continuation forever. Checked
     /// without awaiting the task, so a regression fails instead of hanging.
+    /// The run need not wait in real time for that, so it has no window here.
     @Test func aSleeperTheBodyLeftBehindIsWokenWhenTheRunEnds() async throws {
         let left = LeftBehind()
-        let now = try await runInVirtualTime { clock in
+        let now = try await runInVirtualTime(graceWindow: .zero) { clock in
             Task {
                 do {
                     try await clock.sleep(for: .seconds(1))

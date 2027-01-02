@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/RunTasks.swift b/Sources/PropertyLawAsync/RunTasks.swift
+index 14d31d0..4a51600 100644
+--- a/Sources/PropertyLawAsync/RunTasks.swift
++++ b/Sources/PropertyLawAsync/RunTasks.swift
+@@ -50,7 +50,7 @@ struct RunTasks {
+     mutating func learnFromRunningTask(enqueueing job: UnownedJob?, in scheduler: VirtualTimeScheduler) -> Bool {
+         guard let running = TaskIdentity.ofCurrentTask(), !claimed.contains(running) else { return false }
+         if scheduler.isRunningItsOwnTask {
+-            return confirm(running, for: scheduler)
++            return false
+         }
+         if let id = job.flatMap(TaskIdentity.id(of:)), !seen.contains(id), isOutside(running, scheduler) {
+             startedByOutsideTasks.insert(id)

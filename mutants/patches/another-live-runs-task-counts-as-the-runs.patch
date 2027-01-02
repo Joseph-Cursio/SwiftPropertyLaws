@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/RunRegistry.swift b/Sources/PropertyLawAsync/RunRegistry.swift
+index ef49853..b67d8dd 100644
+--- a/Sources/PropertyLawAsync/RunRegistry.swift
++++ b/Sources/PropertyLawAsync/RunRegistry.swift
+@@ -99,7 +99,6 @@ final class RunRegistry: @unchecked Sendable {
+     func isOutside(_ id: UInt64, of scheduler: VirtualTimeScheduler) -> Bool {
+         lock.lock()
+         defer { lock.unlock() }
+-        if let owner = owners[id] { return owner !== scheduler }
+         return outside.contains(id)
+     }
+ 

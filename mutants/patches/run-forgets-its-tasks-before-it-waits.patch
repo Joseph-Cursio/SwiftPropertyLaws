@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 64b60af..ee638c5 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -262,6 +262,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     ///   returned. If none is now, and teardown woke none, it finished on
+     ///   another thread.
+     private func awaitLeftovers(_ timeline: VirtualTimeline, leftATask: Bool = false) -> EscapeEvidence.Kind? {
++        RunRegistry.shared.forget(tasks.claimed, of: self)
+         let allowance = leftoverAllowance ?? LeftoverAllowance(graceWindow)
+         let giveUp = ContinuousClock.now + graceWindow
+         let looked = allowance.wait(.forASign, until: giveUp) { evidence.kind == nil && runLeftovers(timeline) }

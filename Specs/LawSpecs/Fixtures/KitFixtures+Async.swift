@@ -273,6 +273,15 @@ func withARealPause(_ source: LifetimeProbeSource<Int>) -> some AsyncSequence & 
 func withWorkLeftBehind(_ source: LifetimeProbeSource<Int>) -> some AsyncSequence & Sendable {
     source.map { element in
         Task {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return element
+    }
+}
+
+func withALongPauseLeftBehind(_ source: LifetimeProbeSource<Int>) -> some AsyncSequence & Sendable {
+    source.map { element in
+        Task {
             try? await Task.sleep(for: .seconds(60))
         }
         return element
@@ -350,6 +359,7 @@ extension KitFixtures {
         },
         OperatorFixture("passedThroughAnActor") { source, _ in passedThroughAnActor(source) },
         OperatorFixture("withARealPause") { source, _ in withARealPause(source) },
-        OperatorFixture("withWorkLeftBehind") { source, _ in withWorkLeftBehind(source) },
+        OperatorFixture("withWorkLeftBehind", comesBack: true) { source, _ in withWorkLeftBehind(source) },
+        OperatorFixture("withALongPauseLeftBehind") { source, _ in withALongPauseLeftBehind(source) },
     ]
 }

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/RunTasks.swift b/Sources/PropertyLawAsync/RunTasks.swift
+index 14d31d0..65f9c3c 100644
+--- a/Sources/PropertyLawAsync/RunTasks.swift
++++ b/Sources/PropertyLawAsync/RunTasks.swift
+@@ -74,7 +74,6 @@ struct RunTasks {
+ 
+     /// Whether task `id` is known not to be a task of `scheduler`'s run.
+     private func isOutside(_ id: UInt64, _ scheduler: VirtualTimeScheduler) -> Bool {
+-        if let rootID, id < rootID { return true }
+         return startedByOutsideTasks.contains(id) || RunRegistry.shared.isOutside(id, of: scheduler)
+     }
+ 

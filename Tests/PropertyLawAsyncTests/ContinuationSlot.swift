@@ -10,11 +10,17 @@ final class ContinuationSlot: @unchecked Sendable {
     /// Park the calling task here until ``resume()``.
     func park() async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            lock.lock()
-            self.continuation = continuation
-            lock.unlock()
-            stored.set()
+            store(continuation)
         }
+    }
+
+    /// Park the task that `continuation` belongs to, for a caller that must
+    /// suspend where it is, isolated to its own actor.
+    func store(_ continuation: CheckedContinuation<Void, Never>) {
+        lock.lock()
+        self.continuation = continuation
+        lock.unlock()
+        stored.set()
     }
 
     /// Resume the parked task, if one is parked.
@@ -24,5 +30,12 @@ final class ContinuationSlot: @unchecked Sendable {
         continuation = nil
         lock.unlock()
         parked?.resume()
+    }
+
+    /// The same from Dispatch. Called on the run's thread once the task is
+    /// parked, this is sure to take the task out of the run: a continuation that
+    /// Dispatch resumes before its task has suspended doesn't.
+    func resumeFromOutside() {
+        outsideQueue.async { self.resume() }
     }
 }

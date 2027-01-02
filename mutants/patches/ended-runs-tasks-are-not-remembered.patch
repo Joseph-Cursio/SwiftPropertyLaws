@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/RunRegistry.swift b/Sources/PropertyLawAsync/RunRegistry.swift
+index b42ae72..9c9e29e 100644
+--- a/Sources/PropertyLawAsync/RunRegistry.swift
++++ b/Sources/PropertyLawAsync/RunRegistry.swift
+@@ -97,7 +97,6 @@ final class RunRegistry: @unchecked Sendable {
+         lock.lock()
+         for id in ids where owners[id] === scheduler {
+             owners[id] = nil
+-            outside.insert(id)
+         }
+         floors[ObjectIdentifier(scheduler)] = nil
+         outside.prune(before: floors.values.min())
