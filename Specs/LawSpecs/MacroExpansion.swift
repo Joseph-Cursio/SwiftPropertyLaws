@@ -1,5 +1,6 @@
 import PropertyLawMacroImpl
 import SwiftDiagnostics
+import SwiftIfConfig
 import SwiftParser
 import SwiftSyntax
 import SwiftSyntaxMacroExpansion
@@ -15,10 +16,15 @@ struct MacroExpansion {
     /// The law tests in the expansion.
     var tests: [GeneratedTest] { GeneratedTest.tests(in: expanded) }
 
-    init(of source: String, macros: [String: any Macro.Type]) {
+    /// `languageMode` is that of the target with the source in it.
+    init(of source: String, macros: [String: any Macro.Type], languageMode: Int = 6) {
         let file = Parser.parse(source: source)
         let context = BasicMacroExpansionContext(
-            sourceFiles: [file: .init(moduleName: "Demo", fullFilePath: "Demo.swift")]
+            sourceFiles: [file: .init(moduleName: "Demo", fullFilePath: "Demo.swift")],
+            buildConfiguration: StaticBuildConfiguration(
+                languageVersion: VersionTuple(languageMode),
+                compilerVersion: VersionTuple(6, 4)
+            )
         )
         expanded = file.expand(
             macros: macros

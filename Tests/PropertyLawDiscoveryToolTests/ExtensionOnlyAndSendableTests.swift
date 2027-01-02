@@ -114,7 +114,7 @@ struct ExtensionOnlyAndSendableTests {
     // MARK: - Sendable through the standard library
 
     /// Spelled out rather than read back from
-    /// `SendableProtocols.standardLibraryRefinements`, so dropping a name from
+    /// `SendableNames.standardLibraryRefinements`, so dropping a name from
     /// that list fails its case here instead of shrinking the test with it.
     @Test(
         "a standard-library protocol that refines Sendable supplies it",

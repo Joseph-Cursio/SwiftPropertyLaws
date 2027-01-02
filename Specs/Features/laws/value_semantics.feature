@@ -559,10 +559,30 @@ Feature: Checking that copies are independent and identities are stable
         | <type> | <check> |
 
       Examples:
-        | macro               | declaration                         | type      | check          |
-        | ValueSemanticTests  | struct SketchPad: ValueSemantic     | SketchPad | ValueSemantic  |
-        | DefensiveCopyTests  | final class Playlist: DefensiveCopy | Playlist  | DefensiveCopy  |
-        | StableIdentityTests | final class Member: StableIdentity  | Member    | StableIdentity |
+        | macro               | declaration                                              | type      | check          |
+        | ValueSemanticTests  | struct SketchPad: ValueSemantic                          | SketchPad | ValueSemantic  |
+        | DefensiveCopyTests  | final class Playlist: DefensiveCopy, @unchecked Sendable | Playlist  | DefensiveCopy  |
+        | StableIdentityTests | final class Member: StableIdentity, @unchecked Sendable  | Member    | StableIdentity |
+
+    # Every check needs a Sendable type, and Swift doesn't work that out for a class. The macro writes the test all the
+    # same, because an extension it can't see may say it.
+    Scenario: A class that doesn't say it is Sendable gets a warning
+      When @DefensiveCopyTests is attached to:
+        """swift
+        final class Playlist: DefensiveCopy {}
+        """
+      Then the macro warns "Playlist is a class that doesn't declare Sendable", and writes these law checks:
+        | type     | check         |
+        | Playlist | DefensiveCopy |
+
+    Scenario: In Swift 5 mode that test compiles, so there is no warning
+      When @DefensiveCopyTests is attached in Swift 5 mode to:
+        """swift
+        final class Playlist: DefensiveCopy {}
+        """
+      Then the macro writes these law checks:
+        | type     | check         |
+        | Playlist | DefensiveCopy |
 
     Scenario: On something that isn't a type, the error names the macro
       When @ValueSemanticTests is attached to:

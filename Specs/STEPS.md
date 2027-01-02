@@ -253,7 +253,8 @@ A law is broken if the check threw for it or warned of it. Each law is reported 
 | `When the {word} laws are checked on random sequences of {int} to {int} changes` | The check of `ValueSemantic`, `DefensiveCopy` or `StableIdentity`. A change is one of the type's `Mutation` cases. An upper length of 0 fails the step, and so do numbers to make values from. | `checkValueSemanticPropertyLaws`, `checkDefensiveCopyPropertyLaws` or `checkStableIdentityPropertyLaws`, with `length:`. |
 | `When the {word} laws are checked on every sequence of up to {int} actions` | Every sequence is tried, the shortest first, the empty one included. The kit has this for `InteractionInvariant` with a reducer that isn't async, and it takes no guard. Anything else fails the step, and so do a length of 0 and numbers to make values from. | `checkInteractionInvariantPropertyLaws(overEverySequenceUpTo:)`. |
 | `When the invariant is checked on any state, reachable or not` | Whether the invariant rejects any state at all, without running the reducer. The states are made from the scenario's random numbers. A guard fails the step. | `checkInvariantIsFalsifiable`, the type's `falsifiability` check. |
-| `When @{word} is attached to:` and a doc string | What the macro makes of one declaration: `InteractionInvariantTests`, `ValueSemanticTests`, `DefensiveCopyTests` or `StableIdentityTests`. Code that doesn't parse fails, and so do two declarations. The code isn't compiled, so it may leave out members. | `AttachedMacro`, which expands the macro and keeps what it wrote beside the declaration. |
+| `When @{word} is attached to:` and a doc string | What the macro makes of one declaration, in a target in Swift 6 mode: `InteractionInvariantTests`, `ValueSemanticTests`, `DefensiveCopyTests` or `StableIdentityTests`. Code that doesn't parse fails, and so do two declarations. The code isn't compiled, so it may leave out members. | `AttachedMacro`, which expands the macro and keeps what it wrote beside the declaration. |
+| `When @{word} is attached in Swift {int} mode to:` and a doc string | The same, in a target in that mode. Any mode but 5 and 6 fails. | The same, with the mode in the `StaticBuildConfiguration` that the macro is given. |
 
 ### Then
 
@@ -264,6 +265,7 @@ A law is broken if the check threw for it or warned of it. Each law is reported 
 | `Then at least one law fails` | For a mistake the kit should catch and doesn't yet, where nothing says which law will. A check that threw anything else fails the step. | Any `CheckResult.isViolation`, returned or thrown. |
 | `Then the macro writes this test:` and a doc string | The whole code the macro wrote, and nothing to say about it. | `AttachedMacro.written`, and no `messages`. |
 | `Then the macro writes these law checks:` and a table with a `type` and a `check` column | Every law check in the code the macro wrote, in order. **check** is a protocol: `ValueSemantic` for `checkValueSemanticPropertyLaws`. A warning or an error fails the step. | `GeneratedTest.tests(in:)` on `AttachedMacro.written`. |
+| `Then the macro warns {string}, and writes these law checks:` and the same table | The same, but the macro must also say one thing, which holds these words. | The same, and the one of `messages`. |
 | `Then the macro writes nothing, and says {string}` | No code, and one warning or error, which holds these words. | `AttachedMacro.written` is empty, and the one of `messages`. |
 
 ## Async operators

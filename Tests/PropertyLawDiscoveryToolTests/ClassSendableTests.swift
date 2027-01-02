@@ -30,6 +30,8 @@ struct ClassSendableTests {
 
     /// Any of these may make it `Sendable`, so the check stays.
     @Test(arguments: [
+        "@_Concurrency.MainActor class Counter: Equatable {}",
+        "@_Store class Counter: Equatable {}",
         "final class Counter: Equatable, Sendable {}",
         "class Counter: Equatable, @unchecked Sendable {}",
         "class Counter: Equatable {}\nextension Counter: @unchecked Sendable {}",
@@ -77,10 +79,10 @@ struct ClassSendableTests {
 
     /// Both lists are written by hand, and a name in the wrong one costs checks.
     @Test func noNameIsInBothLists() {
-        let refining = SendableProtocols.standardLibraryRefinements.union(SendableProtocols.foundationRefinements)
-        #expect(SendableProtocols.namesWithoutSendable.isDisjoint(with: refining))
-        #expect(SendableProtocols.namesWithoutSendable.contains("Sendable") == false)
-        #expect(SendableProtocols.namesWithoutSendable.isSuperset(of: ["Codable", "Equatable", "NSObject"]))
+        let refining = SendableNames.standardLibraryRefinements.union(SendableNames.foundationRefinements)
+        #expect(SendableNames.namesWithoutSendable.isDisjoint(with: refining))
+        #expect(SendableNames.namesWithoutSendable.contains("Sendable") == false)
+        #expect(SendableNames.namesWithoutSendable.isSuperset(of: ["Codable", "Equatable", "NSObject"]))
     }
 
     /// `--advisory` told the author to add a conformance that was there.

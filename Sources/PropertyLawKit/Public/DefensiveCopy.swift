@@ -29,20 +29,39 @@
 /// `inout`):
 ///
 /// ```swift
-/// final class Buffer: DefensiveCopy {
+/// final class Buffer: DefensiveCopy, @unchecked Sendable {
+///     enum Mutation: CaseIterable, Sendable {
+///         case appendOne
+///     }
+///
 ///     private var bytes: [UInt8] = []
-///     func appended(_ b: UInt8) { bytes.append(b) }
-///     func copy() -> Buffer { let c = Buffer(); c.bytes = bytes; return c }
 ///
 ///     static func == (lhs: Buffer, rhs: Buffer) -> Bool { lhs.bytes == rhs.bytes }
+///
 ///     static func makeProbe() -> Buffer { Buffer() }
-///     func copyUnderTest() -> Buffer { copy() }
-///     enum Mutation: CaseIterable, Sendable { case appendOne }
+///
 ///     static func apply(_ mutation: Mutation, to target: Buffer) {
-///         switch mutation { case .appendOne: target.appended(1) }
+///         switch mutation {
+///         case .appendOne: target.append(1)
+///         }
 ///     }
+///
+///     func append(_ byte: UInt8) { bytes.append(byte) }
+///
+///     func copy() -> Buffer {
+///         let copy = Buffer()
+///         copy.bytes = bytes
+///         return copy
+///     }
+///
+///     func copyUnderTest() -> Buffer { copy() }
 /// }
 /// ```
+///
+/// The check needs a `Sendable` type, and Swift doesn't infer that for a class.
+/// `@unchecked` also stops the compiler from finding data races on a `Buffer`
+/// anywhere else, so it is then up to you that no two tasks use one at the same
+/// time. The check never does.
 ///
 /// `makeProbe()` is called repeatedly; **each call must return an equal-valued,
 /// independently-constructed instance** (two probes must be `==` and must not

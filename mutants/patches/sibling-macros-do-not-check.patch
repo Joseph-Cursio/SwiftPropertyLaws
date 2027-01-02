@@ -1,4 +1,3 @@
-diff --git a/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift b/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
 --- a/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
 +++ b/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
 @@ -101,7 +101,6 @@
@@ -6,6 +5,6 @@ diff --git a/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift b/Sources/Prope
              return []
          }
 -        guard GenericTypeCheck.passes(declaration, named: target.name, in: context) else { return [] }
+         SendableCheck.warn(about: declaration, in: context)
          return [emitPeerSuite(typeName: target.name, config: config)]
      }
- 

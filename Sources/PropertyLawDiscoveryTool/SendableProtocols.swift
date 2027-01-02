@@ -40,51 +40,6 @@ import SwiftSyntax
 /// positive.
 enum SendableProtocols {
 
-    /// The public protocols of `Swift` and `_Concurrency`, the two modules every
-    /// file imports implicitly, that refine `Sendable`, directly or through one
-    /// another. Read from the macOS 27.0 SDK's `.swiftinterface` files as a
-    /// fixed point over all 112 protocol declarations in them, not written from
-    /// memory. `SerialExecutor` and `TaskExecutor` reach `Sendable` through
-    /// `Executor`. `UnsafeSendable` is deprecated but still public.
-    /// `SendableMetatype` is not here: `Sendable` refines it, not the reverse.
-    static let standardLibraryRefinements: Set<String> = [
-        "Actor", "Clock", "CodingKey", "DurationProtocol", "Error", "Executor",
-        "InstantProtocol", "SerialExecutor", "TaskExecutor", "UnsafeSendable",
-    ]
-
-    /// Foundation's public protocols that refine `Sendable`, read the same way
-    /// from its `.swiftinterface` (40 protocol declarations, closed over the
-    /// standard library's). Foundation ships no sources, so the discovery
-    /// plugin's context files cannot supply these, and `struct AppError:
-    /// LocalizedError` is common in exactly the code the plugin scans. The
-    /// first three reach `Sendable` through `Error`. `AsyncMessage` is nested
-    /// in `NotificationCenter` and seeded under the name a conformance spells.
-    /// Other SDK frameworks are left out: SwiftUI's and Distributed's
-    /// refinements are adopted by views, documents and distributed actors,
-    /// which have no laws to check, and an actor is `Sendable` already.
-    static let foundationRefinements: Set<String> = [
-        "CustomNSError", "LocalizedError", "RecoverableError",
-        "AttributedStringProtocol", "NotificationCenter.AsyncMessage",
-        "SortComparator", "StandardPredicateExpression",
-    ]
-
-    /// Names in an inheritance clause that are known not to bring `Sendable`.
-    /// Any other name may, and then a class keeps its checks, as with
-    /// `KnownProtocol.namesWithoutEquatable`. That list is used here too, less
-    /// the names that do refine `Sendable`. Delegate protocols aren't added:
-    /// `URLSessionDelegate` does.
-    static let namesWithoutSendable: Set<String> = KnownProtocol.namesWithoutEquatable
-        .union(KnownProtocol.allCases.map(\.declarationName))
-        .union([
-            "NSCoding", "NSCopying", "NSMutableCopying", "NSObject", "NSObjectProtocol", "NSSecureCoding", "OptionSet",
-            "ActionIdempotenceInvariant", "BiconditionalInvariant", "CardinalityInvariant", "ConservationInvariant",
-            "DefensiveCopy", "InteractionInvariant", "ReferentialIntegrityInvariant", "StableIdentity",
-            "ValueSemantic",
-        ])
-        .subtracting(standardLibraryRefinements)
-        .subtracting(foundationRefinements)
-        .subtracting(["Sendable"])
-
     /// Names of protocols that refine `Sendable`, including `Sendable` itself
     /// and its `@unchecked` spelling.
     static func refining(in files: [SourceFileSyntax]) -> Set<String> {
@@ -95,8 +50,8 @@ enum SendableProtocols {
         // A module's own protocol shadows a standard-library one of the same
         // name, so a seed the module redeclares is judged by the module's
         // inheritance clause instead, like any other protocol it declares.
-        var sendable = standardLibraryRefinements
-            .union(foundationRefinements)
+        var sendable = SendableNames.standardLibraryRefinements
+            .union(SendableNames.foundationRefinements)
             .subtracting(inherits.keys)
             .union(["Sendable"])
         var changed = true

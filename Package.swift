@@ -206,7 +206,9 @@ let package = Package(
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax")
+                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
+                // The language mode a macro's code is compiled in.
+                .product(name: "SwiftIfConfig", package: "swift-syntax")
             ]
         ),
         .testTarget(
@@ -217,6 +219,7 @@ let package = Package(
                 "PropertyLawKit",
                 "PropertyLawCore",
                 .product(name: "PropertyBased", package: "swift-property-based"),
+                .product(name: "SwiftIfConfig", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax")
             ]
@@ -411,6 +414,7 @@ let package = Package(
                 "PropertyLawMacroImpl",
                 .product(name: "PropertyBased", package: "swift-property-based"),
                 .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
+                .product(name: "SwiftIfConfig", package: "swift-syntax"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),

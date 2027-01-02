@@ -1,11 +1,9 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift b/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-index 7bda791..cf66fb0 100644
---- a/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-+++ b/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-@@ -62,7 +62,7 @@ enum SendableProtocols {
+--- a/Sources/PropertyLawCore/SendableNames.swift
++++ b/Sources/PropertyLawCore/SendableNames.swift
+@@ -25,7 +25,7 @@
      /// refinements are adopted by views, documents and distributed actors,
      /// which have no laws to check, and an actor is `Sendable` already.
-     static let foundationRefinements: Set<String> = [
+     package static let foundationRefinements: Set<String> = [
 -        "CustomNSError", "LocalizedError", "RecoverableError",
 +        "CustomNSError", "RecoverableError",
          "AttributedStringProtocol", "NotificationCenter.AsyncMessage",

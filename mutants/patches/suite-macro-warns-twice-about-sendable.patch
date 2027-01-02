@@ -1,0 +1,15 @@
+--- a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
++++ b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
+@@ -81,10 +81,8 @@
+         from strategy: DerivationStrategy,
+         in context: some MacroExpansionContext
+     ) {
+-        guard case .todo(let reason) = strategy else {
+-            SendableCheck.warn(about: declaration, in: context)
+-            return
+-        }
++        SendableCheck.warn(about: declaration, in: context)
++        guard case .todo(let reason) = strategy else { return }
+         context.diagnose(Diagnostic(
+             node: declaration,
+             message: PropertyLawDiagnostic.cannotDeriveGenerator(reason: reason)

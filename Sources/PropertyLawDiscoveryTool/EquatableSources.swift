@@ -30,7 +30,7 @@ struct EquatableSources {
         func isKnownToBeLacking(in name: String) -> Bool {
             switch self {
             case .equatable: KnownProtocol.isKnownToLackEquatable(name)
-            case .sendable: KnownProtocol.isKnown(name, in: SendableProtocols.namesWithoutSendable)
+            case .sendable: SendableNames.isKnownToLackSendable(name)
             }
         }
 

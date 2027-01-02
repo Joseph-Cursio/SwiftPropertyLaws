@@ -6,7 +6,7 @@
 ///
 /// ```swift
 /// @StableIdentityTests
-/// final class Node: StableIdentity { /* makeProbe / Mutation / apply / Hashable */ }
+/// final class Node: StableIdentity, @unchecked Sendable { /* makeProbe / Mutation / apply / Hashable */ }
 /// ```
 @attached(peer, names: suffixed(StableIdentityTests))
 // swiftlint:disable:next unused_declaration - public macro; clients apply it as an attribute

@@ -1,7 +1,6 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift b/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
---- a/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-+++ b/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-@@ -81,7 +81,6 @@
+--- a/Sources/PropertyLawCore/SendableNames.swift
++++ b/Sources/PropertyLawCore/SendableNames.swift
+@@ -42,7 +42,6 @@
              "DefensiveCopy", "InteractionInvariant", "ReferentialIntegrityInvariant", "StableIdentity",
              "ValueSemantic",
          ])

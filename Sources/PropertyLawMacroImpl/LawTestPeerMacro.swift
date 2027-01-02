@@ -102,6 +102,7 @@ enum LawTestPeerMacro {
             return []
         }
         guard GenericTypeCheck.passes(declaration, named: target.name, in: context) else { return [] }
+        SendableCheck.warn(about: declaration, in: context)
         return [emitPeerSuite(typeName: target.name, config: config)]
     }
 

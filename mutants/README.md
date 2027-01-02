@@ -490,6 +490,22 @@ Requires a clean working tree.
 | `gen-of-another-module-is-not-imported` | dependency-types | killed | `aGenOfAnotherModuleBringsThatModule` |
 | `gen-of-any-module-counts` | dependency-types | killed | `aGenOfAnotherModuleBringsThatModule` |
 | `extension-hides-a-dependencys-type` | dependency-types | killed | `anExtensionElsewhereDoesNotHideTheType` |
+| `sendable-warning-forgets-nonisolated` | macro-sendable | killed | `aNonisolatedClassIsWarnedAboutInAnyTarget` |
+| `sendable-warning-for-a-preconcurrency-class` | macro-sendable | killed | `aPreconcurrencyClassIsNotWarnedAbout` |
+| `underscored-attribute-is-always-swifts` | macro-sendable | killed | `aClassThatMayBeSendableIsNotWarnedAbout` |
+| `kit-invariants-may-be-sendable` | macro-sendable | killed | `aNameInTheListDoesNotSilenceIt` |
+| `interaction-macro-warns-without-a-test` | macro-sendable | killed | `aGenericClassIsOnlyToldThatItIsGeneric` |
+| `sendable-warning-in-swift-5-mode` | macro-sendable | killed | `aBuildThatMayWorkIsNotWarnedAbout` |
+| `sendable-warning-for-an-unknown-build` | macro-sendable | killed | `aBuildThatMayWorkIsNotWarnedAbout` |
+| `sendable-warning-ignores-default-isolation` | macro-sendable | killed | `aBuildThatMayWorkIsNotWarnedAbout` |
+| `sendable-warning-ignores-attributes` | macro-sendable | killed | `aClassThatMayBeSendableIsNotWarnedAbout` |
+| `sendable-warning-ignores-the-main-actor` | macro-sendable | killed | `aClassThatMayBeSendableIsNotWarnedAbout` |
+| `sendable-warning-trusts-unknown-names` | macro-sendable | killed | `aClassThatMayBeSendableIsNotWarnedAbout` |
+| `sibling-macros-do-not-warn-about-sendable` | macro-sendable | killed | `everyMacroWarnsAndWritesTheTest` |
+| `interaction-macro-does-not-warn-about-sendable` | macro-sendable | killed | `everyMacroWarnsAndWritesTheTest` |
+| `suite-macro-does-not-warn-about-sendable` | macro-sendable | killed | `everyMacroWarnsAndWritesTheTest` |
+| `suite-macro-warns-twice-about-sendable` | macro-sendable | killed | `aClassWithoutAGeneratorIsWarnedAboutOnce` |
+| `documented-class-is-not-sendable` | macro-sendable | killed | `theExampleInTheDocsIsTheOneThatCompiles` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -882,3 +898,8 @@ that a skipped type declares.
 Half of its mutants get wrong which of several types a name means. The others call what a test
 can't call, or write an `import` that is missing, isn't Swift, or makes a name ambiguous. Two of
 them lose a generator that compiles, which no build shows.
+
+**`macro-sendable` guards which classes a macro warns about because they aren't `Sendable`**
+(issue #247). Most of its mutants warn about a class whose test compiles, which stops a build
+with warnings as errors. The others say nothing about one whose test doesn't compile, or break
+an example in the docs.

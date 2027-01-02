@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawMacroImpl/SendableCheck.swift
++++ b/Sources/PropertyLawMacroImpl/SendableCheck.swift
+@@ -50,6 +50,6 @@
+         ConformanceInspector.isOnMainActor(type)
+             || ConformanceInspector.hasUnknownAttribute(type)
+             || !ConformanceInspector.names(in: type.inheritanceClause)
+-                .allSatisfy(SendableNames.isKnownToLackSendable)
++                .allSatisfy { $0 != "Sendable" }
+     }
+ }

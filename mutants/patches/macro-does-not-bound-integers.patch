@@ -1,13 +1,11 @@
-diff --git a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
-index 9779da3..2549c2c 100644
 --- a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
 +++ b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
-@@ -58,7 +58,7 @@ public struct PropertyLawSuiteMacro: PeerMacro {
+@@ -67,7 +67,7 @@
          let strategy = DerivationStrategist.strategy(
              for: shape,
              emissionSite: .sameFile,
 -            integers: .boundedInTypesThatAdd
 +            integers: .full
          )
-         if case .todo(let reason) = strategy {
-             context.diagnose(Diagnostic(
+         warnAboutInputs(of: declaration, from: strategy, in: context)
+         return [emitPeerSuite(typeName: target.name, conformances: emitSet, strategy: strategy)]

@@ -28,7 +28,7 @@ final class KitDefinedWorld {
         guardName = name
     }
 
-    func attach(_ macro: String, to declaration: String) throws {
+    func attach(_ macro: String, to declaration: String, languageMode: Int = 6) throws {
         guard let implementation = Self.macros[macro] else {
             let known = Self.macros.keys.sorted().map { "@\($0)" }.joined(separator: ", ")
             throw StepFailure("@\(macro) isn't a macro of the kit's own protocols. They are: \(known).")
@@ -37,7 +37,7 @@ final class KitDefinedWorld {
         try expect(!source.hasError, "The code isn't valid Swift: it doesn't parse.")
         let count = source.statements.count
         try expect(count == 1, "A macro is attached to one declaration, not \(count).")
-        lastExpansion = AttachedMacro(macro, implementation, on: declaration)
+        lastExpansion = AttachedMacro(macro, implementation, on: declaration, languageMode: languageMode)
     }
 
     func requireExpansion() throws -> AttachedMacro {

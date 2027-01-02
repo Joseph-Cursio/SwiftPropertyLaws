@@ -69,13 +69,26 @@ public struct PropertyLawSuiteMacro: PeerMacro {
             emissionSite: .sameFile,
             integers: .boundedInTypesThatAdd
         )
-        if case .todo(let reason) = strategy {
-            context.diagnose(Diagnostic(
-                node: declaration,
-                message: PropertyLawDiagnostic.cannotDeriveGenerator(reason: reason)
-            ))
-        }
+        warnAboutInputs(of: declaration, from: strategy, in: context)
         return [emitPeerSuite(typeName: target.name, conformances: emitSet, strategy: strategy)]
+    }
+
+    /// Warns when nothing can make the values for the test, or when the test
+    /// can't take them because their class isn't `Sendable`. The reason why
+    /// such a class gets no generator says so itself.
+    private static func warnAboutInputs(
+        of declaration: some DeclSyntaxProtocol,
+        from strategy: DerivationStrategy,
+        in context: some MacroExpansionContext
+    ) {
+        guard case .todo(let reason) = strategy else {
+            SendableCheck.warn(about: declaration, in: context)
+            return
+        }
+        context.diagnose(Diagnostic(
+            node: declaration,
+            message: PropertyLawDiagnostic.cannotDeriveGenerator(reason: reason)
+        ))
     }
 
     /// One of the four type-decl shapes a peer macro can attach to. Bundles

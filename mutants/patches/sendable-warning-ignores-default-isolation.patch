@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawMacroImpl/SendableCheck.swift
++++ b/Sources/PropertyLawMacroImpl/SendableCheck.swift
+@@ -40,7 +40,7 @@
+         guard let target, target.languageVersion >= VersionTuple(6),
+               !ConformanceInspector.hasAttribute("preconcurrency", type) else { return false }
+         if type.modifiers.contains(where: { $0.name.text == "nonisolated" }) { return true }
+-        return (try? target.hasFeature(name: "InferIsolatedConformances")) == false
++        return (try? target.hasFeature(name: "InferIsolatedConformances")) != nil
+     }
+ 
+     /// `false` only if every name in the clause is known not to bring

@@ -1048,6 +1048,15 @@ Four more peer macros wire the kit-defined protocols of §4.9, whose harnesses n
 - `@InteractionInvariantTests` — on an `InteractionInvariant`-family conformer that defines `static var initialState` and `static var reducer`. Emits `<TypeName>InteractionInvariantTests`, calling `checkActionIdempotenceInvariantPropertyLaws` for an `ActionIdempotenceInvariant` conformer and `checkInteractionInvariantPropertyLaws` otherwise. A missing member is a compile error in the emitted code.
 - `@ValueSemanticTests`, `@StableIdentityTests`, `@DefensiveCopyTests` — emit `<TypeName>ValueSemanticTests` (and so on), calling the matching harness with `for: TypeName.self`.
 
+**A class that isn't `Sendable`.** Every check needs a `Sendable` type, and Swift never infers that for a class off the main actor. These four macros and `@PropertyLawSuite` warn about such a class and still write its test, because an extension that the macro can't see may add the conformance. They warn only when they are sure:
+
+- the compiler says that the target is in Swift 6 mode (it says so from Swift 6.3 on), since in Swift 5 mode the test compiles;
+- the target doesn't have the feature `InferIsolatedConformances`, which comes with a default isolation of `MainActor`, where a class is `Sendable` unless it is `nonisolated`;
+- the class isn't `@preconcurrency`, since Swift then only warns itself;
+- no attribute, superclass or protocol of the class may bring `Sendable`. The names known not to are in `SendableNames`, which discovery uses too.
+
+`@PropertyLawSuite` gives one warning for a class that also has no generator, because the reason for that names `Sendable` already.
+
 ### 5.7 Generator Derivation
 
 Generator derivation is the single highest execution risk in this proposal — a weak generator produces green tests that are not meaningful, defeating the entire premise. Derivation is therefore explicit, prioritized, and visible: the derived expression is written into the generated code, and when nothing derives the output does not compile.

@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawMacroImpl/InteractionInvariantTestsMacro.swift
++++ b/Sources/PropertyLawMacroImpl/InteractionInvariantTestsMacro.swift
+@@ -114,7 +114,6 @@
+             return []
+         }
+         guard GenericTypeCheck.passes(declaration, named: target.name, in: context) else { return [] }
+-        SendableCheck.warn(about: declaration, in: context)
+         return [emitPeerSuite(typeName: target.name, family: family)]
+     }
+ 

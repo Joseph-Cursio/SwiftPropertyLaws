@@ -1,0 +1,12 @@
+--- a/Sources/PropertyLawMacroImpl/SendableCheck.swift
++++ b/Sources/PropertyLawMacroImpl/SendableCheck.swift
+@@ -47,8 +47,7 @@
+     /// `Sendable`, and no attribute may: a global actor does, and so may a
+     /// macro.
+     private static func mayBeSendable(_ type: ClassDeclSyntax) -> Bool {
+-        ConformanceInspector.isOnMainActor(type)
+-            || ConformanceInspector.hasUnknownAttribute(type)
++        ConformanceInspector.hasUnknownAttribute(type)
+             || !ConformanceInspector.names(in: type.inheritanceClause)
+                 .allSatisfy(SendableNames.isKnownToLackSendable)
+     }

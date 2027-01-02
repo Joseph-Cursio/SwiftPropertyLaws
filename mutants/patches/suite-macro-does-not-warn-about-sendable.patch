@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
++++ b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
+@@ -82,7 +82,6 @@
+         in context: some MacroExpansionContext
+     ) {
+         guard case .todo(let reason) = strategy else {
+-            SendableCheck.warn(about: declaration, in: context)
+             return
+         }
+         context.diagnose(Diagnostic(

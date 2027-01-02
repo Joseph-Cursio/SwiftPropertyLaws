@@ -57,21 +57,33 @@ package enum ConformanceInspector {
             || (declaration.is(EnumDeclSyntax.self) && declaration.memberBlock.members.contains(where: hidesCases))
     }
 
-    /// Whether one of the attributes may be a macro that nobody knows.
+    /// Whether one of the attributes may be a macro, or a global actor, that
+    /// nobody knows. Swift's own that start with an underscore, such as
+    /// `@_spi`, go on with a small letter. `@_Store` is somebody's type.
     package static func hasUnknownAttribute(_ declaration: some DeclGroupSyntax) -> Bool {
         declaration.attributes.contains { element in
             guard let attribute = element.as(AttributeSyntax.self) else { return true }
-            let name = attribute.attributeName.trimmedDescription
-            return !name.hasPrefix("_") && !harmlessAttributes.contains(name)
+            let name = name(of: attribute)
+            if name.hasPrefix("_"), name.dropFirst().first?.isLowercase == true { return false }
+            return !harmlessAttributes.contains(name)
         }
     }
 
     /// Whether `@MainActor` is written on the declaration. It makes a class
     /// `Sendable`, and on a protocol or a superclass it does so too.
     package static func isOnMainActor(_ declaration: some DeclGroupSyntax) -> Bool {
-        declaration.attributes.contains { element in
-            element.as(AttributeSyntax.self)?.attributeName.trimmedDescription == "MainActor"
-        }
+        hasAttribute("MainActor", declaration)
+    }
+
+    /// Whether the attribute is written on the declaration, outside `#if`.
+    package static func hasAttribute(_ name: String, _ declaration: some DeclGroupSyntax) -> Bool {
+        declaration.attributes.contains { $0.as(AttributeSyntax.self).map(self.name(of:)) == name }
+    }
+
+    /// An attribute's name. The main actor's may have its module in front.
+    private static func name(of attribute: AttributeSyntax) -> String {
+        let name = attribute.attributeName.trimmedDescription
+        return ["Swift.MainActor", "_Concurrency.MainActor"].contains(name) ? "MainActor" : name
     }
 
     private static func hidesCases(_ member: MemberBlockItemSyntax) -> Bool {

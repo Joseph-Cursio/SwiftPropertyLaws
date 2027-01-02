@@ -29,6 +29,10 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
     /// because an extension it can't see may add the conformance.
     case notEquatable(typeName: String, protocols: [String])
 
+    /// The class doesn't say it is `Sendable`, which every check needs. The
+    /// macro writes the test all the same, for the same reason.
+    case notSendable(typeName: String)
+
     /// The type is generic, or inside the generic type `open`, so a test can't
     /// name it. Nothing is written.
     case genericType(typeName: String, open: String)
@@ -91,6 +95,12 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
                 + ". The test compiles only if an extension or a protocol of your own adds it. "
                 + "To silence this, declare it here and nowhere else."
 
+        case .notSendable(let typeName):
+            return "\(typeName) is a class that doesn't declare Sendable, which every check needs. "
+                + "The test compiles only if an extension or a protocol of your own adds it. "
+                + "To silence this, declare Sendable here and nowhere else, "
+                + "or @unchecked Sendable if the compiler doesn't accept that."
+
         case let .genericType(typeName, open):
             return (open == typeName ? "\(typeName) is generic" : "\(typeName) is inside the generic type \(open)")
                 + ", so no test is written. A check has to name a concrete type. "
@@ -140,6 +150,7 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         case .noKnownConformance: id = "noKnownConformance"
         case .cannotDeriveGenerator: id = "cannotDeriveGenerator"
         case .notEquatable: id = "notEquatable"
+        case .notSendable: id = "notSendable"
         case .genericType: id = "genericType"
         case .discoverableGroupNotLiteral: id = "discoverableGroupNotLiteral"
         case .noInteractionInvariantConformance: id = "noInteractionInvariantConformance"
@@ -154,7 +165,7 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         switch self {
         case .nonTypeDecl: return .error
 
-        case .noKnownConformance, .cannotDeriveGenerator, .notEquatable, .genericType,
+        case .noKnownConformance, .cannotDeriveGenerator, .notEquatable, .notSendable, .genericType,
              .discoverableGroupNotLiteral,
              .noInteractionInvariantConformance,
              .noValueSemanticConformance,

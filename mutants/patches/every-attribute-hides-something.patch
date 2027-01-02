@@ -1,11 +1,11 @@
 --- a/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
 +++ b/Sources/PropertyLawSyntaxSupport/ConformanceInspector.swift
-@@ -62,7 +62,7 @@
-         declaration.attributes.contains { element in
+@@ -65,7 +65,7 @@
              guard let attribute = element.as(AttributeSyntax.self) else { return true }
-             let name = attribute.attributeName.trimmedDescription
--            return !name.hasPrefix("_") && !harmlessAttributes.contains(name)
-+            return !name.hasPrefix("_")
+             let name = name(of: attribute)
+             if name.hasPrefix("_"), name.dropFirst().first?.isLowercase == true { return false }
+-            return !harmlessAttributes.contains(name)
++            return true
          }
      }
  

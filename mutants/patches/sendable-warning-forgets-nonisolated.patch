@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawMacroImpl/SendableCheck.swift
++++ b/Sources/PropertyLawMacroImpl/SendableCheck.swift
+@@ -39,7 +39,6 @@
+     private static func isAnError(for type: ClassDeclSyntax, in target: (any BuildConfiguration)?) -> Bool {
+         guard let target, target.languageVersion >= VersionTuple(6),
+               !ConformanceInspector.hasAttribute("preconcurrency", type) else { return false }
+-        if type.modifiers.contains(where: { $0.name.text == "nonisolated" }) { return true }
+         return (try? target.hasFeature(name: "InferIsolatedConformances")) == false
+     }
+ 

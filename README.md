@@ -131,7 +131,7 @@ import Testing
 }
 ```
 
-`Gen` and `zip` come from [swift-property-based](https://github.com/x-sheep/swift-property-based), which `PropertyLawKit` re-exports. The type has to be `Sendable`, and a `public` type has to say so itself.
+`Gen` and `zip` come from [swift-property-based](https://github.com/x-sheep/swift-property-based), which `PropertyLawKit` re-exports. The type has to be `Sendable`. A `public` type has to say so itself, and so does a class: Swift doesn't work it out for those.
 
 A broken Strict law throws `PropertyLawViolation`, which gives the values that broke it and a seed to run the same check again.
 
@@ -160,6 +160,8 @@ struct BookmarkPropertyLawTests {
 ```
 
 A protocol whose laws another check already runs gets no test of its own: with `Equatable, Hashable`, only the Hashable test is written. The macro warns about a type that is `Codable`, or anything else whose check compares values, when nothing in its declaration can make it `Equatable`: the test then compiles only if an extension, or a protocol of your own, adds it. To silence the warning, declare `Equatable` on the type itself, and not in an extension too.
+
+All the macros that write a test also warn about a class that doesn't say it is `Sendable`, in a target in Swift 6 mode, where its test doesn't compile. Declare `Sendable` on the class itself. Swift accepts that for a `final` class with only `let`s of `Sendable` types. Any other needs `@unchecked Sendable`, and the compiler then no longer looks for data races on it, so that is up to you. The macro stays silent if it can't be sure, and so does any compiler before Swift 6.3.
 
 Because the tests are written beside the type, the type's target links Swift Testing ([Installation](#installation)). For the types of an app, use one of the other two ways.
 

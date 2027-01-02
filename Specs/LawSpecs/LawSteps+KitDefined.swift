@@ -77,21 +77,31 @@ extension LawSteps {
         try registry.define("@{word} is attached to:") { world, context in
             try world.kitDefined.attach(context.arguments[0].text, to: context.docString().content)
         }
+        try registry.define("@{word} is attached in Swift {int} mode to:") { world, context in
+            let mode = try int(context.arguments[1])
+            try expect([5, 6].contains(mode), "Swift has no mode \(mode) that the kit supports: it is 5 or 6.")
+            try world.kitDefined.attach(
+                context.arguments[0].text,
+                to: context.docString().content,
+                languageMode: mode
+            )
+        }
         try registry.define("the macro writes this test:") { world, context in
             let macro = try world.kitDefined.requireExpansion()
             try expectEqual(macro.written, context.docString().content, what: "The code it wrote")
             try expect(macro.messages.isEmpty, "It also said: \(macro.messages.joined(separator: " "))")
         }
         try registry.define("the macro writes these law checks:") { world, context in
-            let expected = try rows(of: context.dataTable(), header: checkHeader)
             let macro = try world.kitDefined.requireExpansion()
-            try expectEqual(
-                rows: macro.tests.map { [$0.type, $0.check] },
-                expected,
-                what: "The checks it wrote",
-                header: checkHeader
-            )
+            try expectChecks(context.dataTable(), in: macro)
             try expect(macro.messages.isEmpty, "It also said: \(macro.messages.joined(separator: " "))")
+        }
+        try registry.define("the macro warns {string}, and writes these law checks:") { world, context in
+            let macro = try world.kitDefined.requireExpansion()
+            let words = try string(context.arguments[0])
+            try expectChecks(context.dataTable(), in: macro)
+            try expect(macro.messages.count == 1, "It said \(macro.messages.count) things: \(macro.messages)")
+            try expect(macro.messages[0].contains(words), "It said: \(macro.messages[0])")
         }
         try registry.define("the macro writes nothing, and says {string}") { world, context in
             let macro = try world.kitDefined.requireExpansion()
@@ -100,6 +110,16 @@ extension LawSteps {
             try expect(macro.messages.count == 1, "It said \(macro.messages.count) things: \(macro.messages)")
             try expect(macro.messages[0].contains(words), "It said: \(macro.messages[0])")
         }
+    }
+
+    /// The checks in what a macro wrote are those of the table, in order.
+    private static func expectChecks(_ table: DataTable, in macro: AttachedMacro) throws {
+        try expectEqual(
+            rows: macro.tests.map { [$0.type, $0.check] },
+            rows(of: table, header: checkHeader),
+            what: "The checks it wrote",
+            header: checkHeader
+        )
     }
 
     private static func sequenceCheck(_ protocolName: String, in world: LawWorld) throws -> SequenceCheck {

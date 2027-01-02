@@ -1,0 +1,10 @@
+--- a/Sources/PropertyLawMacroImpl/SendableCheck.swift
++++ b/Sources/PropertyLawMacroImpl/SendableCheck.swift
+@@ -48,7 +48,6 @@
+     /// macro.
+     private static func mayBeSendable(_ type: ClassDeclSyntax) -> Bool {
+         ConformanceInspector.isOnMainActor(type)
+-            || ConformanceInspector.hasUnknownAttribute(type)
+             || !ConformanceInspector.names(in: type.inheritanceClause)
+                 .allSatisfy(SendableNames.isKnownToLackSendable)
+     }

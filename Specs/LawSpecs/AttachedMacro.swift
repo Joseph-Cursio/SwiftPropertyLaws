@@ -11,8 +11,12 @@ struct AttachedMacro {
     /// The law checks in the code it wrote.
     var tests: [GeneratedTest] { GeneratedTest.tests(in: written) }
 
-    init(_ name: String, _ implementation: any Macro.Type, on declaration: String) {
-        let expansion = MacroExpansion(of: "@\(name)\n\(declaration)", macros: [name: implementation])
+    init(_ name: String, _ implementation: any Macro.Type, on declaration: String, languageMode: Int) {
+        let expansion = MacroExpansion(
+            of: "@\(name)\n\(declaration)",
+            macros: [name: implementation],
+            languageMode: languageMode
+        )
         written = Parser.parse(source: expansion.expanded).statements
             .dropFirst()
             .map(\.trimmedDescription)

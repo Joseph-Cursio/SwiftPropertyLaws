@@ -3833,6 +3833,134 @@
       "expected": "killed",
       "test": "anExtensionElsewhereDoesNotHideTheType",
       "label": "`extension Color` of SwiftUI's hides a dependency's `Color` in every file, and what holds that one gets no generator."
+    },
+    {
+      "id": "sendable-warning-forgets-nonisolated",
+      "patch": "patches/sendable-warning-forgets-nonisolated.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aNonisolatedClassIsWarnedAboutInAnyTarget",
+      "label": "A macro says nothing about a `nonisolated` class in a target that puts the others on the main actor."
+    },
+    {
+      "id": "sendable-warning-for-a-preconcurrency-class",
+      "patch": "patches/sendable-warning-for-a-preconcurrency-class.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aPreconcurrencyClassIsNotWarnedAbout",
+      "label": "A macro warns about a `@preconcurrency` class, whose test compiles."
+    },
+    {
+      "id": "underscored-attribute-is-always-swifts",
+      "patch": "patches/underscored-attribute-is-always-swifts.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aClassThatMayBeSendableIsNotWarnedAbout",
+      "label": "A class on a global actor called `_Store` is taken for one on no actor."
+    },
+    {
+      "id": "kit-invariants-may-be-sendable",
+      "patch": "patches/kit-invariants-may-be-sendable.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aNameInTheListDoesNotSilenceIt",
+      "label": "A macro says nothing about a class that checks an invariant of two kinds."
+    },
+    {
+      "id": "interaction-macro-warns-without-a-test",
+      "patch": "patches/interaction-macro-warns-without-a-test.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aGenericClassIsOnlyToldThatItIsGeneric",
+      "label": "`@InteractionInvariantTests` warns about the test of a generic class, which it does not write."
+    },
+    {
+      "id": "sendable-warning-in-swift-5-mode",
+      "patch": "patches/sendable-warning-in-swift-5-mode.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aBuildThatMayWorkIsNotWarnedAbout",
+      "label": "A macro warns about a class in Swift 5 mode, where its test compiles."
+    },
+    {
+      "id": "sendable-warning-for-an-unknown-build",
+      "patch": "patches/sendable-warning-for-an-unknown-build.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aBuildThatMayWorkIsNotWarnedAbout",
+      "label": "A macro warns when the compiler doesn't say how the target is built."
+    },
+    {
+      "id": "sendable-warning-ignores-default-isolation",
+      "patch": "patches/sendable-warning-ignores-default-isolation.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aBuildThatMayWorkIsNotWarnedAbout",
+      "label": "A macro warns in a target that puts every class on the main actor."
+    },
+    {
+      "id": "sendable-warning-ignores-attributes",
+      "patch": "patches/sendable-warning-ignores-attributes.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aClassThatMayBeSendableIsNotWarnedAbout",
+      "label": "A macro warns about a class on a global actor."
+    },
+    {
+      "id": "sendable-warning-ignores-the-main-actor",
+      "patch": "patches/sendable-warning-ignores-the-main-actor.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aClassThatMayBeSendableIsNotWarnedAbout",
+      "label": "A macro warns about a class on the main actor."
+    },
+    {
+      "id": "sendable-warning-trusts-unknown-names",
+      "patch": "patches/sendable-warning-trusts-unknown-names.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aClassThatMayBeSendableIsNotWarnedAbout",
+      "label": "A macro warns about a class with a superclass or a protocol that may be `Sendable`."
+    },
+    {
+      "id": "sibling-macros-do-not-warn-about-sendable",
+      "patch": "patches/sibling-macros-do-not-warn-about-sendable.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "everyMacroWarnsAndWritesTheTest",
+      "label": "The macros for copies and identity don't warn about a class that isn't `Sendable`."
+    },
+    {
+      "id": "interaction-macro-does-not-warn-about-sendable",
+      "patch": "patches/interaction-macro-does-not-warn-about-sendable.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "everyMacroWarnsAndWritesTheTest",
+      "label": "`@InteractionInvariantTests` doesn't warn about a class that isn't `Sendable`."
+    },
+    {
+      "id": "suite-macro-does-not-warn-about-sendable",
+      "patch": "patches/suite-macro-does-not-warn-about-sendable.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "everyMacroWarnsAndWritesTheTest",
+      "label": "`@PropertyLawSuite` doesn't warn about a class with a `gen()` that isn't `Sendable`."
+    },
+    {
+      "id": "suite-macro-warns-twice-about-sendable",
+      "patch": "patches/suite-macro-warns-twice-about-sendable.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "aClassWithoutAGeneratorIsWarnedAboutOnce",
+      "label": "`@PropertyLawSuite` says twice that a class without a generator must be `Sendable`."
+    },
+    {
+      "id": "documented-class-is-not-sendable",
+      "patch": "patches/documented-class-is-not-sendable.patch",
+      "shape": "macro-sendable",
+      "expected": "killed",
+      "test": "theExampleInTheDocsIsTheOneThatCompiles",
+      "label": "The example in the docs of `DefensiveCopy` doesn't compile in Swift 6 mode."
     }
   ]
 }

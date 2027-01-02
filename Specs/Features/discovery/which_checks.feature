@@ -268,6 +268,18 @@ Feature: The protocols a type declares decide which law checks it gets
         """
       Then the macro's warning about Settings says "Settings doesn't declare Equatable, which the check for Codable needs."
 
+    # Without the `gen()` it would get another warning, which names Sendable already. Discovery skips a class without a
+    # `gen()` and keeps one like this, as skipped_types.feature shows.
+    Scenario: The macro warns about a class that doesn't say it is Sendable
+      Given the type declared as:
+        """swift
+        final class Counter: Equatable {
+          static func == (left: Counter, right: Counter) -> Bool { true }
+          static func gen() -> Generator<Counter, some SendableSequenceType> { Gen.always(Counter()) }
+        }
+        """
+      Then the macro's warning about Counter says "Counter is a class that doesn't declare Sendable, which every check needs."
+
     # Nothing says what `Tag` is. The PRD (§4.4) says to check such types by hand, as `Tagged<Int>`.
     Scenario: A generic type gets no check
       Given the type declared as:

@@ -25,20 +25,34 @@
 /// by reference — no `inout`):
 ///
 /// ```swift
-/// final class Node: StableIdentity {
+/// final class Node: StableIdentity, @unchecked Sendable {
+///     enum Mutation: CaseIterable, Sendable {
+///         case relabel
+///     }
+///
 ///     let id: Int
-///     var label: String = ""
+///     var label = ""
+///
 ///     init(id: Int) { self.id = id }
+///
 ///     static func == (lhs: Node, rhs: Node) -> Bool { lhs.id == rhs.id }
-///     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 ///
 ///     static func makeProbe() -> Node { Node(id: 0) }
-///     enum Mutation: CaseIterable, Sendable { case relabel }
+///
 ///     static func apply(_ mutation: Mutation, to target: Node) {
-///         switch mutation { case .relabel: target.label = "x" }
+///         switch mutation {
+///         case .relabel: target.label = "x"
+///         }
 ///     }
+///
+///     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 /// }
 /// ```
+///
+/// The check needs a `Sendable` type, and Swift doesn't infer that for a class.
+/// `@unchecked` also stops the compiler from finding data races on a `Node`
+/// anywhere else, so it is then up to you that no two tasks use one at the same
+/// time. The check never does.
 public protocol StableIdentity: AnyObject, Hashable {
 
     /// The type's mutation surface — one case per mutating operation, used to

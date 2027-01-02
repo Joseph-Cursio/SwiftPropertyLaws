@@ -4,6 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A macro warns about a class that isn't `Sendable` (2027-01-02, issue #247, unreleased).** Every check needs a `Sendable` type, and Swift doesn't infer that for a class. Discovery skips such a class since issue #126, but the macros wrote a test that doesn't compile in Swift 6 mode, and said nothing. They now warn (`.notSendable`) and still write it, since an extension may add the conformance. The examples in the docs of `DefensiveCopy` and `StableIdentity` had the same fault, and compile now.
+
+**The release notes must say so:** in Swift 6 mode the warning is new for a class that is `Sendable` only in an extension, and with warnings as errors it stops the build until the class itself declares it.
+
+What a later change must not undo:
+- **The warning comes only where the test can't compile** (`SendableCheck.isAnError`). `MacroExpansionContext.buildConfiguration` gives the language mode, from Swift 6.3 on. In Swift 5 mode the test compiles, and for a `@preconcurrency` class Swift only warns.
+- **A target with the feature `InferIsolatedConformances` gets no warning.** A default isolation of `MainActor` turns it on and makes a class `Sendable`, and nothing else tells a macro so. A `nonisolated` class is warned about there too.
+- **An attribute, superclass or protocol that isn't known keeps it silent.** The lists of names are in `SendableNames`, in `PropertyLawCore`, and discovery uses them too.
+- **`@_Store` may be a global actor.** Of the attributes that start with an underscore, only those that go on with a small letter are Swift's own. `@_Concurrency.MainActor` is the main actor. Discovery follows this too, and keeps the checks of such classes.
+- **`@PropertyLawSuite` warns once.** The reason why a class has no generator names `Sendable` already.
+
+Not covered: a struct that holds such a class, and a `public` struct or enum that doesn't say it is `Sendable`. Both still get a test that doesn't compile in Swift 6 mode, without a warning.
+
+Tests: `SendableWarningTests`, `DocumentedClassTests.swift` (compiling it is the proof), and scenarios in `value_semantics.feature` and `which_checks.feature`. Sixteen new mutants in a `macro-sendable` shape and thirteen regenerated, all killed.
+
 **A type of a dependency is used only where a test can name and make it (2027-01-02, issues #149, #152 and #128, unreleased).** For `struct Order: Equatable { let price: Price }` with `Price` from a module `Shop`, discovery called an initializer that isn't public, or didn't import `Shop`, or took another module's `Price`. Each stopped the whole test target from building. `DependencyInterface` now reads what is public, `TypeHome` and `TypeUniverse` work out which type a name means, and `ImportPlan` writes the imports. The advisory notes cover the target's own code only.
 
 **The release notes must say so:** the `import` lines of every generated file that uses a dependency's type change, to `import struct Shop.Price`. Some types lose a generator, which didn't compile. `--context-files` takes `Module=path` as before.
@@ -40,7 +55,7 @@ What a later change must not undo:
 - **A bare `Task`, `Result`, `Measurement` or `Predicate` in an extension isn't taken for the standard one by a macro,** and neither is `Shop.Array` (`GenericParameters.openType`). Apps have types by these names.
 - **The bare name of a generic type gives no generator** (`TypeShape.isGeneric`), also if the type has a `gen()`. `var box = Box(item: 3)` doesn't say what `Box` holds. This one worked before if the `gen()` happened to fit, and the release notes must say so.
 
-Not covered: a class that is `Sendable` only because its target isolates everything to the main actor by default is skipped, until it says `@MainActor` or `Sendable`. A generic type whose `gen()` is only in the test target, or in an extension of a typealias, is skipped too. The macros still write a test for a class that isn't `Sendable`, and for a type in a plain `extension Box` of the user's own. A struct that holds such a class still gets one from both. So does a class with a custom global actor or a name that discovery doesn't know. A public type on the main actor is skipped as not `Sendable`, as it was before.
+Not covered: a class that is `Sendable` only because its target isolates everything to the main actor by default is skipped, until it says `@MainActor` or `Sendable`. A generic type whose `gen()` is only in the test target, or in an extension of a typealias, is skipped too. The macros still write a test for a type in a plain `extension Box` of the user's own. A struct that holds such a class still gets one from both. So does a class with a custom global actor or a name that discovery doesn't know. A public type on the main actor is skipped as not `Sendable`, as it was before.
 
 Tests: `ClassSendableTests`, `GenericTypeTests`, `GenericTypeMacroTests`, `EndToEndBox.swift` (compiling it is the proof), and scenarios in `which_checks.feature`, `skipped_types.feature` and `missing_conformances.feature`, three of which were `@wip`. Twenty-five new mutants in the shapes `generic-types` and `class-sendable`, and thirteen regenerated, all killed.
 

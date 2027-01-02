@@ -1,0 +1,11 @@
+--- a/Sources/PropertyLawCore/SendableNames.swift
++++ b/Sources/PropertyLawCore/SendableNames.swift
+@@ -38,7 +38,7 @@
+         .union(KnownProtocol.allCases.map(\.declarationName))
+         .union([
+             "NSCoding", "NSCopying", "NSMutableCopying", "NSObject", "NSObjectProtocol", "NSSecureCoding", "OptionSet",
+-            "ActionIdempotenceInvariant", "BiconditionalInvariant", "CardinalityInvariant", "ConservationInvariant",
++            "CardinalityInvariant", "ConservationInvariant",
+             "DefensiveCopy", "InteractionInvariant", "ReferentialIntegrityInvariant", "StableIdentity",
+             "ValueSemantic",
+         ])

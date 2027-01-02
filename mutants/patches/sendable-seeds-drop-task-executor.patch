@@ -1,10 +1,8 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift b/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-index 7bda791..2eee3a9 100644
---- a/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-+++ b/Sources/PropertyLawDiscoveryTool/SendableProtocols.swift
-@@ -48,7 +48,7 @@ enum SendableProtocols {
+--- a/Sources/PropertyLawCore/SendableNames.swift
++++ b/Sources/PropertyLawCore/SendableNames.swift
+@@ -11,7 +11,7 @@
      /// `SendableMetatype` is not here: `Sendable` refines it, not the reverse.
-     static let standardLibraryRefinements: Set<String> = [
+     package static let standardLibraryRefinements: Set<String> = [
          "Actor", "Clock", "CodingKey", "DurationProtocol", "Error", "Executor",
 -        "InstantProtocol", "SerialExecutor", "TaskExecutor", "UnsafeSendable",
 +        "InstantProtocol", "SerialExecutor", "UnsafeSendable",
