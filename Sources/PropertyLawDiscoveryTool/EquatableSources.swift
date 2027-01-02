@@ -1,6 +1,7 @@
 import PropertyLawCore
 
-/// Tells whether a scanned type may be `Equatable`.
+/// Tells whether a scanned type may be `Equatable`, and whether a class may be
+/// `Sendable`.
 ///
 /// Some checks compare whole values, though the protocol they check doesn't ask
 /// for `Equatable`: `struct Settings: Codable` is fine, and
@@ -18,7 +19,29 @@ import PropertyLawCore
 /// mean, and takes the rest into account. Two names that are written differently
 /// may be one type: `Line` in `extension Demo.Order` is `Order.Line`, and a
 /// typealias can stand anywhere in a name.
+///
+/// `Sendable` is asked about in the same way and for the same reason
+/// (issue #126): a class keeps its checks unless it is sure to lack it.
 struct EquatableSources {
+    /// What is asked about a type.
+    private enum Trait {
+        case equatable, sendable
+
+        func isKnownToBeLacking(in name: String) -> Bool {
+            switch self {
+            case .equatable: KnownProtocol.isKnownToLackEquatable(name)
+            case .sendable: KnownProtocol.isKnown(name, in: SendableProtocols.namesWithoutSendable)
+            }
+        }
+
+        func mayComeAnyway(with declaration: ConformanceClauses.Declaration) -> Bool {
+            switch self {
+            case .equatable: declaration.mayBeEquatableAnyway
+            case .sendable: declaration.mayBeSendableAnyway
+            }
+        }
+    }
+
     private typealias Declaration = ConformanceClauses.Declaration
     private typealias Origin = ConformanceClauses.Origin
     private typealias Place = ConformanceClauses.Place
@@ -61,7 +84,13 @@ struct EquatableSources {
     /// `false` only if the declaration was read, and every name in it and in its
     /// extensions is known not to bring `Equatable`, however long the chain of
     /// protocols and superclasses.
-    func mayBeEquatable(_ typeName: String) -> Bool {
+    func mayBeEquatable(_ typeName: String) -> Bool { mayBe(.equatable, typeName) }
+
+    /// The same for `Sendable` and a class. Swift works it out by itself for a
+    /// struct or an enum that isn't public.
+    func mayBeSendable(_ className: String) -> Bool { mayBe(.sendable, className) }
+
+    private func mayBe(_ trait: Trait, _ typeName: String) -> Bool {
         let all = declarations[typeName.filter { $0 != "`" }] ?? []
         // The scan ignores a dependency's type when the target has one of the
         // same name. One inside `#if` may only stand in for it.
@@ -74,10 +103,10 @@ struct EquatableSources {
         var open = own.flatMap(withExtensions)
         var seen: Set<Written> = []
         while let declaration = open.popLast() {
-            if declaration.mayBeEquatableAnyway { return true }
+            if trait.mayComeAnyway(with: declaration) { return true }
             for name in declaration.inherited
             where seen.insert(Written(name: name, place: declaration.place)).inserted {
-                guard let found = meanings(of: name, at: declaration.place) else { return true }
+                guard let found = meanings(of: name, at: declaration.place, lacking: trait) else { return true }
                 open += found.flatMap(withExtensions)
             }
         }
@@ -85,9 +114,9 @@ struct EquatableSources {
     }
 
     /// The declarations that `name` may stand for. Empty for a protocol known not
-    /// to bring `Equatable`, and `nil` if it may be something that wasn't read,
+    /// to bring the trait, and `nil` if it may be something that wasn't read,
     /// such as `Equatable` itself.
-    private func meanings(of name: String, at place: Place) -> [Declaration]? {
+    private func meanings(of name: String, at place: Place, lacking trait: Trait) -> [Declaration]? {
         let last = Self.lastPart(of: name)
         let isBare = last == name
         let found = (inheritable[last] ?? []).filter { candidate in
@@ -99,7 +128,7 @@ struct EquatableSources {
             let ofTheTarget = found.filter { $0.place.origin == .target }
             if ofTheTarget.contains(where: \.isAlwaysThere) { return ofTheTarget }
         }
-        guard KnownProtocol.isKnownToLackEquatable(name)
+        guard trait.isKnownToBeLacking(in: name)
             || found.contains(where: { isCertain($0, for: name, at: place) }) else { return nil }
         return found
     }

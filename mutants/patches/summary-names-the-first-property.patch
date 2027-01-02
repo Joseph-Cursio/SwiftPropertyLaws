@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift b/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
+--- a/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
++++ b/Sources/PropertyLawDiscoveryTool/PropertyLawDiscoveryTool.swift
+@@ -207,8 +207,7 @@
+     /// where discovery can say it, and one annotation is all the type needs.
+     private static func untypedPropertyNote(for entry: ConformanceMap.Entry, in map: ConformanceMap) -> String {
+         guard todoCategory(for: entry.derivationStrategy) == untypedPropertyCategory,
+-              let property = map.shapesByName[entry.typeName]?.storedMembers
+-                  .first(where: { $0.typeName == StoredMember.unknownTypeName }) else { return "" }
++              let property = map.shapesByName[entry.typeName]?.storedMembers.first else { return "" }
+         return " (write the type of `\(property.name)`)"
+     }
+ 

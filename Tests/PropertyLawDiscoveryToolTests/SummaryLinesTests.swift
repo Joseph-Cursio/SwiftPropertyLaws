@@ -67,6 +67,36 @@ struct SummaryLinesTests {
         ])
     }
 
+    /// Discovery prints the reason nowhere else, and one written type is all that such a type needs.
+    @Test func aPropertyWithoutAWrittenTypeIsNamed() throws {
+        let shape = TypeShape(
+            name: "Visit",
+            kind: .struct,
+            inheritedTypes: ["Equatable"],
+            hasUserGen: false,
+            storedMembers: [
+                StoredMember(name: "page", typeName: "Int"),
+                StoredMember(name: "token", typeName: StoredMember.unknownTypeName),
+            ]
+        )
+        let visit = ConformanceMap.Entry(
+            typeName: "Visit",
+            conformances: [.equatable],
+            provenances: [],
+            derivationStrategy: DerivationStrategist.strategy(for: shape)
+        )
+        let lines = PropertyLawDiscoveryTool.summaryLines(
+            invocation: try invocation(),
+            map: ConformanceMap(entries: [visit], parseFailures: [], shapesByName: ["Visit": shape]),
+            suppressions: []
+        )
+        #expect(lines.suffix(3) == [
+            "  types needing manual gen() (1):",
+            "    [1] property written without its type",
+            "      - Visit (write the type of `token`)",
+        ])
+    }
+
     /// Type names are listed up to 25 `.todo` types and left out above that,
     /// so a large scan's summary stays readable. The count and buckets stay.
     @Test("todo names are listed up to 25 and omitted beyond", arguments: [25, 26])

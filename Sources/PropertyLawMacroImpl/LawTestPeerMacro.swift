@@ -101,6 +101,7 @@ enum LawTestPeerMacro {
             context.diagnose(Diagnostic(node: declaration, message: config.missingConformance))
             return []
         }
+        guard GenericTypeCheck.passes(declaration, named: target.name, in: context) else { return [] }
         return [emitPeerSuite(typeName: target.name, config: config)]
     }
 

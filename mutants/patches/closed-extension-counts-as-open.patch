@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -216,7 +216,7 @@
+                 || (!node.is(ExtensionDeclSyntax.self) && ConformanceInspector.isOnMainActor(node))
+                 || enclosing.contains(where: \.hasUnknownAttribute),
+             genericParameters: GenericParameters.names(of: node),
+-            sameTypes: enclosing.flatMap(\.sameTypes)
++            sameTypes: []
+         )
+     }
+ 

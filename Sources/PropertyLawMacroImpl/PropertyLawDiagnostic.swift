@@ -29,6 +29,10 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
     /// because an extension it can't see may add the conformance.
     case notEquatable(typeName: String, protocols: [String])
 
+    /// The type is generic, or inside the generic type `open`, so a test can't
+    /// name it. Nothing is written.
+    case genericType(typeName: String, open: String)
+
     /// `@Discoverable(group:)` was supplied a non-literal argument
     /// (variable ref, interpolated string, etc.). The discovery plugin
     /// only reads string literals at scan time — see `RoundTripFinder`
@@ -87,6 +91,11 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
                 + ". The test compiles only if an extension or a protocol of your own adds it. "
                 + "To silence this, declare it here and nowhere else."
 
+        case let .genericType(typeName, open):
+            return (open == typeName ? "\(typeName) is generic" : "\(typeName) is inside the generic type \(open)")
+                + ", so no test is written. A check has to name a concrete type. "
+                + "Write it by hand, with \(open)<…> filled in."
+
         case .discoverableGroupNotLiteral:
             return "@Discoverable(group:) requires a string literal — the "
                 + "discovery plugin reads the value at scan time and can't "
@@ -131,6 +140,7 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         case .noKnownConformance: id = "noKnownConformance"
         case .cannotDeriveGenerator: id = "cannotDeriveGenerator"
         case .notEquatable: id = "notEquatable"
+        case .genericType: id = "genericType"
         case .discoverableGroupNotLiteral: id = "discoverableGroupNotLiteral"
         case .noInteractionInvariantConformance: id = "noInteractionInvariantConformance"
         case .noValueSemanticConformance: id = "noValueSemanticConformance"
@@ -144,7 +154,7 @@ internal enum PropertyLawDiagnostic: DiagnosticMessage {
         switch self {
         case .nonTypeDecl: return .error
 
-        case .noKnownConformance, .cannotDeriveGenerator, .notEquatable,
+        case .noKnownConformance, .cannotDeriveGenerator, .notEquatable, .genericType,
              .discoverableGroupNotLiteral,
              .noInteractionInvariantConformance,
              .noValueSemanticConformance,

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -68,8 +68,6 @@
+             let names: [(name: String, typeName: String)]
+             if let type {
+                 names = namedTypes(of: binding.pattern, annotated: type)
+-            } else if let value = binding.initializer?.value {
+-                names = namedTypes(of: binding.pattern, from: value, trustsIntegers: !isWrapped)
+             } else {
+                 continue
+             }

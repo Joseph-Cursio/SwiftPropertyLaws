@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawMacroImpl/GenericTypeCheck.swift b/Sources/PropertyLawMacroImpl/GenericTypeCheck.swift
+--- a/Sources/PropertyLawMacroImpl/GenericTypeCheck.swift
++++ b/Sources/PropertyLawMacroImpl/GenericTypeCheck.swift
+@@ -21,7 +21,7 @@
+     ) -> Bool {
+         let isGeneric = !GenericParameters.names(of: declaration).isEmpty && !hasConcreteGenerator
+         let around = context.lexicalContext.lazy.compactMap(GenericParameters.openType(around:))
+-        guard let open = isGeneric ? name : around.first else { return true }
++        guard let open = isGeneric ? name : (around.first == "" ? "" : nil) else { return true }
+         context.diagnose(Diagnostic(
+             node: declaration,
+             message: PropertyLawDiagnostic.genericType(typeName: name, open: open)

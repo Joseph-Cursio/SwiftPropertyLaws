@@ -48,7 +48,8 @@ enum PropertyLawDiscoveryTool {
         let invocation = try ToolInvocation(arguments: arguments)
         let map = ModuleScanner.scan(
             sourceFiles: invocation.sourceFiles,
-            contextFiles: invocation.contextFiles
+            contextFiles: invocation.contextFiles,
+            module: invocation.moduleName
         )
         let suppressions = SuppressionParser.parse(existingFileAt: invocation.outputPath)
         let generated = GeneratedFileEmitter.emit(
@@ -196,12 +197,23 @@ enum PropertyLawDiscoveryTool {
             // List names only for small result sets to keep output scannable.
             if todoEntries.count <= 25 {
                 for entry in todoEntries {
-                    lines.append("      - \(entry.typeName)")
+                    lines.append("      - \(entry.typeName)" + untypedPropertyNote(for: entry, in: map))
                 }
             }
         }
         return lines
     }
+
+    /// Names the property to write a type on. The summary is the only place
+    /// where discovery can say it, and one annotation is all the type needs.
+    private static func untypedPropertyNote(for entry: ConformanceMap.Entry, in map: ConformanceMap) -> String {
+        guard todoCategory(for: entry.derivationStrategy) == untypedPropertyCategory,
+              let property = map.shapesByName[entry.typeName]?.storedMembers
+                  .first(where: { $0.typeName == StoredMember.unknownTypeName }) else { return "" }
+        return " (write the type of `\(property.name)`)"
+    }
+
+    private static let untypedPropertyCategory = "property written without its type"
 
     /// The types that got a suite without some of their checks, and why.
     private static func leftOutLines(_ entries: [ConformanceMap.Entry]) -> [String] {
@@ -269,6 +281,7 @@ enum PropertyLawDiscoveryTool {
         ("user `init", "user-defined init"),
         ("memberwise derivation supports up to", "arity > 10"),
         ("memberwise initializer", "access-restricted member (private/fileprivate)"),
+        ("is written without its type", untypedPropertyCategory),
         ("stored property", "unsupported member type (nested/custom)"),
         ("declares no cases", "caseless enum (uninhabited)"),
         ("associated values; case enumeration", "enum case over the arity limit"),

@@ -40,12 +40,18 @@ package extension KnownProtocol {
     /// Whether `name`, as an inheritance clause writes it, is one of
     /// `namesWithoutEquatable`, alone or after the module it comes from.
     static func isKnownToLackEquatable(_ name: String) -> Bool {
+        isKnown(name, in: namesWithoutEquatable)
+    }
+
+    /// Whether `name` is one of `names`, alone or after a module that has such
+    /// names.
+    static func isKnown(_ name: String, in names: Set<String>) -> Bool {
         let parts = name.split(separator: ".").map(String.init)
-        guard let last = parts.last, namesWithoutEquatable.contains(last) else { return false }
+        guard let last = parts.last, names.contains(last) else { return false }
         return parts.count == 1 || (parts.count == 2 && modulesOfKnownNames.contains(parts[0]))
     }
 
     private static let modulesOfKnownNames: Set<String> = [
-        "Swift", "_Concurrency", "Combine", "Foundation", "Observation", "PropertyLawKit",
+        "Swift", "_Concurrency", "Combine", "Foundation", "ObjectiveC", "Observation", "PropertyLawKit",
     ]
 }

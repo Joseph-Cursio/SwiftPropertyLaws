@@ -1,9 +1,11 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+index 9625312..fdde90b 100644
 --- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
 +++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
-@@ -100,7 +100,7 @@
+@@ -129,7 +129,7 @@ struct EquatableSources {
              if ofTheTarget.contains(where: \.isAlwaysThere) { return ofTheTarget }
          }
-         guard KnownProtocol.isKnownToLackEquatable(name)
+         guard trait.isKnownToBeLacking(in: name)
 -            || found.contains(where: { isCertain($0, for: name, at: place) }) else { return nil }
 +            || !found.isEmpty else { return nil }
          return found

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+@@ -107,7 +107,7 @@
+         }
+         // One with a `gen()` keeps its checks: a test target in Swift 5 mode
+         // compiles them.
+-        if hasChecks, aggregate.typeKind == .class, !requiresExplicitSendable(aggregate), !aggregate.hasUserGen,
++        if hasChecks, aggregate.typeKind == .class, !requiresExplicitSendable(aggregate),
+            !refinements.equatable.mayBeSendable(typeName) {
+             return .classNotSendable
+         }

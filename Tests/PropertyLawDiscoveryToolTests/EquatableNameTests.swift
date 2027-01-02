@@ -21,11 +21,11 @@ struct EquatableNameTests {
     /// Two nested classes may share a name, and a clause may mean either.
     @Test func aNameThatMayMeanTwoClassesKeepsTheCheck() throws {
         let map = try scan("""
-        enum One { class Base: Equatable {} }
+        enum One { class Base: Equatable, @unchecked Sendable {} }
         enum Two { class Base {} }
         enum Three { class Plain {} }
-        final class Child: Two.Base, Codable {}
-        final class Other: Three.Plain, Codable {}
+        final class Child: Two.Base, Codable, @unchecked Sendable {}
+        final class Other: Three.Plain, Codable, @unchecked Sendable {}
         """)
         #expect(try checks(of: "Child", in: map) == [.codable])
         #expect(map.skippedTypes.map(\.typeName) == ["Other"])
@@ -56,7 +56,7 @@ struct EquatableNameTests {
         struct Knob {}
         extension Key: Equatable {}
         """,
-        "class Base {}\ntypealias Root = Base\nextension Root: Equatable {}\nfinal class Button: Base, Codable {}",
+        "class Base {}\ntypealias Top = Base\nextension Top: Equatable {}\nclass Button: Base, Codable, Sendable {}",
         "private enum Main { struct Button {} }\nstruct Button: Codable {}\nextension Main.Button: Equatable {}",
         """
         #if DEBUG
@@ -157,7 +157,7 @@ struct EquatableNameTests {
     @Test(arguments: ["open class Base {}", "public class Base {}"])
     func aDependencysClassWithoutEquatableDoesNotSupplyIt(context: String) throws {
         for name in ["Base", "Core.Base"] {
-            let source = "import Core\nfinal class User: \(name), Codable {}"
+            let source = "import Core\nfinal class User: \(name), Codable, Sendable {}"
             #expect(try scan(source, context: context).entries.isEmpty)
         }
     }
@@ -219,7 +219,7 @@ struct EquatableNameTests {
         protocol Entity {}
         enum Host { protocol Entity: Equatable {}
             class Base: Entity {} }
-        final class User: Host.Base, Entity, Codable {}
+        final class User: Host.Base, Entity, Codable, @unchecked Sendable {}
         """)
         #expect(try checks(of: "User", in: map) == [.codable])
     }
@@ -228,7 +228,7 @@ struct EquatableNameTests {
         let map = try scan("""
         struct `Default`: Codable {}
         enum One { class Base {}
-            enum Two { final class User: Base, Codable {} } }
+            enum Two { final class User: Base, Codable, @unchecked Sendable {} } }
         """)
         #expect(map.skippedTypes.map(\.typeName) == ["One.Two.User", "`Default`"])
     }

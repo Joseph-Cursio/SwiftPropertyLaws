@@ -62,6 +62,22 @@ struct InitializerTodoReasonTests {
         #expect(!text.contains("known: Known"))
     }
 
+    /// `Subject()` always makes the same value, so the reason names a property that never varies.
+    @Test("when only `init()` is left, the reason names a property it always sets the same")
+    func onlyTheEmptyInitializer() throws {
+        let text = try #require(reason(shape([InitializerSignature(parameters: [])])))
+        #expect(text.contains("is `init()`, and it gives `storage` the same value every time"))
+    }
+
+    @Test("a private `init()` is not said to be usable")
+    func privateEmptyInitializer() throws {
+        let text = try #require(reason(shape([
+            InitializerSignature(parameters: [], accessLevel: .private),
+            InitializerSignature(parameters: [parameter("a", "Int")], isThrowing: true),
+        ])))
+        #expect(text.contains("don't support derivation"))
+    }
+
     /// With nothing tried, no parameter type is at fault.
     @Test("when every initializer is declined, no parameter is blamed")
     func allDeclinedBlamesNoParameter() throws {

@@ -144,6 +144,17 @@ Feature: Which types `--advisory` says could declare a protocol
         | type    | defines            | protocol |
         | Barcode | `func hash(into:)` | Hashable |
 
+    Scenario: A type that discovery skips gets no note for what it declares
+      Given the source file:
+        """swift
+        public struct Price: Equatable {
+          let cents: Int
+          public static func == (first: Price, second: Price) -> Bool { first.cents == second.cents }
+        }
+        """
+      When discovery runs with "--advisory"
+      Then discovery suggests no conformance
+
     # The PRD (§5.4) gives a note only when the protocol is not already declared. These types have it, and the note says
     # they don't.
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/151
@@ -158,7 +169,6 @@ Feature: Which types `--advisory` says could declare a protocol
 
       Examples:
         | type                                             | code |
-        | A public type that is Equatable and not Sendable | public struct Price: Equatable { let cents: Int; public static func == (first: Price, second: Price) -> Bool { first.cents == second.cents } } |
         | An option set (always Equatable)                 | struct Toppings: OptionSet { let rawValue: Int; static func == (first: Toppings, second: Toppings) -> Bool { first.rawValue == second.rawValue } } |
         | A type whose own protocol includes Hashable      | protocol Identifier: Hashable {}; struct OrderID: Identifier { let number: Int; func hash(into hasher: inout Hasher) { hasher.combine(number) } } |
         | A type that conforms to `Swift.Hashable`         | struct Barcode: Swift.Hashable { let digits: String; func hash(into hasher: inout Hasher) { hasher.combine(digits) } } |

@@ -163,7 +163,7 @@ A protocol whose laws another check already runs gets no test of its own: with `
 
 Because the tests are written beside the type, the type's target links Swift Testing ([Installation](#installation)). For the types of an app, use one of the other two ways.
 
-The macro sees only the declaration it is attached to. It writes no test for a conformance in an extension. [Generators](#generators) says how it makes values.
+The macro sees only the declaration it is attached to. It writes no test for a conformance in an extension. It writes none for a generic type either, and warns, unless the type's `gen()` says what the parameters are. [Generators](#generators) says how it makes values.
 
 ### 3. Whole-module discovery (Swift Package Plugin)
 
@@ -175,9 +175,9 @@ swift package --allow-writing-to-package-directory propertylawcheck discover --t
 
 It writes `Tests/MyAppTests/PropertyLawTests.generated.swift`, with one suite for each type that conforms to a protocol the kit knows, wherever in the target the conformance is. The file imports `MyApp` with `@testable`, so internal types are checked too.
 
-Some types get no suite, and the file's header lists them with the reason: those that are `private` or `fileprivate`, `public` ones that don't say they are `Sendable`, and those that are `Codable`, or anything else whose check compares values, but not `Equatable`. A type that has other checks too keeps those, and a comment names the one left out. `Equatable` can also come from an extension, a protocol of your own or a superclass. An extension in your test target isn't seen, so put it in the target itself. A conditional conformance gets no check either.
+Some types get no suite, and the file's header lists them with the reason: those that are `private` or `fileprivate`, `public` ones that don't say they are `Sendable`, classes that aren't `Sendable`, generic types and the types inside them, and those that are `Codable`, or anything else whose check compares values, but not `Equatable`. Check a generic type by hand, with a concrete type such as `Box<Int>`. A type that has other checks too keeps those, and a comment names the one left out. `Equatable` can also come from an extension, a protocol of your own or a superclass. An extension in your test target isn't seen, so put it in the target itself. A conditional conformance gets no check either.
 
-Some types can still get a test that doesn't compile. One that isn't `Equatable` does if it has a superclass, protocol or attribute that discovery doesn't know, because then it can't be sure. So does a `Sequence` whose elements aren't `Equatable`, and a generic type ([issue 123](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/123)). Leave the test out, as described below. Check a generic type by hand instead, with a concrete type such as `Box<Int>`.
+Some types can still get a test that doesn't compile. One that isn't `Equatable` does if it has a superclass, protocol or attribute that discovery doesn't know, because then it can't be sure. So does a `Sequence` whose elements aren't `Equatable`. Leave the test out, as described below.
 
 Options:
 
@@ -205,6 +205,8 @@ The macro and the discovery command work out how to make values of a type:
 | A struct with its own `init` | A value for each parameter of the first `init` that can be used. |
 
 A property or parameter can be one of the standard library's basic types, one of a few from Foundation such as `Date` and `UUID`, or an optional, array, set or dictionary of those. The discovery command also handles other types in your target. The macro can't, because it doesn't see them. The macro does handle a class that is declared `Sendable`, through its `init`, which the command can't do yet ([issue 145](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/145)).
+
+A property written without its type, such as `var retries = 3`, gets a value too, if the initial value shows the type. Otherwise write the type.
 
 **When nothing fits, the test doesn't compile** until you write a `static func gen()`, which is what it calls. A weak generator would have given you a test that passes without checking much. The macro also gives a warning with the reason, and `--scaffold-out` writes a first draft.
 

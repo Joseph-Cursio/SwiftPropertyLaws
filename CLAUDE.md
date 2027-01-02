@@ -4,6 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A generic type, and a class that isn't `Sendable`, get no test (2027-01-02, issues #123 and #126, unreleased).** Discovery wrote `for: Box.self` for `struct Box<Item>: Equatable`, and a check for `final class Cart: Equatable`. Neither compiles, and the whole test target went with it. Both are listed as skipped now, with a reason that says what to do. Every macro that writes tests warns about a generic type (`.genericType`) and writes nothing for it. The release notes must say so: such a type's suite disappears from the generated file.
+
+What a later change must not undo:
+- **A class is skipped only when discovery is sure** (`EquatableSources.mayBeSendable`). It asks what issue #122 asks of `Equatable`, by the same rules. A class on the main actor, or with a superclass or protocol that is, keeps its checks.
+- **A class with a `gen()` keeps its checks.** A test target in Swift 5 mode compiles them.
+- **A generic type keeps its checks if its `gen()` fixes every parameter,** as in `extension Box where Item == Int`, and so does a type declared in such an extension. `One == Two` fixes nothing.
+- **Every part of a name is looked up** (`GenericTypes.openPart(of:)`). `Box.Lid` can't be named either when only `Box` is generic.
+- **If two declarations of one name disagree, the check stays.** One may be inside `#if`.
+- **"Generic" is the reason given before "not `Sendable`".** Declaring `Sendable` doesn't help a generic type.
+- **`AdvisorySuggester` reads what a skipped type declares** (`SkippedType.declared`), for every reason. This is one row of issue #151.
+
+Not covered: a class that is `Sendable` only because its target isolates everything to the main actor by default is skipped, until it says `@MainActor` or `Sendable`. A generic type whose `gen()` is only in the test target, or in an extension of a typealias, is skipped too. The macros still write a test for a class that isn't `Sendable`, and for a type in a plain `extension Box` of the user's own. A struct that holds such a class still gets one from both. So does a class with a custom global actor or a name that discovery doesn't know.
+
+Tests: `ClassSendableTests`, `GenericTypeTests`, `GenericTypeMacroTests`, `EndToEndBox.swift` (compiling it is the proof), and scenarios in `which_checks.feature`, `skipped_types.feature` and `missing_conformances.feature`, three of which were `@wip`. Twenty-two new mutants in the shapes `generic-types` and `class-sendable`, and thirteen regenerated, all killed.
+
+**A property written without its type is varied like any other (2027-01-02, issues #138 and #150, unreleased).** `var retries = 3` was left out of the derived generator, so it was 3 in every trial, and a wrong `==` could pass. `InitialValueType` now reads the type from the value: a literal, an array or dictionary of literals, or a call that names a type, such as `UUID()`. Where the value doesn't show it, as in `makeToken()`, the type gets no generator, and the reason names the property.
+
+**The release notes must say so:** a target that built before can stop building until such a type is written or a `gen()` is added, also for a struct whose only `init` is `init()`. Generators change for every type with such a property.
+
+What a later change must not undo:
+- **A property whose type can't be read is recorded, as `StoredMember.unknownTypeName`.** Left out, it is a constant again, and nothing says so.
+- **An integer literal under an attribute says nothing.** The 12 of `@ScaledMetric var size = 12` is a `Double`. Swift's own attributes, such as `@available`, don't count.
+- **What the memberwise initializer doesn't take is passed over:** a `let` with a value, a `lazy` property, and a `private` one with a wrapper and a value. A `private lazy` one is still recorded, because Swift 6.3 refuses the call (issue #150).
+
+Not covered: a property inside `#if`, a struct that a macro rewrites, and a nested type of the user's own that is named like a built-in one, such as `Date`.
+
+Tests: `InitialValueTypeTests`, `EndToEndUntyped.swift` (compiling it is the proof), and scenarios in `generators.feature` and `no_generator.feature`. Twelve new mutants in an `untyped-properties` shape and one regenerated, all killed.
+
 **A type that isn't `Equatable` gets no check that compares it (2026-12-28, issue #122, unreleased).** For `struct Settings: Codable` discovery wrote `checkCodablePropertyLaws`, which needs `Equatable`, so the whole test target didn't build. The same went for `RawRepresentable`, `LosslessStringConvertible` and the kit's algebraic protocols. Such a check is now left out (`KnownProtocol.needEquatableBesides`). A type that loses all its checks is listed as skipped, and one that loses some has a comment above its suite. `@PropertyLawSuite` still writes the check, since it can't see an extension, and warns. The release notes must say so: where an extension adds `Equatable` the warning is new, and with warnings as errors it stops the build until the type itself declares it.
 
 What a later change must not undo:

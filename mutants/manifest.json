@@ -3057,6 +3057,278 @@
       "expected": "killed",
       "test": "onlyTheChecksThatNeedItAreNamed",
       "label": "The macro's warning blames checks that don't need Equatable as well."
+    },
+    {
+      "id": "untyped-property-is-passed-over",
+      "patch": "patches/untyped-property-is-passed-over.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "literals",
+      "label": "a property written without its type is left out again, so it keeps one value in every trial"
+    },
+    {
+      "id": "property-of-unknown-type-is-passed-over",
+      "patch": "patches/property-of-unknown-type-is-passed-over.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "unknown",
+      "label": "only properties whose value shows the type are recorded, so the others keep one value and nothing says so"
+    },
+    {
+      "id": "attribute-does-not-hide-the-type",
+      "patch": "patches/attribute-does-not-hide-the-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "attribute",
+      "label": "the 12 of @ScaledMetric var size = 12 counts as an Int, though the parameter is a Double"
+    },
+    {
+      "id": "swifts-own-attributes-hide-the-type",
+      "patch": "patches/swifts-own-attributes-hide-the-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "ownAttribute",
+      "label": "a property with @available or @usableFromInline loses its generator"
+    },
+    {
+      "id": "untyped-private-property-counts-as-internal",
+      "patch": "patches/untyped-private-property-counts-as-internal.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "access",
+      "label": "private var cache = 0 no longer stops the memberwise call, which Swift 6.3 refuses (issue #150)"
+    },
+    {
+      "id": "private-wrapped-property-is-recorded",
+      "patch": "patches/private-wrapped-property-is-recorded.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "privateWrapped",
+      "label": "a private wrapped property with a written type and a value counts as a parameter, so its type gets no generator"
+    },
+    {
+      "id": "private-lazy-property-is-passed-over",
+      "patch": "patches/private-lazy-property-is-passed-over.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "lazyProperties",
+      "label": "a private lazy property no longer stops the memberwise call, which Swift 6.3 refuses"
+    },
+    {
+      "id": "tuple-pattern-keeps-only-the-known-names",
+      "patch": "patches/tuple-pattern-keeps-only-the-known-names.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "tuplePattern",
+      "label": "the names in var (c, d) = makePair() are left out"
+    },
+    {
+      "id": "bare-set-counts-as-a-type",
+      "patch": "patches/bare-set-counts-as-a-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "unknown",
+      "label": "Set([1, 2]) is recorded as a Set of nothing"
+    },
+    {
+      "id": "any-call-names-a-type",
+      "patch": "patches/any-call-names-a-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "unknown",
+      "label": "makeID() is recorded as a type called makeID, so the reason blames that and not the property"
+    },
+    {
+      "id": "private-empty-initializer-counts-as-usable",
+      "patch": "patches/private-empty-initializer-counts-as-usable.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "privateEmptyInitializer",
+      "label": "the reason says that the test could use init(), which is private"
+    },
+    {
+      "id": "summary-names-the-first-property",
+      "patch": "patches/summary-names-the-first-property.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aPropertyWithoutAWrittenTypeIsNamed",
+      "label": "the summary tells the user to write the type of a property that has one"
+    },
+    {
+      "id": "generic-type-gets-a-check",
+      "patch": "patches/generic-type-gets-a-check.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneWithAnOpenParameterIsSkipped",
+      "label": "discovery writes a check for a generic type, which stops the test target from building"
+    },
+    {
+      "id": "nested-in-generic-gets-a-check",
+      "patch": "patches/nested-in-generic-gets-a-check.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneWithAnOpenParameterIsSkipped",
+      "label": "only the last part of a name is looked up, so a type inside a generic one gets a check"
+    },
+    {
+      "id": "any-same-type-closes-the-type",
+      "patch": "patches/any-same-type-closes-the-type.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneWithAnOpenParameterIsSkipped",
+      "label": "`where Key == String` counts as fixing `Value` too"
+    },
+    {
+      "id": "parameters-may-fix-each-other",
+      "patch": "patches/parameters-may-fix-each-other.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneWithAnOpenParameterIsSkipped",
+      "label": "`One == Two` counts as saying what both are"
+    },
+    {
+      "id": "closed-extension-counts-as-open",
+      "patch": "patches/closed-extension-counts-as-open.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneThatCanBeNamedIsKept",
+      "label": "a type in `extension Basket where Item == Int` loses a check that compiles"
+    },
+    {
+      "id": "type-arguments-are-ignored",
+      "patch": "patches/type-arguments-are-ignored.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneThatCanBeNamedIsKept",
+      "label": "`Basket<Int>` counts as leaving the parameter open"
+    },
+    {
+      "id": "one-generic-declaration-decides",
+      "patch": "patches/one-generic-declaration-decides.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "oneThatCanBeNamedIsKept",
+      "label": "of two declarations of one name, the generic one decides, though a check may mean the other"
+    },
+    {
+      "id": "dependency-decides-for-the-target",
+      "patch": "patches/dependency-decides-for-the-target.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "aDependencysTypeMayBeTheGenericOne",
+      "label": "a dependency's generic type of the same name takes the checks from the target's own"
+    },
+    {
+      "id": "concrete-gen-is-ignored",
+      "patch": "patches/concrete-gen-is-ignored.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "aGeneratorThatFixesTheParameterKeepsTheCheck",
+      "label": "a generic type loses its check though its `gen()` says what the parameter is"
+    },
+    {
+      "id": "any-gen-fixes-the-parameters",
+      "patch": "patches/any-gen-fixes-the-parameters.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "aGeneratorThatLeavesTheParameterOpenDoesNot",
+      "label": "any `gen()` keeps a generic type's check, also one that leaves the parameter open"
+    },
+    {
+      "id": "generic-reason-comes-last",
+      "patch": "patches/generic-reason-comes-last.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "itIsTheReasonGivenBeforeTheOthers",
+      "label": "a generic type is reported as not `Sendable`, and declaring that doesn't help"
+    },
+    {
+      "id": "macros-ignore-the-parameters",
+      "patch": "patches/macros-ignore-the-parameters.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "everyMacroWarnsAndWritesNothing",
+      "label": "the macros write a test for a generic type"
+    },
+    {
+      "id": "macros-ignore-what-is-around",
+      "patch": "patches/macros-ignore-what-is-around.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "aTypeInsideAnOpenOneGetsNothing",
+      "label": "the macros write a test for a type inside a generic one"
+    },
+    {
+      "id": "macro-gen-closes-the-type-around",
+      "patch": "patches/macro-gen-closes-the-type-around.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "everyTypeAroundItCounts",
+      "label": "a `gen()` that fixes the type's own parameter counts for the type around it too"
+    },
+    {
+      "id": "sibling-macros-do-not-check",
+      "patch": "patches/sibling-macros-do-not-check.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "everyMacroWarnsAndWritesNothing",
+      "label": "`@ValueSemanticTests` and its two siblings write a test for a generic type"
+    },
+    {
+      "id": "non-sendable-class-gets-a-check",
+      "patch": "patches/non-sendable-class-gets-a-check.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "oneThatNothingMakesSendableIsSkipped",
+      "label": "a class that isn't `Sendable` gets a check that no `gen()` can make compile"
+    },
+    {
+      "id": "main-actor-class-is-skipped",
+      "patch": "patches/main-actor-class-is-skipped.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "oneThatMayBeSendableIsKept",
+      "label": "a class on the main actor, or whose superclass or protocol is, loses a check that compiles"
+    },
+    {
+      "id": "class-with-gen-is-skipped",
+      "patch": "patches/class-with-gen-is-skipped.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "oneThatMayBeSendableIsKept",
+      "label": "a class with a `gen()` loses a check that compiles in Swift 5 mode"
+    },
+    {
+      "id": "unknown-protocol-lacks-sendable",
+      "patch": "patches/unknown-protocol-lacks-sendable.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "oneThatMayBeSendableIsKept",
+      "label": "a name that nobody knows counts as not bringing `Sendable`"
+    },
+    {
+      "id": "refining-names-stay-in-the-list",
+      "patch": "patches/refining-names-stay-in-the-list.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "noNameIsInBothLists",
+      "label": "`CodingKey` and the others that refine `Sendable` count as not bringing it"
+    },
+    {
+      "id": "class-without-checks-is-skipped",
+      "patch": "patches/class-without-checks-is-skipped.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "oneThatDeclaresNothingToCheckIsNotSkipped",
+      "label": "a class with nothing to check is listed as skipped"
+    },
+    {
+      "id": "advice-forgets-skipped-types",
+      "patch": "patches/advice-forgets-skipped-types.patch",
+      "shape": "class-sendable",
+      "expected": "killed",
+      "test": "noAdviceToDeclareWhatASkippedTypeDeclares",
+      "label": "`--advisory` tells the author of a skipped type to add a conformance that is there"
     }
   ]
 }

@@ -246,7 +246,7 @@ Feature: The protocols a type declares decide which law checks it gets
           let id: Int
         }
 
-        class Shape: Equatable {
+        class Shape: Equatable, @unchecked Sendable {
           static func == (first: Shape, second: Shape) -> Bool { first === second }
         }
 
@@ -268,10 +268,7 @@ Feature: The protocols a type declares decide which law checks it gets
         """
       Then the macro's warning about Settings says "Settings doesn't declare Equatable, which the check for Codable needs."
 
-    # Nothing says what `Tag` is, so the call can't compile. The PRD (§4.4) says to check such types by hand, as
-    # `Tagged<Int>`. Today both write a check for `Tagged`.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/123
-    @wip
+    # Nothing says what `Tag` is. The PRD (§4.4) says to check such types by hand, as `Tagged<Int>`.
     Scenario: A generic type gets no check
       Given the type declared as:
         """swift
@@ -282,9 +279,6 @@ Feature: The protocols a type declares decide which law checks it gets
       Then the macro and discovery both write the checks "none"
       And the generated file names only the types "Tagged"
 
-    # `Label` can't be named without saying what `Item` is. Today `Basket.Label` gets a check that doesn't compile.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/123
-    @wip
     Scenario: A type inside a generic type gets no check
       Given the source file:
         """swift

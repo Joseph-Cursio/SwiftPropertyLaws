@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+--- a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
++++ b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+@@ -44,7 +44,7 @@
+             open.subtract(fixed)
+             wasFixed = !fixed.isEmpty
+         }
+-        return open.isEmpty
++        return open.count < parameters.count
+     }
+ 
+     /// Whether a `static func gen()` here makes the generic type with its

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+--- a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
++++ b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+@@ -39,7 +39,7 @@
+         var wasFixed = true
+         while wasFixed {
+             let fixed = open.filter { name in
+-                sameTypes.contains { $0.name == name && $0.others.isDisjoint(with: open) }
++                sameTypes.contains { $0.name == name }
+             }
+             open.subtract(fixed)
+             wasFixed = !fixed.isEmpty

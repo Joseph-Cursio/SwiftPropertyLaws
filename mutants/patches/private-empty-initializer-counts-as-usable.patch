@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/DerivationStrategist+TodoReason.swift b/Sources/PropertyLawCore/DerivationStrategist+TodoReason.swift
+--- a/Sources/PropertyLawCore/DerivationStrategist+TodoReason.swift
++++ b/Sources/PropertyLawCore/DerivationStrategist+TodoReason.swift
+@@ -230,7 +230,7 @@
+                     + leafClause(for: unresolved.typeName, resolve: resolve) + "." + gen
+             }
+         }
+-        if let fixed = shape.storedMembers.first, hasCallableNoArgumentInit(shape, from: emissionSite) {
++        if let fixed = shape.storedMembers.first {
+             return prefix + "the only user `init(...)` the test could use is `init()`, and it gives "
+                 + "`\(fixed.name)` the same value every time, so a law would be tried on one value. "
+                 + "Add an `init` that takes the value." + gen

@@ -154,6 +154,12 @@ extension DerivationStrategist {
             .firstBlockingMemberwiseDerivation(from: emissionSite) {
             return memberAccessTodoReason(for: shape, blocked: blocked, emissionSite: emissionSite)
         }
+        if let untyped = shape.storedMembers.first(where: { $0.typeName == StoredMember.unknownTypeName }) {
+            return prefix + "property `\(untyped.name)` is written without its type, and its "
+                + "initial value doesn't show which it is. Write the type, as in "
+                + "`var \(untyped.name): SomeType = ...`, or provide `static func gen() -> "
+                + "Generator<\(shape.name), some SendableSequenceType>`."
+        }
         // **Consults `resolve`, the same rule `enumTodoReason` follows.** This
         // arm used to test members against the stdlib table alone, so under the
         // discovery plugin's whole-module resolver it named the first *custom*
@@ -223,6 +229,11 @@ extension DerivationStrategist {
                     + "resolves to no generator"
                     + leafClause(for: unresolved.typeName, resolve: resolve) + "." + gen
             }
+        }
+        if let fixed = shape.storedMembers.first, hasCallableNoArgumentInit(shape, from: emissionSite) {
+            return prefix + "the only user `init(...)` the test could use is `init()`, and it gives "
+                + "`\(fixed.name)` the same value every time, so a law would be tried on one value. "
+                + "Add an `init` that takes the value." + gen
         }
         // Every initializer was declined before its parameters were consulted,
         // so a sentence about parameter types would point at types that are fine.

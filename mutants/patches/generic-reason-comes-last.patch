@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+@@ -98,7 +98,7 @@
+         let checks = checks(for: typeName, aggregate, refinements: refinements)
+         let hasChecks = !checks.written.isEmpty || !checks.leftOut.isEmpty
+         // Before the other reasons, because adding a conformance doesn't help.
+-        if hasChecks, !aggregate.hasConcreteGenerator, let open = refinements.generics.openPart(of: typeName) {
++        if hasChecks, !requiresExplicitSendable(aggregate), !aggregate.hasConcreteGenerator, let open = refinements.generics.openPart(of: typeName) {
+             return .generic(open)
+         }
+         if requiresExplicitSendable(aggregate),

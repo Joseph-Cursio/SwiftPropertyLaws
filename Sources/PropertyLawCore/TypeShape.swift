@@ -29,6 +29,11 @@ public struct StoredMember: Sendable, Equatable {
         self.typeName = typeName
         self.accessLevel = accessLevel
     }
+
+    /// The `typeName` of a property that is written without a type and whose
+    /// initial value doesn't show it, as in `var id = makeID()`. Swift allows no
+    /// stored property of this written type, so it can't be mistaken for one.
+    public static let unknownTypeName = "_"
 }
 
 /// Syntax-agnostic shape of a type declaration — built from SwiftSyntax

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+@@ -36,7 +36,7 @@
+         /// parameters are. The scan passes over an extension with a `where`
+         /// clause, where that one usually stands.
+         func markConcreteGenerators(in perType: inout [String: TypeAggregate]) {
+-            for name in perType.keys where generics.hasConcreteGenerator(name) {
++            for name in perType.keys where generics.hasConcreteGenerator(name) && name.isEmpty {
+                 perType[name]?.hasUserGen = true
+                 perType[name]?.hasConcreteGenerator = true
+             }

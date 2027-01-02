@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/GenericTypes.swift b/Sources/PropertyLawDiscoveryTool/GenericTypes.swift
+--- a/Sources/PropertyLawDiscoveryTool/GenericTypes.swift
++++ b/Sources/PropertyLawDiscoveryTool/GenericTypes.swift
+@@ -55,7 +55,7 @@
+     private func parameters(of path: String) -> [String]? {
+         let all = declarations[path] ?? []
+         let own = all.filter { $0.place.origin == .target }
+-        let found = own.isEmpty ? all.filter(\.isPublic) : own
++        let found = all.filter(\.isPublic)
+         guard !found.isEmpty else { return GenericParameters.ofKnownTypes[path] }
+         return found.contains(where: \.genericParameters.isEmpty) ? nil : found.first?.genericParameters
+     }

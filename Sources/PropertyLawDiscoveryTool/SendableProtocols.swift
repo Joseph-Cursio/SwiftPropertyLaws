@@ -1,3 +1,4 @@
+import PropertyLawCore
 import SwiftSyntax
 
 /// Which protocols in the scanned module (transitively) refine `Sendable`.
@@ -66,6 +67,23 @@ enum SendableProtocols {
         "AttributedStringProtocol", "NotificationCenter.AsyncMessage",
         "SortComparator", "StandardPredicateExpression",
     ]
+
+    /// Names in an inheritance clause that are known not to bring `Sendable`.
+    /// Any other name may, and then a class keeps its checks, as with
+    /// `KnownProtocol.namesWithoutEquatable`. That list is used here too, less
+    /// the names that do refine `Sendable`. Delegate protocols aren't added:
+    /// `URLSessionDelegate` does.
+    static let namesWithoutSendable: Set<String> = KnownProtocol.namesWithoutEquatable
+        .union(KnownProtocol.allCases.map(\.declarationName))
+        .union([
+            "NSCoding", "NSCopying", "NSMutableCopying", "NSObject", "NSObjectProtocol", "NSSecureCoding", "OptionSet",
+            "ActionIdempotenceInvariant", "BiconditionalInvariant", "CardinalityInvariant", "ConservationInvariant",
+            "DefensiveCopy", "InteractionInvariant", "ReferentialIntegrityInvariant", "StableIdentity",
+            "ValueSemantic",
+        ])
+        .subtracting(standardLibraryRefinements)
+        .subtracting(foundationRefinements)
+        .subtracting(["Sendable"])
 
     /// Names of protocols that refine `Sendable`, including `Sendable` itself
     /// and its `@unchecked` spelling.

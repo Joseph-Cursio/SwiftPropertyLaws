@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+--- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
++++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+@@ -79,7 +79,7 @@
+         if let generic = callee.as(GenericSpecializationExprSyntax.self) {
+             return isTypePath(generic.expression) ? callee.trimmedDescription : nil
+         }
+-        guard isTypePath(callee), !genericCollections.contains(callee.trimmedDescription) else { return nil }
++        guard isTypePath(callee) else { return nil }
+         return callee.trimmedDescription
+     }
+ 

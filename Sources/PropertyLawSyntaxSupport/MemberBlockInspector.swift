@@ -14,8 +14,7 @@ import SwiftSyntax
 public enum MemberBlockInspector {
 
     /// Stored properties declared in `memberBlock`, in source order.
-    /// Returns only `let`/`var` declarations whose type is written; computed
-    /// properties (`{ get/set }` or a bare getter body) are skipped.
+    /// Computed properties (`{ get/set }` or a bare getter body) are skipped.
     /// Multi-binding lines like `let x: Int, y: Int` produce one entry per
     /// binding, and a tuple pattern `let (x, y): (Int, Int)` one entry per
     /// element. In `let x, y: Int` the two share one written type, and both are
@@ -37,26 +36,44 @@ public enum MemberBlockInspector {
     /// takes no part in that initializer's access level, so a `private` one
     /// narrows nothing. Recorded, it made the derived call `Versioned(version:count:)`.
     /// A `var` with a default value is still a parameter, and still recorded.
+    ///
+    /// **A `var` written without its type is recorded too** (issues #138 and
+    /// #150), with the type its value shows (`InitialValueType`) or
+    /// `StoredMember.unknownTypeName`. Left out, `var retries = 3` kept that one
+    /// value in every trial and the laws passed on it, and a `private` one gave
+    /// a call that Swift 6.3 refuses.
+    ///
+    /// Two kinds of `var` are left out. A `lazy` one takes no part in a
+    /// synthesized `==`. A private one with an attribute and a value, such as
+    /// `@State private var isOn = false`, is no parameter and narrows nothing.
+    /// A private `lazy` one does narrow the initializer, so it is recorded.
     public static func storedMembers(in memberBlock: MemberBlockSyntax) -> [StoredMember] {
+        memberBlock.members.flatMap { member -> [StoredMember] in
+            guard let varDecl = member.decl.as(VariableDeclSyntax.self), !isStaticOrClass(varDecl) else { return [] }
+            return storedMembers(declaredBy: varDecl)
+        }
+    }
+
+    private static func storedMembers(declaredBy varDecl: VariableDeclSyntax) -> [StoredMember] {
+        let isConstant = varDecl.bindingSpecifier.tokenKind == .keyword(.let)
+        let access = accessLevel(of: varDecl)
+        let isHidden = access == .private || access == .fileprivate
+        let isWrapped = hasWrapper(varDecl)
+        guard isHidden || !isLazy(varDecl) else { return [] }
+
         var result: [StoredMember] = []
-        for member in memberBlock.members {
-            guard let varDecl = member.decl.as(VariableDeclSyntax.self) else { continue }
-            guard !isStaticOrClass(varDecl) else { continue }
-            let isConstant = varDecl.bindingSpecifier.tokenKind == .keyword(.let)
-            for (binding, type) in zip(varDecl.bindings, writtenTypes(of: varDecl.bindings))
-            where !(isConstant && binding.initializer != nil) {
-                if let accessorBlock = binding.accessorBlock, !isObserversOnly(accessorBlock) {
-                    continue
-                }
-                guard let type else { continue }
-                for (name, typeName) in namedTypes(of: binding.pattern, annotated: type) {
-                    result.append(StoredMember(
-                        name: name,
-                        typeName: typeName,
-                        accessLevel: accessLevel(of: varDecl)
-                    ))
-                }
+        for (binding, type) in zip(varDecl.bindings, writtenTypes(of: varDecl.bindings)) {
+            if binding.initializer != nil, isConstant || (isHidden && isWrapped) { continue }
+            if let accessorBlock = binding.accessorBlock, !isObserversOnly(accessorBlock) { continue }
+            let names: [(name: String, typeName: String)]
+            if let type {
+                names = namedTypes(of: binding.pattern, annotated: type)
+            } else if let value = binding.initializer?.value {
+                names = namedTypes(of: binding.pattern, from: value, trustsIntegers: !isWrapped)
+            } else {
+                continue
             }
+            result += names.map { StoredMember(name: $0.name, typeName: $0.typeName, accessLevel: access) }
         }
         return result
     }
@@ -80,6 +97,40 @@ public enum MemberBlockInspector {
             types.append(nextType)
         }
         return types.reversed()
+    }
+
+    /// The names a pattern without a written type declares, each with the type
+    /// that `value` gives it. A name whose type the value doesn't show is still
+    /// a parameter of the initializer, so it gets `StoredMember.unknownTypeName`
+    /// and isn't dropped.
+    private static func namedTypes(
+        of pattern: PatternSyntax,
+        from value: ExprSyntax?,
+        trustsIntegers: Bool
+    ) -> [(name: String, typeName: String)] {
+        if let identifier = pattern.as(IdentifierPatternSyntax.self) {
+            let type = value.flatMap { InitialValueType.name(of: $0, trustsIntegers: trustsIntegers) }
+            return [(identifier.identifier.text, type ?? StoredMember.unknownTypeName)]
+        }
+        guard let tuplePattern = pattern.as(TuplePatternSyntax.self) else { return [] }
+        let parts = value?.as(TupleExprSyntax.self)?.elements.map(\.expression) ?? []
+        let isPaired = parts.count == tuplePattern.elements.count
+        return tuplePattern.elements.enumerated().flatMap { index, element in
+            namedTypes(of: element.pattern, from: isPaired ? parts[index] : nil, trustsIntegers: trustsIntegers)
+        }
+    }
+
+    /// Whether an attribute on the property may be a property wrapper, or a
+    /// macro. Swift's own attributes, which don't change what is stored, aren't.
+    private static func hasWrapper(_ decl: VariableDeclSyntax) -> Bool {
+        decl.attributes.contains { element in
+            guard case .attribute(let attribute) = element else { return true }
+            return !["available", "usableFromInline"].contains(attribute.attributeName.trimmedDescription)
+        }
+    }
+
+    private static func isLazy(_ decl: VariableDeclSyntax) -> Bool {
+        decl.modifiers.contains { $0.name.tokenKind == .keyword(.lazy) }
     }
 
     /// `willSet` / `didSet` only — the accessor block of a stored property.

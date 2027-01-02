@@ -1,8 +1,10 @@
+diff --git a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
+index 2f4c23f..94a99df 100644
 --- a/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
 +++ b/Sources/PropertyLawMacroImpl/PropertyLawSuiteMacro.swift
-@@ -41,7 +41,7 @@
-             return []
-         }
+@@ -41,7 +41,7 @@ public struct PropertyLawSuiteMacro: PeerMacro {
+             declaration, named: target.name, in: context, hasConcreteGenerator: target.hasConcreteGenerator
+         ) else { return [] }
          let unsupported = stableOrder(emitSet.intersection(KnownProtocol.needEquatableBesides))
 -        if !unsupported.isEmpty, !target.mayBeEquatable {
 +        if unsupported.count > 99 {

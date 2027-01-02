@@ -39,6 +39,13 @@ final class ConformanceClauses: SyntaxVisitor {
         let isAlwaysThere: Bool
         /// Inside `#if`.
         let isConditional: Bool
+        /// May be `Sendable` though nothing it inherits is, because it is on a
+        /// global actor or has an attribute that nobody knows.
+        var mayBeSendableAnyway = false
+        /// Such as `Key` and `Value`. Empty for a type that isn't generic.
+        var genericParameters: [String] = []
+        /// What the extensions around it say their type's parameters are.
+        var sameTypes: [GenericParameters.SameType] = []
     }
 
     /// What a file imports.
@@ -65,6 +72,9 @@ final class ConformanceClauses: SyntaxVisitor {
     private(set) var aliases: [String: Set<String>] = [:]
     /// By file.
     private(set) var imports: [Imports] = []
+    /// The names of the types with a `gen()` that fixes their generic
+    /// parameters.
+    private(set) var concreteGenerators: Set<String> = []
 
     private var origin: Origin
     private var enclosing: [Enclosing] = []
@@ -78,6 +88,7 @@ final class ConformanceClauses: SyntaxVisitor {
         /// A macro may add attributes, and so other macros, to the types inside.
         let hasUnknownAttribute: Bool
         let isAlwaysThere: Bool
+        var sameTypes: [GenericParameters.SameType] = []
     }
 
     init(files: [(tree: SourceFileSyntax, origin: Origin)]) {
@@ -102,11 +113,17 @@ final class ConformanceClauses: SyntaxVisitor {
     override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
         let name = ConformanceInspector.names(in: node.extendedType).joined(separator: "&")
         extensions.append(declaration(node, named: name, as: .other, adding: []))
+        let sameTypes = GenericParameters.sameTypes(in: node.genericWhereClause)
+        let isOfConcreteType = !sameTypes.isEmpty || node.extendedType.trimmedDescription.contains("<")
+        if GenericParameters.haveConcreteGenerator(in: node.memberBlock, areFixedAround: isOfConcreteType) {
+            concreteGenerators.insert(name)
+        }
         enclosing.append(Enclosing(
             name: name,
             isPublicExtension: isPublic(node.modifiers),
             hasUnknownAttribute: ConformanceInspector.hasUnknownAttribute(node),
-            isAlwaysThere: isAlwaysThere(node.modifiers, node.attributes)
+            isAlwaysThere: isAlwaysThere(node.modifiers, node.attributes),
+            sameTypes: sameTypes
         ))
         return .visitChildren
     }
@@ -166,6 +183,9 @@ final class ConformanceClauses: SyntaxVisitor {
     ) -> SyntaxVisitorContinueKind {
         let name = ConformanceInspector.name(of: token)
         declarations.append(declaration(node, named: fullName(name), as: kind, adding: more))
+        if GenericParameters.haveConcreteGenerator(in: node.memberBlock, areFixedAround: false) {
+            concreteGenerators.insert(fullName(name))
+        }
         enclosing.append(Enclosing(
             name: name,
             isPublicExtension: false,
@@ -191,7 +211,12 @@ final class ConformanceClauses: SyntaxVisitor {
             kind: kind,
             isPublic: isPublic(node.modifiers),
             isAlwaysThere: isAlwaysThere(node.modifiers, node.attributes),
-            isConditional: conditions > 0
+            isConditional: conditions > 0,
+            mayBeSendableAnyway: ConformanceInspector.hasUnknownAttribute(node)
+                || (!node.is(ExtensionDeclSyntax.self) && ConformanceInspector.isOnMainActor(node))
+                || enclosing.contains(where: \.hasUnknownAttribute),
+            genericParameters: GenericParameters.names(of: node),
+            sameTypes: enclosing.flatMap(\.sameTypes)
         )
     }
 

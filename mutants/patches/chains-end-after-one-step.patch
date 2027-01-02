@@ -1,9 +1,11 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+index 9625312..aab7fbf 100644
 --- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
 +++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
-@@ -78,7 +78,7 @@
+@@ -107,7 +107,7 @@ struct EquatableSources {
              for name in declaration.inherited
              where seen.insert(Written(name: name, place: declaration.place)).inserted {
-                 guard let found = meanings(of: name, at: declaration.place) else { return true }
+                 guard let found = meanings(of: name, at: declaration.place, lacking: trait) else { return true }
 -                open += found.flatMap(withExtensions)
 +                open += found.prefix(0)
              }

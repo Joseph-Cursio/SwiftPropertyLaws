@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -59,7 +59,7 @@
+         let access = accessLevel(of: varDecl)
+         let isHidden = access == .private || access == .fileprivate
+         let isWrapped = hasWrapper(varDecl)
+-        guard isHidden || !isLazy(varDecl) else { return [] }
++        guard !isLazy(varDecl) else { return [] }
+ 
+         var result: [StoredMember] = []
+         for (binding, type) in zip(varDecl.bindings, writtenTypes(of: varDecl.bindings)) {

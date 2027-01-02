@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+--- a/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
++++ b/Sources/PropertyLawDiscoveryTool/EquatableSources.swift
+@@ -30,7 +30,7 @@
+         func isKnownToBeLacking(in name: String) -> Bool {
+             switch self {
+             case .equatable: KnownProtocol.isKnownToLackEquatable(name)
+-            case .sendable: KnownProtocol.isKnown(name, in: SendableProtocols.namesWithoutSendable)
++            case .sendable: !name.isEmpty
+             }
+         }
+ 

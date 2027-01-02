@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -63,7 +63,7 @@
+ 
+         var result: [StoredMember] = []
+         for (binding, type) in zip(varDecl.bindings, writtenTypes(of: varDecl.bindings)) {
+-            if binding.initializer != nil, isConstant || (isHidden && isWrapped) { continue }
++            if binding.initializer != nil, isConstant || (isHidden && isWrapped && type == nil) { continue }
+             if let accessorBlock = binding.accessorBlock, !isObserversOnly(accessorBlock) { continue }
+             let names: [(name: String, typeName: String)]
+             if let type {

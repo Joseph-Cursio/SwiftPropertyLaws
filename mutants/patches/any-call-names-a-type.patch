@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+--- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
++++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+@@ -92,7 +92,7 @@
+     }
+ 
+     private static func isCapitalized(_ name: DeclReferenceExprSyntax) -> Bool {
+-        name.baseName.text.first { $0 != "`" && $0 != "_" }?.isUppercase == true
++        !name.baseName.text.isEmpty
+     }
+ 
+     /// `Set([1, 2])` doesn't say of what.

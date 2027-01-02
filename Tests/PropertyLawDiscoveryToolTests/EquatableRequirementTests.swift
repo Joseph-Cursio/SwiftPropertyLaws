@@ -94,12 +94,12 @@ struct EquatableRequirementTests {
 
     @Test func aSubclassGetsItFromItsSuperclass() throws {
         let map = try scan("""
-        class Shape: Equatable { static func == (a: Shape, b: Shape) -> Bool { true } }
+        class Shape: Equatable, @unchecked Sendable { static func == (a: Shape, b: Shape) -> Bool { true } }
         class Round: Shape {}
-        final class Circle: Round, Codable {}
-        final class Label: NSObject, Codable {}
+        final class Circle: Round, Codable, @unchecked Sendable {}
+        final class Label: NSObject, Codable, @unchecked Sendable {}
         class Plain {}
-        final class Square: Plain, Codable {}
+        final class Square: Plain, Codable, @unchecked Sendable {}
         """)
         #expect(try checks(of: "Circle", in: map) == [.codable])
         #expect(try checks(of: "Label", in: map) == [.codable])
@@ -116,12 +116,16 @@ struct EquatableRequirementTests {
         "@Value class Base {}\nfinal class Button: Base, Codable {}",
         "#if DEBUG\nextension Button: Equatable {}\n#endif\nstruct Button: Codable {}",
         "#if DEBUG\nprotocol Styled: Equatable {}\n#endif\nprotocol Styled {}\nstruct Button: Codable, Styled {}",
-        "struct Button<Label>: Codable {}\nextension Button: Equatable where Label: Equatable {}",
+        """
+        class Base<Label> {}
+        extension Base: Equatable where Label: Equatable {}
+        final class Button: Base<Int>, Codable, Sendable {}
+        """,
         "enum Button: Codable {\n#if DEBUG\ncase big\n#endif\n}",
         "enum Button: Codable {\n#if DEBUG\n#if os(macOS)\ncase big\n#endif\n#endif\n}",
         "struct Button: Codable {}\nextension Module.Button: Equatable {}",
         "struct Button: Codable {}\ntypealias Key = Knob\ntypealias Knob = Button\nextension Key: Equatable {}",
-        "class Base {}\nextension Base: Equatable {}\nfinal class Button: Base, Codable {}",
+        "class Base {}\nextension Base: Equatable {}\nfinal class Button: Base, Codable, Sendable {}",
         "#if os(Linux)\nprotocol FormatStyle {}\n#endif\nstruct Button: Codable, FormatStyle {}",
         "protocol FormatStyle {}\nstruct Button: Codable, Foundation.FormatStyle {}",
         "#if DEBUG\n@Value\n#endif\nstruct Button: Codable {}",
@@ -129,7 +133,7 @@ struct EquatableRequirementTests {
         "distributed actor Button: Codable {}",
         "#if DEBUG\nenum Button { case big, small }\n#endif\nextension Button: Codable {}",
         "struct Button: Codable {}\nextension `Button`: Equatable {}",
-        "class `Base`: Equatable {}\nfinal class Button: Base, Codable {}",
+        "class `Base`: Equatable {}\nfinal class Button: Base, Codable, Sendable {}",
     ])
     func aTypeThatMayBeEquatableKeepsItsCheck(source: String) throws {
         #expect(try checks(of: "Button", in: scan(source)).contains(.codable))
@@ -149,8 +153,8 @@ struct EquatableRequirementTests {
         "protocol Styled where Key: Equatable { associatedtype Key }\nstruct Button: Codable, Styled {}",
         "var one: Int { struct Button: Equatable {}; return 1 }\nstruct Button: Codable {}",
         "struct Button: (Sendable), Codable {}",
-        "@objcMembers final class Button: Codable {}",
-        "@Observable final class Button: Codable {}",
+        "@objcMembers final class Button: Codable, Sendable {}",
+        "@Observable final class Button: Codable, Sendable {}",
         "struct Button: Foundation.LocalizedError, Codable {}",
         "@MainActor struct Button: @preconcurrency CustomStringConvertible, Codable {}",
         "@MainActor struct Button: nonisolated CustomStringConvertible, Codable {}",

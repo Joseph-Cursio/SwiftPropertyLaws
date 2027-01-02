@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -110,7 +110,7 @@
+     ) -> [(name: String, typeName: String)] {
+         if let identifier = pattern.as(IdentifierPatternSyntax.self) {
+             let type = value.flatMap { InitialValueType.name(of: $0, trustsIntegers: trustsIntegers) }
+-            return [(identifier.identifier.text, type ?? StoredMember.unknownTypeName)]
++            return type.map { [(identifier.identifier.text, $0)] } ?? []
+         }
+         guard let tuplePattern = pattern.as(TuplePatternSyntax.self) else { return [] }
+         let parts = value?.as(TupleExprSyntax.self)?.elements.map(\.expression) ?? []

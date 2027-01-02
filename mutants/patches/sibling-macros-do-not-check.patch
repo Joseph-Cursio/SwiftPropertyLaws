@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift b/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
+--- a/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
++++ b/Sources/PropertyLawMacroImpl/LawTestPeerMacro.swift
+@@ -101,7 +101,6 @@
+             context.diagnose(Diagnostic(node: declaration, message: config.missingConformance))
+             return []
+         }
+-        guard GenericTypeCheck.passes(declaration, named: target.name, in: context) else { return [] }
+         return [emitPeerSuite(typeName: target.name, config: config)]
+     }
+ 

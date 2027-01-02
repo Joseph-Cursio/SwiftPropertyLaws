@@ -18,12 +18,28 @@ extension ModuleScanner {
         /// Protocols that refine `Sendable`. See `SendableProtocols`.
         let sendable: Set<String>
         let equatable: EquatableSources
+        let generics: GenericTypes
 
-        init(files: [(file: ScannedFile, tree: SourceFileSyntax)]) {
+        /// `module` is the scanned target's own, if the caller knows it.
+        init(files: [(file: ScannedFile, tree: SourceFileSyntax)], module: String?) {
             sendable = SendableProtocols.refining(in: files.map(\.tree))
-            equatable = EquatableSources(ConformanceClauses(files: files.map { file, tree in
+            let clauses = ConformanceClauses(files: files.map { file, tree in
                 (tree, file.isContext ? .dependency(module: file.module) : .target)
-            }))
+            })
+            equatable = EquatableSources(clauses)
+            var modules = Set(files.compactMap(\.file.module))
+            if let module { modules.insert(module) }
+            generics = GenericTypes(clauses, modules: modules)
+        }
+
+        /// Lets a generic type keep its checks if its `gen()` says what the
+        /// parameters are. The scan passes over an extension with a `where`
+        /// clause, where that one usually stands.
+        func markConcreteGenerators(in perType: inout [String: TypeAggregate]) {
+            for name in perType.keys where generics.hasConcreteGenerator(name) {
+                perType[name]?.hasUserGen = true
+                perType[name]?.hasConcreteGenerator = true
+            }
         }
     }
 
@@ -55,7 +71,8 @@ extension ModuleScanner {
             // Context-only types are not this target's to test or to report.
             guard aggregate.seenInTarget else { return nil }
             guard let reason = skipReason(for: typeName, aggregate, refinements: refinements) else { return nil }
-            return SkippedType(typeName: typeName, reason: reason)
+            let checks = checks(for: typeName, aggregate, refinements: refinements)
+            return SkippedType(typeName: typeName, reason: reason, declared: checks.written.union(checks.leftOut))
         }
     }
 
@@ -78,11 +95,22 @@ extension ModuleScanner {
            aggregate.accessLevel != .public, aggregate.accessLevel != .open {
             return .foreignNonPublic(module)
         }
+        let checks = checks(for: typeName, aggregate, refinements: refinements)
+        let hasChecks = !checks.written.isEmpty || !checks.leftOut.isEmpty
+        // Before the other reasons, because adding a conformance doesn't help.
+        if hasChecks, !aggregate.hasConcreteGenerator, let open = refinements.generics.openPart(of: typeName) {
+            return .generic(open)
+        }
         if requiresExplicitSendable(aggregate),
            !declaresSendable(aggregate, refinements.sendable) {
             return .notSendable
         }
-        let checks = checks(for: typeName, aggregate, refinements: refinements)
+        // One with a `gen()` keeps its checks: a test target in Swift 5 mode
+        // compiles them.
+        if hasChecks, aggregate.typeKind == .class, !requiresExplicitSendable(aggregate), !aggregate.hasUserGen,
+           !refinements.equatable.mayBeSendable(typeName) {
+            return .classNotSendable
+        }
         if checks.written.isEmpty, !checks.leftOut.isEmpty {
             return .notEquatable(checks.leftOut)
         }

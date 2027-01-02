@@ -393,6 +393,40 @@ Requires a clean working tree.
 | `macro-warns-whatever-the-clause-names` | needs-equatable | killed | `aTypeThatMayBeEquatableIsNotWarnedAbout` |
 | `macro-does-not-warn-about-equatable` | needs-equatable | killed | `aCodableTypeThatIsNotEquatableIsWarnedAbout` |
 | `macro-names-every-check` | needs-equatable | killed | `onlyTheChecksThatNeedItAreNamed` |
+| `untyped-property-is-passed-over` | untyped-properties | killed | `literals` |
+| `property-of-unknown-type-is-passed-over` | untyped-properties | killed | `unknown` |
+| `attribute-does-not-hide-the-type` | untyped-properties | killed | `attribute` |
+| `swifts-own-attributes-hide-the-type` | untyped-properties | killed | `ownAttribute` |
+| `untyped-private-property-counts-as-internal` | untyped-properties | killed | `access` |
+| `private-wrapped-property-is-recorded` | untyped-properties | killed | `privateWrapped` |
+| `private-lazy-property-is-passed-over` | untyped-properties | killed | `lazyProperties` |
+| `tuple-pattern-keeps-only-the-known-names` | untyped-properties | killed | `tuplePattern` |
+| `bare-set-counts-as-a-type` | untyped-properties | killed | `unknown` |
+| `any-call-names-a-type` | untyped-properties | killed | `unknown` |
+| `private-empty-initializer-counts-as-usable` | untyped-properties | killed | `privateEmptyInitializer` |
+| `summary-names-the-first-property` | untyped-properties | killed | `aPropertyWithoutAWrittenTypeIsNamed` |
+| `generic-type-gets-a-check` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
+| `nested-in-generic-gets-a-check` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
+| `any-same-type-closes-the-type` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
+| `parameters-may-fix-each-other` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
+| `closed-extension-counts-as-open` | generic-types | killed | `oneThatCanBeNamedIsKept` |
+| `type-arguments-are-ignored` | generic-types | killed | `oneThatCanBeNamedIsKept` |
+| `one-generic-declaration-decides` | generic-types | killed | `oneThatCanBeNamedIsKept` |
+| `dependency-decides-for-the-target` | generic-types | killed | `aDependencysTypeMayBeTheGenericOne` |
+| `concrete-gen-is-ignored` | generic-types | killed | `aGeneratorThatFixesTheParameterKeepsTheCheck` |
+| `any-gen-fixes-the-parameters` | generic-types | killed | `aGeneratorThatLeavesTheParameterOpenDoesNot` |
+| `generic-reason-comes-last` | generic-types | killed | `itIsTheReasonGivenBeforeTheOthers` |
+| `macros-ignore-the-parameters` | generic-types | killed | `everyMacroWarnsAndWritesNothing` |
+| `macros-ignore-what-is-around` | generic-types | killed | `aTypeInsideAnOpenOneGetsNothing` |
+| `macro-gen-closes-the-type-around` | generic-types | killed | `everyTypeAroundItCounts` |
+| `sibling-macros-do-not-check` | generic-types | killed | `everyMacroWarnsAndWritesNothing` |
+| `non-sendable-class-gets-a-check` | class-sendable | killed | `oneThatNothingMakesSendableIsSkipped` |
+| `main-actor-class-is-skipped` | class-sendable | killed | `oneThatMayBeSendableIsKept` |
+| `class-with-gen-is-skipped` | class-sendable | killed | `oneThatMayBeSendableIsKept` |
+| `unknown-protocol-lacks-sendable` | class-sendable | killed | `oneThatMayBeSendableIsKept` |
+| `refining-names-stay-in-the-list` | class-sendable | killed | `noNameIsInBothLists` |
+| `class-without-checks-is-skipped` | class-sendable | killed | `oneThatDeclaresNothingToCheckIsNotSkipped` |
+| `advice-forgets-skipped-types` | class-sendable | killed | `noAdviceToDeclareWhatASkippedTypeDeclares` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -764,3 +798,17 @@ Some of its mutants write a check that doesn't compile, and others leave out one
 which nobody would notice. Two leave a check out without saying so, and two make `--advisory`
 suggest a protocol that the type declares. In the last three the macro's warning comes too
 often, never, or names the wrong checks.
+
+**`untyped-properties` guards how a property written without its type gets one**
+(issues #138 and #150). Three of its mutants leave such a property at one value in every
+trial, which a passing test doesn't show. Most of the others write a call that doesn't
+compile. Two turn down a type that can be made, and two change only what is said about one.
+
+**`generic-types` guards which types can't be named without saying what a parameter is**
+(issue #123). Half of its mutants write a test that doesn't compile, in discovery or in a
+macro. The others leave out one that does, or give the wrong reason.
+
+**`class-sendable` guards which classes get no check because they aren't `Sendable`**
+(issue #126). One writes a check that doesn't compile, and most leave out one that does.
+One lists a class that has nothing to check, and one makes `--advisory` suggest a protocol
+that a skipped type declares.

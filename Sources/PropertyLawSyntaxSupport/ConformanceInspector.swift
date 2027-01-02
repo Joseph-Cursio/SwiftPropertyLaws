@@ -66,6 +66,14 @@ package enum ConformanceInspector {
         }
     }
 
+    /// Whether `@MainActor` is written on the declaration. It makes a class
+    /// `Sendable`, and on a protocol or a superclass it does so too.
+    package static func isOnMainActor(_ declaration: some DeclGroupSyntax) -> Bool {
+        declaration.attributes.contains { element in
+            element.as(AttributeSyntax.self)?.attributeName.trimmedDescription == "MainActor"
+        }
+    }
+
     private static func hidesCases(_ member: MemberBlockItemSyntax) -> Bool {
         guard let condition = member.decl.as(IfConfigDeclSyntax.self) else { return false }
         return condition.clauses.contains { clause in

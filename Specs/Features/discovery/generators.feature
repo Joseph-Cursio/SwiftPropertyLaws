@@ -49,16 +49,25 @@ Feature: What a generated test draws its values from
         zip(Gen<Int>.int(), Gen<Int>.int()).map { Point(x: $0.0, y: $0.1) }
         """
 
-    # `retries` is overlooked, so Settings looks as if it stored nothing, and every law is tried on `Settings()` alone.
-    # Either `retries` should vary, or Settings should get no generator.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/138
-    @wip
-    Scenario: A property whose type isn't written
+    # If the value doesn't show the type, there is no generator. See no_generator.feature.
+    Scenario Outline: A property whose type isn't written has the type of its value, as <value> shows
       Given the source file:
         """swift
-        struct Settings: Equatable { var retries = 3 }
+        struct Settings: Equatable { var retries = <value> }
         """
-      Then neither discovery nor the macro makes every Settings the same
+      Then discovery and the macro both make Settings from:
+        """
+        <values>.map { Settings(retries: $0) }
+        """
+      And neither discovery nor the macro makes every Settings the same
+
+      Examples:
+        | value   | values                                          |
+        | 3       | Gen<Int>.int()                                  |
+        | -0.5    | Gen<Double>.double(in: -1_000_000...1_000_000)  |
+        | "three" | Gen<Character>.letterOrNumber.string(of: 0...8) |
+        | [Int]() | Gen<Int>.int().array(of: 0...8)                 |
+        | UUID()  | Gen<UUID>.uuid()                                |
 
     # Should text hold more? No law is tried on a space, a line break, punctuation or an accented letter. A wider
     # generator exists, but changing the plain one changes generated files.

@@ -1,11 +1,11 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift b/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
 --- a/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
 +++ b/Sources/PropertyLawDiscoveryTool/AdvisorySuggester.swift
-@@ -55,7 +55,7 @@
+@@ -54,7 +54,6 @@
+         var conformancesByType = Dictionary(
              uniqueKeysWithValues: map.entries.map { ($0.typeName, $0.conformances.union($0.checksLeftOut)) }
          )
-         for type in map.skippedTypes {
--            if case .notEquatable(let checks) = type.reason { conformancesByType[type.typeName] = checks }
-+            if case .notEquatable(let checks) = type.reason { conformancesByType[type.typeName] = checks.subtracting(checks) }
-         }
+-        for type in map.skippedTypes { conformancesByType[type.typeName] = type.declared }
  
          var raw: [Suggestion] = []
+         for (typeName, witnesses) in map.witnesses {

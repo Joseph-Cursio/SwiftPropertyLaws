@@ -167,10 +167,7 @@ Feature: Types that discovery finds but writes no suite for
         | type  | checks   |
         | Pixel | Hashable |
 
-    # Swift doesn't work it out for a class like this one. Today `Counter` gets a suite that doesn't compile, whatever
-    # `gen()` you give it.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/126
-    @wip
+    # Swift doesn't work it out for a class like this one.
     Scenario: A class that doesn't say it is Sendable is skipped, even if it isn't public
       Given the source file:
         """swift
@@ -183,7 +180,9 @@ Feature: Types that discovery finds but writes no suite for
         }
         """
       Then discovery writes no check
-      And the generated file names only the types "Counter"
+      And discovery skips these types:
+        | type    | reason                                                                      |
+        | Counter | a class without a `Sendable` conformance — the law entry points require one |
 
     Scenario: A class on the main actor need not say so
       Given the source file:
@@ -204,6 +203,63 @@ Feature: Types that discovery finds but writes no suite for
         | type    | checks    |
         | Session | Equatable |
       And discovery skips no type
+
+    # In Swift 5 mode this compiles, with a warning.
+    Scenario: A class with a `gen()` of its own keeps its suite
+      Given the source file:
+        """swift
+        final class Counter: Equatable {
+          var count = 0
+
+          static func == (left: Counter, right: Counter) -> Bool { left.count == right.count }
+          static func gen() -> Generator<Counter, some SendableSequenceType> { Gen.always(Counter()) }
+        }
+        """
+      Then discovery writes these checks:
+        | type    | checks    |
+        | Counter | Equatable |
+      And discovery skips no type
+
+  Rule: A check must name a concrete type
+
+    Scenario: A generic type is skipped, and so is a type inside it
+      Given the source file:
+        """swift
+        struct Basket<Item>: Equatable {
+          let size: Int
+
+          enum Label: Equatable {
+            case gift, sale
+          }
+        }
+        """
+      Then discovery writes no check
+      And discovery skips these types:
+        | type         | reason                                                                                                                  |
+        | Basket       | generic — a check has to name a concrete type, so write it by hand, with `Basket<…>` filled in                          |
+        | Basket.Label | inside the generic type `Basket` — a check has to name a concrete type, so write it by hand, with `Basket<…>` filled in |
+
+    Scenario: A generic type keeps its suite if its `gen()` says what the parameter is
+      Given the source file:
+        """swift
+        struct Basket<Item>: Equatable, Sendable {
+          let size: Int
+        }
+
+        extension Basket where Item == Int {
+          static func gen() -> Generator<Basket, some SendableSequenceType> {
+            Gen<Int>.int().map { Basket(size: $0) }
+          }
+
+          struct Label: Equatable {
+            let text: String
+          }
+        }
+        """
+      Then discovery writes these checks:
+        | type         | checks    |
+        | Basket       | Equatable |
+        | Basket.Label | Equatable |
 
   Rule: A check that compares values needs the type to be Equatable
 

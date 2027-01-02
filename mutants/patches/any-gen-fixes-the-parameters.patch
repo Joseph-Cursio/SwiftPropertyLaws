@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+--- a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
++++ b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+@@ -54,7 +54,7 @@
+         members.members.contains { member in
+             guard let function = member.decl.as(FunctionDeclSyntax.self), function.name.text == "gen",
+                   function.modifiers.contains(where: { $0.name.tokenKind == .keyword(.static) }) else { return false }
+-            return areFixedAround || !sameTypes(in: function.genericWhereClause).isEmpty
++            return true
+         }
+     }
+ 

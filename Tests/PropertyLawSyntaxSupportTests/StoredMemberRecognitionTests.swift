@@ -90,8 +90,8 @@ struct StoredMemberRecognitionTests {
         ])
     }
 
-    /// `title` is a `String`. Taking the `Int` after it would be wrong, and so
-    /// would passing it on to `first`.
+    /// `title` and `second` are `String`s. Taking the `Int` after them would be
+    /// wrong, and so would passing it on to `first`, which Swift refuses.
     @Test("a property with its own value takes no type from the next one")
     func valueEndsTheSharedType() throws {
         let parsed = try members("""
@@ -100,7 +100,8 @@ struct StoredMemberRecognitionTests {
             var first, second = "", third: Int
         }
         """)
-        #expect(parsed.map(\.name) == ["count", "third"])
+        #expect(parsed.map(\.name) == ["title", "count", "second", "third"])
+        #expect(parsed.map(\.typeName) == ["String", "Int", "String", "Int"])
     }
 
     @Test("a tuple pattern records one member per element")

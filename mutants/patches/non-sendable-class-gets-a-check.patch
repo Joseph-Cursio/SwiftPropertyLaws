@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+@@ -109,7 +109,7 @@
+         // compiles them.
+         if hasChecks, aggregate.typeKind == .class, !requiresExplicitSendable(aggregate), !aggregate.hasUserGen,
+            !refinements.equatable.mayBeSendable(typeName) {
+-            return .classNotSendable
++            _ = typeName
+         }
+         if checks.written.isEmpty, !checks.leftOut.isEmpty {
+             return .notEquatable(checks.leftOut)

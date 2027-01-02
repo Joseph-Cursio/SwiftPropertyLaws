@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -125,7 +125,7 @@
+     private static func hasWrapper(_ decl: VariableDeclSyntax) -> Bool {
+         decl.attributes.contains { element in
+             guard case .attribute(let attribute) = element else { return true }
+-            return !["available", "usableFromInline"].contains(attribute.attributeName.trimmedDescription)
++            return !attribute.attributeName.trimmedDescription.isEmpty
+         }
+     }
+ 

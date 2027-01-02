@@ -75,6 +75,15 @@ struct TodoCategoryTests {
         #expect(category == "access-restricted member (private/fileprivate)")
     }
 
+    @Test("a property without a written type has its own bucket")
+    func untypedPropertyCategory() {
+        let category = reason(for: structShape([
+            StoredMember(name: "a", typeName: "Int"),
+            StoredMember(name: "token", typeName: StoredMember.unknownTypeName),
+        ]))
+        #expect(category == "property written without its type")
+    }
+
     @Test("an unrecognized member type keeps its own bucket")
     func unsupportedTypeCategory() {
         let category = reason(for: structShape([

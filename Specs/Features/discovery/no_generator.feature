@@ -53,6 +53,24 @@ Feature: Why a type gets no generator
         """
       Then the macro's warning about Bands says "`(low: Int, high: Int)`, inside `[(low: Int, high: Int)]`,"
 
+    Scenario: A property written without its type, whose value doesn't show it
+      Given the source file:
+        """swift
+        struct Visit: Equatable {
+            let page: Int
+            var token = makeToken()
+        }
+        func makeToken() -> String { "a" }
+        """
+      Then neither discovery nor the macro can make Visit
+      And the macro's warning about Visit says "property `token` is written without its type"
+      And discovery's summary says:
+        """
+        types needing manual gen() (1):
+          [1] property written without its type
+            - Visit (write the type of `token`)
+        """
+
   Rule: An `init` is not used if it can refuse its argument, ignores it, or is async
 
     Scenario Outline: The only `init` <what>
@@ -73,6 +91,17 @@ Feature: Why a type gets no generator
         | states what it needs    | init(count: Int) { precondition(count > 0); numbers = Array(1...count) } |
         | only reserves room      | init(minimumCapacity: Int) { numbers = [] }                              |
         | is for a string literal | init(stringLiteral value: String) { numbers = [] }                       |
+
+    Scenario: An `init` that takes nothing always makes the same value
+      Given the source file:
+        """swift
+        struct Flags: Equatable {
+            var logs = false
+            init() {}
+        }
+        """
+      Then neither discovery nor the macro can make Flags
+      And the macro's warning about Flags says "`init()`, and it gives `logs` the same value every time"
 
     # `logger` has a default, so `User(id:)` would do. Today `Logger` stops the generator.
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/118
@@ -106,6 +135,7 @@ Feature: Why a type gets no generator
       Examples:
         | what          | members                                             | reason                                         |
         | A property    | let id: Int; private let pin: Int                   | stored property `pin` is declared `private`    |
+        | A cache       | let id: Int; private var hits = 0                   | stored property `hits` is declared `private`   |
         | The only init | let id: Int; private init(id: Int) { self.id = id } | every initializer the type declares is private |
 
     Scenario: With a fileprivate property, only the macro can make the type
@@ -136,10 +166,22 @@ Feature: Why a type gets no generator
 
       Examples:
         | what                          | declaration                      | contents                    | reason                                                             |
-        | A class that isn't `Sendable` | final class Session: Equatable   | init(id: Int) {}            | the class is not `Sendable`, and a property check's inputs must be |
         | An actor                      | actor Session: Equatable         | init(id: Int) {}            | memberwise derivation supports structs only                        |
         | An enum with no cases         | enum Session: Equatable          |                             | the enum declares no cases, so it has no values to generate        |
         | An enum made only of itself   | indirect enum Session: Equatable | case both(Session, Session) | case `both` has an associated value of type `Session`              |
+
+    # Discovery skips it, and says why.
+    Scenario: A class that isn't `Sendable`
+      Given the source file:
+        """swift
+        final class Session: Equatable {
+            init(id: Int) {}
+            static func == (left: Session, right: Session) -> Bool { true }
+        }
+        """
+      Then the macro can't make Session
+      And the macro's warning about Session says "the class is not `Sendable`, and a property check's inputs must be"
+      And discovery writes no check
 
     # Discovery reads the `init` of a struct only. Its summary says "class with no callable initializer", which is wrong.
     # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/145

@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/GenericTypes.swift b/Sources/PropertyLawDiscoveryTool/GenericTypes.swift
+--- a/Sources/PropertyLawDiscoveryTool/GenericTypes.swift
++++ b/Sources/PropertyLawDiscoveryTool/GenericTypes.swift
+@@ -32,6 +32,7 @@
+         var path = ""
+         for part in parts {
+             path += (path.isEmpty ? "" : ".") + part.name
++            guard path == parts.map(\.name).joined(separator: ".") else { continue }
+             // `Basket<Int>` and `[Int]` say what the parameter is.
+             guard !part.isConcrete, let open = parameters(of: path) else { continue }
+             let isFixed = open.isEmpty ? !sameTypes.isEmpty : GenericParameters.areFixed(open, by: sameTypes)

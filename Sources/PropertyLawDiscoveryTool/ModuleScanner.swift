@@ -33,9 +33,12 @@ enum ModuleScanner {
     /// carry 842 suites instead of 199 and duplicate every one that
     /// `SwiftSyntax`'s own run already emits. Context is for *knowing*, not for
     /// testing.
+    ///
+    /// `module` is the target's, as `extension Demo.Order` may name it.
     static func scan(
         sourceFiles: [String],
-        contextFiles: [String] = []
+        contextFiles: [String] = [],
+        module: String? = nil
     ) -> ConformanceMap {
         var perType: [String: TypeAggregate] = [:]
         var failures: [ConformanceMap.ParseFailure] = []
@@ -71,13 +74,11 @@ enum ModuleScanner {
                 aliases: &aliases
             )
         }
+        let refinements = Refinements(files: parsedByFile, module: module)
+        refinements.markConcreteGenerators(in: &perType)
         let shapes = makeShapes(from: perType)
-        let refinements = Refinements(files: parsedByFile)
         let resolver = makeResolver(shapes: shapes, aliases: aliases)
-        let entries = makeEntries(
-            from: perType, shapes: shapes, resolver: resolver,
-            refinements: refinements
-        )
+        let entries = makeEntries(from: perType, shapes: shapes, resolver: resolver, refinements: refinements)
         return ConformanceMap(
             entries: entries,
             parseFailures: failures,
@@ -207,6 +208,8 @@ enum ModuleScanner {
         /// primary decl is seen — an extension never restates it.
         var accessLevel: AccessLevel = .implicit
         var hasUserGen: Bool = false
+        /// Generic, with a `gen()` that fixes the parameters.
+        var hasConcreteGenerator = false
         /// Stored properties from the primary decl (extensions can't
         /// add stored properties in Swift, so only the primary decl
         /// contributes). Stays empty when only extensions are seen.

@@ -20,13 +20,21 @@ struct SkippedType: Sendable, Equatable {
         /// `check…PropertyLaws` entry point constrains its value to
         /// `Sendable`, so the call fails to type-check.
         case notSendable
+        /// A class that isn't public and that nothing makes `Sendable`. Swift
+        /// infers that only for a struct or an enum.
+        case classNotSendable
         /// The declaration says nothing that makes the type `Equatable`, and
         /// these checks, the only ones it would get, need that.
         case notEquatable(Set<KnownProtocol>)
+        /// Generic, or inside the generic type given. A check would have to say
+        /// what the parameters are.
+        case generic(String)
     }
 
     let typeName: String
     let reason: Reason
+    /// The checks for what the type declares, none of which is written.
+    var declared: Set<KnownProtocol> = []
 
     /// One-line explanation, shared by the file header and the CLI summary
     /// so the two never drift.
@@ -43,8 +51,16 @@ struct SkippedType: Sendable, Equatable {
             return "`public` without a `Sendable` conformance — "
                 + "the law entry points require one"
 
+        case .classNotSendable:
+            return "a class without a `Sendable` conformance — "
+                + "the law entry points require one"
+
         case .notEquatable(let checks):
             return Self.missingEquatable(for: checks)
+
+        case .generic(let open):
+            return (open == typeName ? "generic" : "inside the generic type `\(open)`")
+                + " — a check has to name a concrete type, so write it by hand, with `\(open)<…>` filled in"
         }
     }
 

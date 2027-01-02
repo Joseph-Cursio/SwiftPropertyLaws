@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+--- a/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
++++ b/Sources/PropertyLawDiscoveryTool/ConformanceClauses.swift
+@@ -213,7 +213,6 @@
+             isAlwaysThere: isAlwaysThere(node.modifiers, node.attributes),
+             isConditional: conditions > 0,
+             mayBeSendableAnyway: ConformanceInspector.hasUnknownAttribute(node)
+-                || (!node.is(ExtensionDeclSyntax.self) && ConformanceInspector.isOnMainActor(node))
+                 || enclosing.contains(where: \.hasUnknownAttribute),
+             genericParameters: GenericParameters.names(of: node),
+             sameTypes: enclosing.flatMap(\.sameTypes)

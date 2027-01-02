@@ -92,13 +92,13 @@ struct NestedTypeScanningTests {
     }
 
     /// A conditional conformance is still skipped as a *conformance* — but its
-    /// body is walked, because `extension Foo: P where T: P` says nothing about
-    /// the types declared inside it.
+    /// body is walked. Where the clause says what every parameter is, as here,
+    /// a check can name the types declared inside it.
     @Test("a conditional conformance's body is still scanned")
     func conditionalExtensionBodyScanned() {
         let map = scan("""
         public struct Box<T>: Sendable {}
-        extension Box: Equatable where T: Equatable {
+        extension Box: Equatable where T == Int {
             public struct Tag: Equatable, Sendable {
                 public let a: Int
             }

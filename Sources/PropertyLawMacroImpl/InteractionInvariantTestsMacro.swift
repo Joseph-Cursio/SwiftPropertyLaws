@@ -113,6 +113,7 @@ public struct InteractionInvariantTestsMacro: PeerMacro {
             ))
             return []
         }
+        guard GenericTypeCheck.passes(declaration, named: target.name, in: context) else { return [] }
         return [emitPeerSuite(typeName: target.name, family: family)]
     }
 
