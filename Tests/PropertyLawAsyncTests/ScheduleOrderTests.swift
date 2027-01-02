@@ -164,9 +164,9 @@ struct ScheduleOrderTests {
     }
 
     @Test func theDefaultLimitsArePinned() {
-        #expect(VirtualTimeScheduler.defaultStepLimit == 1_000_000)
-        #expect(VirtualTimeScheduler.teardownStepLimit == 10_000)
-        #expect(VirtualTimeScheduler.finalDrainStepLimit == 1_000)
+        #expect(StepBudget.defaultDriveLimit == 1_000_000)
+        #expect(StepBudget.teardownLimit == 10_000)
+        #expect(StepBudget.finalDrainLimit == 1_000)
     }
 
     /// A body whose queue never empties fails on the limit, under either order.

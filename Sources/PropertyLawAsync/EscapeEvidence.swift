@@ -19,6 +19,11 @@ final class EscapeEvidence: @unchecked Sendable {
         /// the two share an actor or a continuation. Only the run whose task
         /// left reports it.
         case sharedWithAnotherRun
+        /// A task of the run was sent to `MainActor`, to start or go on there.
+        /// Seen as it leaves, so it need not come back (``MainActorDoor``).
+        case wentToMainActor
+        /// A task the body left behind finished on a thread outside the run.
+        case taskFinishedOutside
 
         var description: String {
             switch self {
@@ -35,12 +40,19 @@ final class EscapeEvidence: @unchecked Sendable {
             case .sharedWithAnotherRun:
                 return "a task of the run was run by another run going on at the same time (they share an "
                     + "actor or a continuation)"
+
+            case .wentToMainActor:
+                return "a task of the run went to MainActor"
+
+            case .taskFinishedOutside:
+                return "a task the body left behind finished on another thread"
             }
         }
     }
 
     private let lock = NSLock()
     private var first: Kind?
+    private var restIsExcused = false
 
     var kind: Kind? {
         lock.lock()
@@ -48,12 +60,37 @@ final class EscapeEvidence: @unchecked Sendable {
         return first
     }
 
+    /// Wait up to `window` of real time for a sign of an escape. Every way work
+    /// from outside can show itself — a job handed back or enqueued in the run,
+    /// the body finishing, the clock used — records it here before it changes
+    /// anything else, so this is the one thing to watch. Polls, because a run
+    /// that has to ask is already a failure.
+    func appears(within window: Duration) -> Bool {
+        let giveUp = ContinuousClock.now.advanced(by: window)
+        while kind == nil {
+            guard ContinuousClock.now < giveUp else { return false }
+            Thread.sleep(forTimeInterval: 0.001)
+        }
+        return true
+    }
+
     /// Keep the first sign; later ones add nothing to the verdict.
     func record(_ kind: Kind) {
         lock.lock()
-        if first == nil {
+        if first == nil, !restIsExcused {
             first = kind
         }
+        lock.unlock()
+    }
+
+    /// Teardown is about to run a job. It wakes sleepers long before their
+    /// time, so what they do next is teardown's doing and not the run's. That
+    /// includes what any other task does, since a woken one may have resumed or
+    /// cancelled it, and by way of another thread. So no sign counts from here
+    /// on, though one of them may have been the run's own.
+    func excuseTheRest() {
+        lock.lock()
+        restIsExcused = true
         lock.unlock()
     }
 }

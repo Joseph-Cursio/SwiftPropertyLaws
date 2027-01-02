@@ -17,23 +17,23 @@ private func blockThisThread(seconds: TimeInterval) {
 /// The escape-detection paths the probes in ``EscapeProbeTests`` leave
 /// unchecked: each test pins one way the detection could quietly break.
 struct EscapeDetectionTests {
-    /// A task the run left parked, resumed by Dispatch once the run is over,
+    /// A task the run left behind, resumed by Dispatch once the run is over,
     /// belongs to no live run, so it goes to the runtime and runs. A registry
     /// that still mapped it would hand it to a scheduler nobody drains.
     @Test func aTaskComingBackAfterItsRunEndedRunsOnTheRuntime() async throws {
+        let slot = ContinuationSlot()
         let ran = Latch()
         let ended = try await verdict { _ in
             Task {
-                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                    outsideQueue.asyncAfter(deadline: .now() + insideTheGraceWindow) {
-                        continuation.resume()
-                    }
-                }
+                await slot.park()
                 ran.set()
             }
             return 1
         }
         #expect(ended == .success(1))
+        outsideQueue.async {
+            slot.resume()
+        }
         #expect(try await ran.isSet(within: patience), "the task was stranded in the ended run")
     }
 

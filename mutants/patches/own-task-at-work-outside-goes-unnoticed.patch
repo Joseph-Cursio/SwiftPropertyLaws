@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/RunRegistry.swift b/Sources/PropertyLawAsync/RunRegistry.swift
+index 80c8a66..a5c9877 100644
+--- a/Sources/PropertyLawAsync/RunRegistry.swift
++++ b/Sources/PropertyLawAsync/RunRegistry.swift
+@@ -118,7 +118,7 @@ final class RunRegistry: @unchecked Sendable {
+             return true
+         }
+         if let enqueuersRun, floors[ObjectIdentifier(enqueuersRun)] != nil {
+-            enqueuersRun.noteEscape(.taskResumedFromOutside)
++            _ = enqueuersRun
+         }
+         if let id {
+             outside.insert(id)

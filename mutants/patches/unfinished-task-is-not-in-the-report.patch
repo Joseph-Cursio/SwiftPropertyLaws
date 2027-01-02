@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 91f9eb4..4599258 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -233,7 +233,6 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+         if let kind = awaitLeftovers(timeline, leftATask: leftATask) {
+             return .failure(VirtualTimeError.escaped(at: timeline.now.offset, evidence: kind))
+         }
+-        report?.record(leftATaskUnfinished: unfinished != nil)
+         return result
+     }
+ 

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/LeftoverAllowance.swift b/Sources/PropertyLawAsync/LeftoverAllowance.swift
+index f7220cd..0ed80a6 100644
+--- a/Sources/PropertyLawAsync/LeftoverAllowance.swift
++++ b/Sources/PropertyLawAsync/LeftoverAllowance.swift
+@@ -65,7 +65,6 @@ final class LeftoverAllowance: @unchecked Sendable {
+     func spend(_ duration: Duration, _ purpose: Purpose) {
+         guard duration > .zero else { return }
+         lock.lock()
+-        spent[purpose, default: .zero] += duration
+         counted[purpose, default: 0] += 1
+         lock.unlock()
+     }

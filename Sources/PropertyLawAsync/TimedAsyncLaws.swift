@@ -208,7 +208,7 @@ public func checkTimedAsyncSequencePropertyLaws<
     options: LawCheckOptions = LawCheckOptions()
 ) async throws -> [CheckResult] {
     let suite = inVirtualTime(options)
-    return try await runPropertyLawSuite(options: suite) {
+    return try await runVirtualTimeSuite(options: suite) {
         [
             await checkDebounceSubsequence(generator: generator, options: suite),
             await checkDebounceFinalElement(generator: generator, options: suite),

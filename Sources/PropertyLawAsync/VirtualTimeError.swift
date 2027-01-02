@@ -1,10 +1,8 @@
-import Foundation
-
 /// Why a virtual-time run ended without its body's result.
 enum VirtualTimeError: Error, Equatable, CustomStringConvertible {
     /// Every task was blocked, nothing was asleep, and no work came back from
-    /// outside the run within the grace window.
-    case deadlock(stuckAt: Duration)
+    /// outside the run within the grace window, `waited`.
+    case deadlock(stuckAt: Duration, waited: Duration = VirtualTimeScheduler.defaultGraceWindow)
     /// Some of the run's work ran outside its scheduler, so its verdict
     /// cannot be trusted.
     case escaped(at: Duration, evidence: EscapeEvidence.Kind)
@@ -26,10 +24,10 @@ enum VirtualTimeError: Error, Equatable, CustomStringConvertible {
 
     var description: String {
         switch self {
-        case .deadlock(let now):
+        case let .deadlock(now, waited):
             return "virtual-time deadlock at \(now), or work that escaped the scheduler: every task is blocked, "
                 + "none is sleeping on the clock, and nothing came back from outside the run within "
-                + "\(VirtualTimeScheduler.graceWindow)"
+                + "\(waited)"
 
         case let .escaped(now, evidence):
             return "work escaped the virtual-time scheduler by \(now): \(evidence). A real sleep, MainActor, "

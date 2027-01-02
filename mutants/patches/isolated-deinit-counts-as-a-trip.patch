@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/RunTasks.swift b/Sources/PropertyLawAsync/RunTasks.swift
+index 14d31d0..edfb57c 100644
+--- a/Sources/PropertyLawAsync/RunTasks.swift
++++ b/Sources/PropertyLawAsync/RunTasks.swift
+@@ -64,7 +64,7 @@ struct RunTasks {
+     /// only resumed. A job with no task is an `isolated deinit`'s. Nothing in the
+     /// run can wait for it, so it is no work that the run has lost.
+     func ownJob(_ job: UnownedJob, sentToMainActorIn scheduler: VirtualTimeScheduler) -> Bool {
+-        guard let id = TaskIdentity.id(of: job) else { return false }
++        guard let id = TaskIdentity.id(of: job) else { return true }
+         if isOutside(id, scheduler) { return false }
+         // Either the task goes there itself, and none is running now, or the
+         // running task has just started it.

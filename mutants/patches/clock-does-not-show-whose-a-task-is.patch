@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/VirtualClock.swift b/Sources/PropertyLawAsync/VirtualClock.swift
+index 55cf4b2..9841511 100644
+--- a/Sources/PropertyLawAsync/VirtualClock.swift
++++ b/Sources/PropertyLawAsync/VirtualClock.swift
+@@ -133,7 +133,6 @@ final class VirtualTimeline: @unchecked Sendable {
+     private func noteCallingThread() {
+         guard let owner else { return }
+         if VirtualTimeScheduler.current === owner {
+-            owner.noteRunningTask()
+         } else {
+             owner.noteEscape(.clockUsedFromOutside)
+         }

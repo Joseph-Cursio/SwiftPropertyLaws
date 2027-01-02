@@ -13,9 +13,9 @@ import PropertyLawKit
 ///
 /// A run cannot hang on scheduling. With the queue empty, the body unfinished
 /// and nobody asleep, every task is waiting on something no task in the run
-/// will do. The run then waits ``VirtualTimeScheduler/graceWindow`` of real
+/// will do. The run then waits `graceWindow` of real
 /// time for work from outside, and if none comes it reports
-/// ``VirtualTimeError/deadlock(stuckAt:)`` rather than wait any longer. A
+/// ``VirtualTimeError/deadlock(stuckAt:waited:)`` rather than wait any longer. A
 /// run that takes `stepLimit` jobs in all without reaching a verdict, because
 /// a task re-enqueues itself forever or settles in a loop, ends with
 /// ``VirtualTimeError/stepLimitExceeded(steps:)``; the most any real-operator
@@ -42,27 +42,53 @@ import PropertyLawKit
 /// the run. A real `Task.sleep`, `MainActor`, an actor on a custom executor,
 /// real I/O and callbacks from other threads take work out of the scheduler,
 /// and `Task.yield()` inside an actor usually does. When that work shows
-/// itself — a task of the run enqueued from another thread, the body
-/// finishing on one, the clock used from one, or one of its tasks run by
-/// another live run — the run ends with
-/// ``VirtualTimeError/escaped(at:evidence:)``, whatever the body returned,
-/// because virtual time may have moved while the work was away.
+/// itself, the run ends with ``VirtualTimeError/escaped(at:evidence:)``,
+/// whatever the body returned, because virtual time may have moved while the
+/// work was away. ``EscapeEvidence/Kind`` lists the signs. A task sent to
+/// `MainActor` shows as it leaves, where the runtime tells of it
+/// (``MainActorDoor``). Anything else shows when it comes back.
 ///
-/// A task is the run's once one of its jobs has run in the run's queue, and
-/// only if it was created after the run's root task (see ``RunRegistry``).
+/// **Leftovers.** The body can return while tasks it started are unfinished.
+/// The run first wakes those asleep on its clock. If some are still unfinished
+/// (``RunMembership``), it waits up to `graceWindow` for them, and a task that
+/// comes back or finishes elsewhere makes the run an escape. A run with
+/// nothing unfinished does not wait. The runs of one law check wait about a
+/// second in all for tasks that turn out to be parked, and another for the tasks
+/// still unfinished once an escape is known (``LeftoverAllowance``).
+/// Nothing counts as an escape any more once teardown has woken a sleeper early
+/// and run its job, because whatever follows may be teardown's doing.
+///
+/// A task is the run's once one of its jobs has run in the run's queue, if it
+/// was created after the run's root task and is not known to come from outside,
+/// or if it shows the run's token (see ``RunRegistry``).
+///
 /// What is not seen:
-/// - work that stays away past the grace window, which is why a deadlock's
-///   message says it may be an escape;
-/// - work still away when the body returns, since the run ends then;
-/// - a task created before the run that it resumes: not the run's, so its
-///   later trips away are left to the runtime;
-/// - a task the run created whose jobs never reach its queue — started on
-///   `MainActor` or another executor, or begun inside an actor's job and
-///   leaving the actor without an enqueue — which is never the run's.
+/// - work that stays away past the grace window. If the body waits for it, the
+///   run is a deadlock, and its message says that it may be an escape. If not,
+///   the body's result stands. A parked task looks exactly the same;
+/// - a `Task.detached` that is away when the body returns. It doesn't inherit
+///   the run's token, so nothing tells that it is unfinished;
+/// - a task whose last stop is an actor on a custom executor, if it ends there
+///   while the body is still going on. It doesn't come back;
+/// - a task that starts isolated to an actor or with `Task.immediate`, where the
+///   hook doesn't see it, then leaves, and has finished when the body returns. It
+///   is seen if it starts or resumes another task after it left, uses the run's
+///   clock or asks for `MainActor`'s executor;
+/// - work left behind by a body that also left a task asleep on the run's clock,
+///   unless it shows before teardown wakes that one;
+/// - an `isolated deinit` that runs on `MainActor` because the run let go of the
+///   last reference. No task goes there, and the code under test can't wait for
+///   it, so it is left out on purpose;
+/// - the later trips of an outside task that the run resumes. That is not the
+///   run's own work. If the body waits for the task, the task's return resumes
+///   the body from outside, which is an escape.
 ///
-/// And one false escape: an outside task created after the run started and
-/// resumed by it counts as the run's, so its own later trip away is blamed
-/// on the run. Concurrent runs that share an actor can fail this way, or as
+/// And one kind of false escape: an outside task created after the run started,
+/// whose start the hook doesn't see because it is isolated to a default actor or
+/// is a `Task.immediate`, counts as the run's if the run is the first to resume
+/// it. Its own later trip away is then blamed on the run. So is that of a task
+/// forgotten because more than ``OutsideTasks/limit`` came after it. Concurrent
+/// runs that share an actor can fail as
 /// ``EscapeEvidence/Kind/sharedWithAnotherRun``, depending on timing.
 ///
 /// - Parameter horizon: the furthest virtual time the run may reach. A run
@@ -70,12 +96,18 @@ import PropertyLawKit
 ///   ``VirtualTimeError/horizonExceeded(horizon:nextDeadline:)`` instead of
 ///   advancing, so a pipeline that never settles is reported rather than
 ///   simulated forever.
+/// - Parameter graceWindow: how long the run waits, in real time, for work
+///   from outside before it calls itself deadlocked, and for the tasks its body
+///   left behind.
+/// - Parameter report: told whether the body left a task unfinished.
 func runInVirtualTime<Value: Sendable>(
     horizon: Duration? = nil,
     order: JobOrder = .fifo,
     threading: ThreadingModel = .splitAtHops,
-    stepLimit: Int = VirtualTimeScheduler.defaultStepLimit,
+    stepLimit: Int = StepBudget.defaultDriveLimit,
+    graceWindow: Duration = VirtualTimeScheduler.defaultGraceWindow,
     trace: ScheduleTrace? = nil,
+    report: RunReport? = nil,
     _ body: @escaping @Sendable (VirtualClock) async throws -> Value
 ) async throws -> Value {
     // From inside a run, the outer body would be resumed from the inner
@@ -83,13 +115,20 @@ func runInVirtualTime<Value: Sendable>(
     // deadlock that is not one. Refused instead.
     guard VirtualTimeScheduler.current == nil else { throw VirtualTimeError.nestedRun }
     RunOrderLog.current?.record(order, threading)
+    let leftoverAllowance = LeftoverAllowance.current
     return try await withCheckedThrowingContinuation { continuation in
         // A thread of its own rather than a cooperative one: the run loop
         // blocks for the whole run, and a blocked pool thread is one the rest
         // of the process cannot use.
         let thread = Thread {
             let scheduler = VirtualTimeScheduler(
-                order: order, threading: threading, stepLimit: stepLimit, trace: trace
+                order: order,
+                threading: threading,
+                stepLimit: stepLimit,
+                graceWindow: graceWindow,
+                leftoverAllowance: leftoverAllowance,
+                trace: trace,
+                report: report
             )
             continuation.resume(with: scheduler.run(horizon: horizon, body))
         }

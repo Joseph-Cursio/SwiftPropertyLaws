@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/RunTasks.swift b/Sources/PropertyLawAsync/RunTasks.swift
+index 90c4d4c..617e336 100644
+--- a/Sources/PropertyLawAsync/RunTasks.swift
++++ b/Sources/PropertyLawAsync/RunTasks.swift
+@@ -68,7 +68,6 @@ struct RunTasks {
+     /// whether the hook first saw it come back from outside.
+     private mutating func confirm(_ id: UInt64, for scheduler: VirtualTimeScheduler) -> Bool {
+         guard refused.remove(id) != nil else { return false }
+-        startedByOutsideTasks.remove(id)
+         seen.remove(id)
+         claim(id, for: scheduler)
+         return refused.contains(id)

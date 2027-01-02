@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/RunRegistry.swift b/Sources/PropertyLawAsync/RunRegistry.swift
+index b42ae72..b58b8af 100644
+--- a/Sources/PropertyLawAsync/RunRegistry.swift
++++ b/Sources/PropertyLawAsync/RunRegistry.swift
+@@ -57,7 +57,7 @@ final class RunRegistry: @unchecked Sendable {
+     /// before its root task exists, so no task newer than the root is missed.
+     func begin(_ scheduler: VirtualTimeScheduler) {
+         lock.lock()
+-        floors[ObjectIdentifier(scheduler)] = 0
++        _ = scheduler
+         lock.unlock()
+     }
+ 

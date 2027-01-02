@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/OutsideTasks.swift b/Sources/PropertyLawAsync/OutsideTasks.swift
+index 59f9acd..ff52ba1 100644
+--- a/Sources/PropertyLawAsync/OutsideTasks.swift
++++ b/Sources/PropertyLawAsync/OutsideTasks.swift
+@@ -30,7 +30,6 @@ struct OutsideTasks {
+     /// `nil` when none is live: then nothing needs remembering.
+     mutating func prune(before floor: UInt64?) {
+         guard let floor else {
+-            self = Self()
+             return
+         }
+         while head < order.count, order[head] < floor {

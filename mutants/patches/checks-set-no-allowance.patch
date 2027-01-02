@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/ScheduledInput.swift b/Sources/PropertyLawAsync/ScheduledInput.swift
+index 6cf1efe..794222b 100644
+--- a/Sources/PropertyLawAsync/ScheduledInput.swift
++++ b/Sources/PropertyLawAsync/ScheduledInput.swift
+@@ -64,7 +64,7 @@ func runVirtualTimeSuite(
+     options: LawCheckOptions,
+     assemble: () async throws -> [CheckResult]
+ ) async throws -> [CheckResult] {
+-    try await LeftoverAllowance.$current.withValue(LeftoverAllowance.current ?? LeftoverAllowance()) {
++    try await LeftoverAllowance.$current.withValue(LeftoverAllowance.current) {
+         try await runPropertyLawSuite(options: options, assemble: assemble)
+     }
+ }

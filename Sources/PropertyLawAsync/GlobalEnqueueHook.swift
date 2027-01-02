@@ -22,28 +22,67 @@ import Foundation
 /// work coming back after escaping its run, and ``RunRegistry`` returns it to
 /// the run, which reports the escape.
 ///
-/// Another hook already in the slot is refused rather than replaced: taking
+/// **`MainActor`.** Work that goes there never passes the enqueue hook. The
+/// runtime has a second one, called whenever something asks for the main
+/// executor, and this fills that too while a run is active. A run's own task is
+/// given a stand-in, which tells the run when a job is sent there
+/// (``MainActorDoor``). Some runtimes don't have it (Swift 6.0's on Linux), it
+/// isn't used before macOS 15 and iOS 18, and something else may be using it.
+/// Then runs go on without it, and see such a task only when it comes back or is
+/// still away at the end.
+///
+/// Another hook already in the enqueue slot is refused rather than replaced: taking
 /// it would silently change scheduling for whoever installed it.
 final class GlobalEnqueueHook: @unchecked Sendable {
     typealias Original = @convention(thin) (UnownedJob) -> Void
     typealias Hook = @convention(thin) (UnownedJob, Original) -> Void
 
-    static let shared = GlobalEnqueueHook(slot: runtimeSlot)
+    typealias MainExecutorOriginal = @convention(thin) () -> UnownedSerialExecutor
+    typealias MainExecutorHook = @convention(thin) (MainExecutorOriginal) -> UnownedSerialExecutor
+
+    static let shared = GlobalEnqueueHook(slot: runtimeSlot, mainExecutorSlot: runtimeMainExecutorSlot)
 
     nonisolated(unsafe) private static let runtimeSlot: UnsafeMutablePointer<Hook?>? =
         dlsym(dlopen(nil, RTLD_NOW), "swift_task_enqueueGlobal_hook")?
             .assumingMemoryBound(to: Hook?.self)
 
+    nonisolated(unsafe) private static let runtimeMainExecutorSlot: UnsafeMutablePointer<MainExecutorHook?>? =
+        mayUseAStandIn
+            ? dlsym(dlopen(nil, RTLD_NOW), "swift_task_getMainExecutor_hook")?
+                .assumingMemoryBound(to: MainExecutorHook?.self)
+            : nil
+
+    /// Whether the runtime, when a check finds another executor than it expects,
+    /// asks the expected one. Where it doesn't, an actor that keeps the stand-in
+    /// would stop the process at its first check (``MainActorDoor``).
+    private static var mayUseAStandIn: Bool {
+        if #available(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2, *) { return true }
+        return false
+    }
+
+    /// Whether runs can see a task go to `MainActor`, or only come back.
+    static var runtimeTellsOfMainActor: Bool { runtimeMainExecutorSlot != nil }
+
     nonisolated(unsafe) private let slot: UnsafeMutablePointer<Hook?>?
+    nonisolated(unsafe) private let mainExecutorSlot: UnsafeMutablePointer<MainExecutorHook?>?
     private let lock = NSLock()
     private var activeRuns = 0
     private var installedBits: UInt = 0
+    /// What this put in the main executor's slot, or `nil` if it put nothing.
+    private var installedMainExecutorBits: UInt?
 
-    /// - Parameter slot: where the hook lives. The runtime's own for
-    ///   ``shared``; tests pass one of their own so they can exercise the
-    ///   refusal and reference counting without touching the process.
-    init(slot: UnsafeMutablePointer<Hook?>?) {
+    /// - Parameters:
+    ///   - slot: where the hook lives. The runtime's own for ``shared``;
+    ///     tests pass one of their own so they can exercise the refusal and
+    ///     reference counting without touching the process.
+    ///   - mainExecutorSlot: the same for the main executor's hook, which a
+    ///     run can do without.
+    init(
+        slot: UnsafeMutablePointer<Hook?>?,
+        mainExecutorSlot: UnsafeMutablePointer<MainExecutorHook?>? = nil
+    ) {
         self.slot = slot
+        self.mainExecutorSlot = mainExecutorSlot
     }
 
     var isInstalled: Bool {
@@ -75,6 +114,7 @@ final class GlobalEnqueueHook: @unchecked Sendable {
                 }
             }
             installedBits = Self.bits(of: slot)
+            fillMainExecutorSlot()
         } else if Self.bits(of: slot) != installedBits {
             throw VirtualTimeError.foreignHookInstalled
         }
@@ -90,11 +130,30 @@ final class GlobalEnqueueHook: @unchecked Sendable {
         if activeRuns == 0, let slot, Self.bits(of: slot) == installedBits {
             slot.pointee = nil
         }
+        if activeRuns == 0, let mainExecutorSlot, let installed = installedMainExecutorBits {
+            if Self.bits(of: mainExecutorSlot) == installed {
+                mainExecutorSlot.pointee = nil
+            }
+            installedMainExecutorBits = nil
+        }
+    }
+
+    /// Called with the lock held, by the first run. Leaves a hook that is
+    /// already there alone.
+    private func fillMainExecutorSlot() {
+        guard let mainExecutorSlot, mainExecutorSlot.pointee == nil else { return }
+        mainExecutorSlot.pointee = { original in
+            guard let run = VirtualTimeScheduler.current, run.isRunningItsOwnTask else { return original() }
+            // Once the task is on its way, its token can't be read.
+            run.noteRunningTask()
+            return MainActorDoor.shared.asUnownedSerialExecutor()
+        }
+        installedMainExecutorBits = Self.bits(of: mainExecutorSlot)
     }
 
     /// The slot's raw contents. Thin function values have no `==`, and the
     /// question is only ever "is this still the pointer that was stored?".
-    private static func bits(of slot: UnsafeMutablePointer<Hook?>) -> UInt {
+    private static func bits<Function>(of slot: UnsafeMutablePointer<Function?>) -> UInt {
         UnsafeRawPointer(slot).load(as: UInt.self)
     }
 }

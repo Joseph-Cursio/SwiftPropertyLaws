@@ -56,3 +56,15 @@ func inVirtualTime(_ options: LawCheckOptions) -> LawCheckOptions {
     options.schedulingIsInEffect = true
     return options
 }
+
+/// ``runPropertyLawSuite(options:assemble:)`` for a suite whose trials are
+/// virtual-time runs: they share one ``LeftoverAllowance``. A test can set its
+/// own around the check.
+func runVirtualTimeSuite(
+    options: LawCheckOptions,
+    assemble: () async throws -> [CheckResult]
+) async throws -> [CheckResult] {
+    try await LeftoverAllowance.$current.withValue(LeftoverAllowance.current ?? LeftoverAllowance()) {
+        try await runPropertyLawSuite(options: options, assemble: assemble)
+    }
+}

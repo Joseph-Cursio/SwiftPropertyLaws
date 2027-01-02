@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/RunTasks.swift b/Sources/PropertyLawAsync/RunTasks.swift
+index 14d31d0..5bb75c9 100644
+--- a/Sources/PropertyLawAsync/RunTasks.swift
++++ b/Sources/PropertyLawAsync/RunTasks.swift
+@@ -53,7 +53,7 @@ struct RunTasks {
+             return confirm(running, for: scheduler)
+         }
+         if let id = job.flatMap(TaskIdentity.id(of:)), !seen.contains(id), isOutside(running, scheduler) {
+-            startedByOutsideTasks.insert(id)
++            _ = id
+         }
+         return false
+     }

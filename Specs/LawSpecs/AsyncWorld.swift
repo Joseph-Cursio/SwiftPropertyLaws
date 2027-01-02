@@ -1,4 +1,5 @@
 import Gherkin
+import PropertyLawAsync
 import PropertyLawKit
 
 /// What a scenario about the async laws has set up: an operator, the sources to run it on, the options, and what each
@@ -23,7 +24,7 @@ final class AsyncWorld {
         }
     }
 
-    /// How long an operator whose work comes back is run again for, before a deadlock is believed. It takes
+    /// How long an operator whose work comes back is run again for, before a deadlock or a pass is believed. It takes
     /// milliseconds unless other tests keep the machine busy.
     private static let patience = Duration.seconds(60)
 
@@ -63,7 +64,8 @@ final class AsyncWorld {
         replay = try await run(with: again)
     }
 
-    /// Runs the check, and again for as long as it says deadlock of an operator whose work comes back.
+    /// Runs the check, and again for as long as it misses the way back of an operator whose work comes back: a law says
+    /// deadlock if the operator waits for the work, and passes if it doesn't.
     private func run(with options: LawCheckOptions) async throws -> Run {
         guard let fixture else {
             throw StepFailure("No operator yet: \"Given the operator:\" comes before this.")
@@ -74,9 +76,9 @@ final class AsyncWorld {
         let giveUp = ContinuousClock.now.advanced(by: Self.patience)
         while true {
             let outcome = await KitRun { try await fixture.check(sources, options) }
-            let cameBackLate = fixture.comesBack && outcome.violations.contains { result in
-                result.counterexample?.contains("virtual-time deadlock") == true
-            }
+            let sawItAll = outcome.violations.count == AsyncLifetimeLaw.allCases.count
+                && outcome.violations.allSatisfy { $0.counterexample?.contains("virtual-time deadlock") == false }
+            let cameBackLate = fixture.comesBack && !sawItAll
             if !cameBackLate || ContinuousClock.now > giveUp {
                 return Run(options: options, outcome: outcome)
             }

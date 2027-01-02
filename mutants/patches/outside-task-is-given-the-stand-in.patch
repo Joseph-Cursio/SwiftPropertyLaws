@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
+index 34fe25c..04776d1 100644
+--- a/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
++++ b/Sources/PropertyLawAsync/GlobalEnqueueHook.swift
+@@ -143,7 +143,7 @@ final class GlobalEnqueueHook: @unchecked Sendable {
+     private func fillMainExecutorSlot() {
+         guard let mainExecutorSlot, mainExecutorSlot.pointee == nil else { return }
+         mainExecutorSlot.pointee = { original in
+-            guard let run = VirtualTimeScheduler.current, run.isRunningItsOwnTask else { return original() }
++            guard let run = VirtualTimeScheduler.current else { return original() }
+             // Once the task is on its way, its token can't be read.
+             run.noteRunningTask()
+             return MainActorDoor.shared.asUnownedSerialExecutor()

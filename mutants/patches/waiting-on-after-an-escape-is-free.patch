@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 64b60af..9f39291 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -272,7 +272,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+             allowance.spend(looked, .forASign)
+         } else {
+             let waitedOn = allowance.wait(.afterAnEscape, until: giveUp) { runLeftovers(timeline) }
+-            allowance.spend(waitedOn, .afterAnEscape)
++            _ = waitedOn
+         }
+         return evidence.kind
+     }

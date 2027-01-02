@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/LeftoverAllowance.swift b/Sources/PropertyLawAsync/LeftoverAllowance.swift
+index f7220cd..aeb2eee 100644
+--- a/Sources/PropertyLawAsync/LeftoverAllowance.swift
++++ b/Sources/PropertyLawAsync/LeftoverAllowance.swift
+@@ -52,7 +52,7 @@ final class LeftoverAllowance: @unchecked Sendable {
+     /// it to the caller to ``spend(_:_:)`` it.
+     func wait(_ purpose: Purpose, until giveUp: ContinuousClock.Instant, while goesOn: () -> Bool) -> Duration {
+         let start = ContinuousClock.now
+-        let end = min(giveUp, start + remaining(purpose))
++        let end = giveUp
+         var waited = Duration.zero
+         while start + waited < end, goesOn() {
+             Thread.sleep(forTimeInterval: 0.001)

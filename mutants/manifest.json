@@ -3961,6 +3961,342 @@
       "expected": "killed",
       "test": "theExampleInTheDocsIsTheOneThatCompiles",
       "label": "The example in the docs of `DefensiveCopy` doesn't compile in Swift 6 mode."
+    },
+    {
+      "id": "run-keeps-its-token-alive",
+      "patch": "patches/run-keeps-its-token-alive.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aRunWhoseTasksHaveFinishedDoesNotWait",
+      "label": "The scheduler holds the token itself, so every run looks unfinished and waits out the grace window."
+    },
+    {
+      "id": "newer-outside-task-is-claimed",
+      "patch": "patches/newer-outside-task-is-claimed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOutsideTaskNewerThanTheRunIsNotTheRuns",
+      "label": "A run claims an outside task that is newer than its root, and is blamed for where that task goes."
+    },
+    {
+      "id": "ended-runs-tasks-are-not-remembered",
+      "patch": "patches/ended-runs-tasks-are-not-remembered.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aRunsTasksAreOutsideOnesOnceItHasEnded",
+      "label": "A task left behind by an ended run can be claimed by a later run that resumes it."
+    },
+    {
+      "id": "run-without-a-root-loses-outside-tasks",
+      "patch": "patches/run-without-a-root-loses-outside-tasks.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "nothingIsForgottenWhileARunHasNoRootYet",
+      "label": "Outside tasks are forgotten while a run that has begun does not know its root yet."
+    },
+    {
+      "id": "outside-tasks-have-no-limit",
+      "patch": "patches/outside-tasks-have-no-limit.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "theOldestTaskIsDroppedPastTheLimit",
+      "label": "The table of outside tasks grows for as long as a run is live."
+    },
+    {
+      "id": "outside-tasks-outlive-every-run",
+      "patch": "patches/outside-tasks-outlive-every-run.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "tasksOlderThanEveryLiveRunAreForgotten",
+      "label": "The table of outside tasks is never emptied, though no run is left to use it."
+    },
+    {
+      "id": "outside-tasks-are-not-pruned",
+      "patch": "patches/outside-tasks-are-not-pruned.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "tasksOlderThanEveryLiveRunAreForgotten",
+      "label": "Outside tasks older than every live run stay in the table while runs overlap."
+    },
+    {
+      "id": "leftovers-are-not-waited-for",
+      "patch": "patches/leftovers-are-not-waited-for.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskLeftBehindThatIsAwayIsAnEscape",
+      "label": "A run returns its body's result without waiting for work the body left behind, as it did before issue #117."
+    },
+    {
+      "id": "task-ending-elsewhere-goes-unnoticed",
+      "patch": "patches/task-ending-elsewhere-goes-unnoticed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskTheRunNeverClaimedIsSeenToFinishElsewhere",
+      "label": "A task left behind that ends on another thread without coming back is not reported."
+    },
+    {
+      "id": "parked-task-counts-as-away",
+      "patch": "patches/parked-task-counts-as-away.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskLeftParkedIsNotAnEscapeAndIsReported",
+      "label": "A task left parked in the run is reported as an escape."
+    },
+    {
+      "id": "run-forgets-its-tasks-before-it-waits",
+      "patch": "patches/run-forgets-its-tasks-before-it-waits.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskLeftBehindThatIsAwayIsAnEscape",
+      "label": "The run forgets its tasks before it waits for them, so one that comes back goes to the runtime."
+    },
+    {
+      "id": "escaped-run-does-not-wait-for-its-body",
+      "patch": "patches/escaped-run-does-not-wait-for-its-body.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anEscapedBodyFinishesInTheRun",
+      "label": "A run that saw its body go to MainActor returns while the body is still away."
+    },
+    {
+      "id": "leftovers-sleeper-stays-parked",
+      "patch": "patches/leftovers-sleeper-stays-parked.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskThatComesBackFinishesBeforeTheRunReturns",
+      "label": "A task that comes back and then sleeps on the run's clock is left asleep for good."
+    },
+    {
+      "id": "leftovers-are-traced",
+      "patch": "patches/leftovers-are-traced.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "workThatComesBackIsNotInTheTrace",
+      "label": "Jobs whose arrival depends on real time get into the trace, which a replay must match."
+    },
+    {
+      "id": "wait-for-leftovers-has-no-allowance",
+      "patch": "patches/wait-for-leftovers-has-no-allowance.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "theTrialsOfACheckShareOneAllowance",
+      "label": "An operator that leaves a task parked costs 100 ms in every trial."
+    },
+    {
+      "id": "allowance-is-never-used-up",
+      "patch": "patches/allowance-is-never-used-up.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "theTrialsOfACheckShareOneAllowance",
+      "label": "What a trial waited is not taken from its check's allowance, so every trial waits."
+    },
+    {
+      "id": "checks-set-no-allowance",
+      "patch": "patches/checks-set-no-allowance.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "eachCheckSetsAnAllowance",
+      "label": "A law check gives its trials no allowance, so each waits its window in full."
+    },
+    {
+      "id": "trip-to-main-actor-goes-unnoticed",
+      "patch": "patches/trip-to-main-actor-goes-unnoticed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTripToMainActorNeedsNoWindow",
+      "label": "A task of the run that goes to MainActor is only seen if it comes back in time."
+    },
+    {
+      "id": "hook-replaces-a-foreign-main-executor-hook",
+      "patch": "patches/hook-replaces-a-foreign-main-executor-hook.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aHookInTheMainExecutorsSlotIsLeftAlone",
+      "label": "A run takes the main executor's hook from whoever installed it."
+    },
+    {
+      "id": "hook-removes-a-foreign-main-executor-hook",
+      "patch": "patches/hook-removes-a-foreign-main-executor-hook.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aHookThatReplacedTheMainExecutorsIsLeftInPlace",
+      "label": "The last run takes out a main executor's hook that someone else put over its own."
+    },
+    {
+      "id": "main-executor-hook-removed-while-runs-remain",
+      "patch": "patches/main-executor-hook-removed-while-runs-remain.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "theMainExecutorsSlotIsFilledWhileARunIsActive",
+      "label": "The first run to end blinds the others to trips to MainActor."
+    },
+    {
+      "id": "unfinished-task-is-not-in-the-report",
+      "patch": "patches/unfinished-task-is-not-in-the-report.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskLeftParkedIsNotAnEscapeAndIsReported",
+      "label": "A run does not say that its body left a task unfinished."
+    },
+    {
+      "id": "deadlock-names-the-default-window",
+      "patch": "patches/deadlock-names-the-default-window.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aDeadlockNamesTheWindowOfItsOwnRun",
+      "label": "A deadlock's message names the default window, not the one the run waited."
+    },
+    {
+      "id": "teardown-excuses-nothing",
+      "patch": "patches/teardown-excuses-nothing.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aSleeperWokenByTeardownMayLeave",
+      "label": "A task that teardown woke an hour early is blamed for going to a real clock next."
+    },
+    {
+      "id": "asking-for-main-actor-counts-as-going",
+      "patch": "patches/asking-for-main-actor-counts-as-going.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "castingToAConformanceOfMainActorsIsNoTrip",
+      "label": "A run is blamed for a trip to MainActor when its code only casts a value or asks for the executor."
+    },
+    {
+      "id": "escape-uses-up-the-allowance",
+      "patch": "patches/escape-uses-up-the-allowance.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aWaitThatFindsAnEscapeIsFree",
+      "label": "The first law that sees an operator escape uses up the check's allowance while it shrinks, and the later laws pass."
+    },
+    {
+      "id": "outside-tasks-child-is-claimed",
+      "patch": "patches/outside-tasks-child-is-claimed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskStartedByAnOutsideTaskIsNotTheRuns",
+      "label": "A run is blamed for where a task goes that an outside task started on the run's thread."
+    },
+    {
+      "id": "older-task-is-not-known-as-outside",
+      "patch": "patches/older-task-is-not-known-as-outside.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskStartedByAnOutsideTaskIsNotTheRuns",
+      "label": "A task started by an outside task older than the run is taken for the run's own."
+    },
+    {
+      "id": "outside-tasks-grandchild-is-claimed",
+      "patch": "patches/outside-tasks-grandchild-is-claimed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskStartedByAnOutsideTaskIsNotTheRuns",
+      "label": "Only the tasks that an outside task starts itself are known to be outside ones, not those that they start."
+    },
+    {
+      "id": "own-task-stays-an-outside-one",
+      "patch": "patches/own-task-stays-an-outside-one.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOwnTaskFirstSeenComingBackIsAnEscape",
+      "label": "A task of the run that the hook first saw coming back from outside is taken for an outside one, though its token says otherwise."
+    },
+    {
+      "id": "clock-does-not-show-whose-a-task-is",
+      "patch": "patches/clock-does-not-show-whose-a-task-is.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOwnTaskFirstSeenComingBackIsAnEscape",
+      "label": "A task that shows its token only by using the run's clock stays an outside one."
+    },
+    {
+      "id": "own-task-resumed-by-an-outside-one-is-an-escape",
+      "patch": "patches/own-task-resumed-by-an-outside-one-is-an-escape.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOwnTaskResumedByAnOutsideOneIsStillTheRuns",
+      "label": "A task of the run that never left it is reported as an escape because an outside task resumed it."
+    },
+    {
+      "id": "own-task-at-work-outside-goes-unnoticed",
+      "patch": "patches/own-task-at-work-outside-goes-unnoticed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOwnTaskAtWorkOutsideTheRunIsAnEscape",
+      "label": "A task of the run that starts another one on a thread outside the run is not noticed."
+    },
+    {
+      "id": "outside-task-is-given-the-stand-in",
+      "patch": "patches/outside-task-is-given-the-stand-in.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOutsideTaskIsGivenTheRealExecutor",
+      "label": "Every task on a run's thread gets the stand-in for MainActor's executor, and not only the run's own."
+    },
+    {
+      "id": "stand-in-fails-main-actors-checks",
+      "patch": "patches/stand-in-fails-main-actors-checks.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anActorThatKeepsItPassesItsOwnChecks",
+      "label": "An actor that kept the stand-in as its executor stops the process when it checks that it is on MainActor."
+    },
+    {
+      "id": "trip-is-blamed-on-the-run-of-the-thread",
+      "patch": "patches/trip-is-blamed-on-the-run-of-the-thread.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskOfAnEndedRunGoesBackToMainActor",
+      "label": "A run that only resumes a task of an ended run is blamed when the task goes back to MainActor."
+    },
+    {
+      "id": "outside-tasks-start-on-main-actor-is-blamed",
+      "patch": "patches/outside-tasks-start-on-main-actor-is-blamed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOutsideTaskUsesAnActorThatKeepsIt",
+      "label": "A run is blamed for a task that an outside task starts on an actor that keeps the stand-in."
+    },
+    {
+      "id": "detached-tasks-start-on-main-actor-goes-unnoticed",
+      "patch": "patches/detached-tasks-start-on-main-actor-goes-unnoticed.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOwnTaskThatUsesAnActorThatKeepsItIsAnEscape",
+      "label": "A trip to MainActor by a task that one of the run's detached tasks starts is not seen as it leaves."
+    },
+    {
+      "id": "isolated-deinit-counts-as-a-trip",
+      "patch": "patches/isolated-deinit-counts-as-a-trip.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOperatorWhoseValuesHaveAnIsolatedDeinitPasses",
+      "label": "A correct operator whose values have an isolated deinit on MainActor fails every law."
+    },
+    {
+      "id": "main-actor-does-not-show-whose-a-task-is",
+      "patch": "patches/main-actor-does-not-show-whose-a-task-is.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "anOwnTaskFirstSeenComingBackIsAnEscape",
+      "label": "A task that shows its token only by going to MainActor stays an outside one."
+    },
+    {
+      "id": "another-live-runs-task-counts-as-the-runs",
+      "patch": "patches/another-live-runs-task-counts-as-the-runs.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "aTaskStartedByAnotherLiveRunsTaskIsNotTheRuns",
+      "label": "A run that resumes a task of another live run is blamed for where the tasks go that it starts."
+    },
+    {
+      "id": "waiting-on-after-an-escape-is-free",
+      "patch": "patches/waiting-on-after-an-escape-is-free.patch",
+      "shape": "escapes",
+      "expected": "killed",
+      "test": "waitingOnAfterAnEscapeHasAnAllowance",
+      "label": "Each run of a failing check waits the whole window for a parked task, though the escape is known."
     }
   ]
 }

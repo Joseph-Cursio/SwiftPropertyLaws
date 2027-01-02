@@ -282,6 +282,17 @@ private func checkLifetimeLaw<
 /// listening: see ``AsyncLifetimeLaw``. An operator that hangs fails rather
 /// than blocking the test.
 ///
+/// An operator whose work leaves virtual time, through a real `Task.sleep`,
+/// `MainActor` or a callback from another thread, fails as `escaped`, even if
+/// it only starts that work and doesn't wait for it. Work that stays away for
+/// more than 100 ms of real time can't be told from a task that waits for good.
+/// It is reported as a hang if the operator waits for it, and not at all if it
+/// doesn't. An operator that leaves tasks unfinished makes the check take about a
+/// second longer. If their work fails it, each step of the shrinking waits for that
+/// work to show itself again, as it does for an operator that hangs. At worst,
+/// with work that stays away for nearly those 100 ms, that comes to half a second
+/// for each element of the sample: 8 s for 16 elements, and over a minute for 200.
+///
 /// The laws assume the operator's output ends once its source ends, and that
 /// it needs no more than 200 ms of the clock per element. An operator outside
 /// that — one merged with a timer, or a throttle with a long interval — is
@@ -319,7 +330,7 @@ public func checkAsyncLifetimePropertyLaws<
     applying operation: @escaping @Sendable (LifetimeProbeSource<Element>, LawClock) -> Output
 ) async throws -> [CheckResult] {
     let suite = inVirtualTime(options)
-    return try await runPropertyLawSuite(options: suite) {
+    return try await runVirtualTimeSuite(options: suite) {
         [
             await checkLifetimeLaw(.releasesUpstreamWhenConsumerLeaves, generator: generator, options: suite) {
                 try await releasesUpstreamWhenConsumerLeaves(of: $0, applying: operation, order: $1, threading: $2)

@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/RunRegistry.swift b/Sources/PropertyLawAsync/RunRegistry.swift
+index 80c8a66..5d273cc 100644
+--- a/Sources/PropertyLawAsync/RunRegistry.swift
++++ b/Sources/PropertyLawAsync/RunRegistry.swift
+@@ -88,7 +88,7 @@ final class RunRegistry: @unchecked Sendable {
+         if let owner = owners[id], owner !== scheduler {
+             return .ownedBy(owner)
+         }
+-        guard id >= floor, !startedByAnOutsideTask, !outside.contains(id) else { return .notTheRuns }
++        guard id >= floor, !startedByAnOutsideTask else { return .notTheRuns }
+         owners[id] = scheduler
+         return .claimed
+     }

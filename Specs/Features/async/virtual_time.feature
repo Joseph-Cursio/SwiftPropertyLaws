@@ -109,10 +109,8 @@ Feature: An operator that gets stuck, or leaves the simulated clock, is reported
       When the operator is checked
       Then the check throws nothing
 
-    # The real pause ends long after the 100 ms of real time the laws wait for work to come back, so they can't tell it
-    # from a deadlock, and say that it may be either. Should the wait be adjustable, or the report say more?
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/117
-    @undecided
+    # The real pause ends long after the 100 ms of real time the laws wait for work to come back. Until then it looks the
+    # same as a deadlock, so the report says that it may be either.
     Scenario: A long real pause is reported as a hang that may be an escape
       Given the operator:
         """swift
@@ -131,13 +129,29 @@ Feature: An operator that gets stuck, or leaves the simulated clock, is reported
         | AsyncLifetime.finishedStaysFinished               | Strict |
       And the counterexample to "AsyncLifetime.finishedStaysFinished" mentions "hang: virtual-time deadlock at 0.001 seconds, or work that escaped the scheduler"
 
-    # Every escape should be reported, but a trial ends without looking for work still away, so the check passes.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/117
-    @wip
+    # The operator's own work is done when the laws look, but the pause it started isn't.
     Scenario: Work the operator starts and leaves behind is reported too
       Given the operator:
         """swift
         func withWorkLeftBehind(_ source: LifetimeProbeSource<Int>) -> some AsyncSequence & Sendable {
+            source.map { element in
+                Task {
+                    try? await Task.sleep(for: .milliseconds(10))
+                }
+                return element
+            }
+        }
+        """
+      And a source that yields "1"
+      When the operator is checked
+      Then the counterexample to "AsyncLifetime.finishedStaysFinished" mentions "escaped: work escaped the virtual-time scheduler"
+
+    # Nobody waits for the pause, so there is no deadlock to report either. After 100 ms the task looks the same as one
+    # that waits for good, which is no escape.
+    Scenario: A long real pause that is left behind isn't noticed
+      Given the operator:
+        """swift
+        func withALongPauseLeftBehind(_ source: LifetimeProbeSource<Int>) -> some AsyncSequence & Sendable {
             source.map { element in
                 Task {
                     try? await Task.sleep(for: .seconds(60))
@@ -148,4 +162,4 @@ Feature: An operator that gets stuck, or leaves the simulated clock, is reported
         """
       And a source that yields "1"
       When the operator is checked
-      Then the counterexample to "AsyncLifetime.finishedStaysFinished" mentions "escaped: work escaped the virtual-time scheduler"
+      Then the check throws nothing

@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index 64b60af..e9c4400 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -113,7 +113,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+ 
+     /// On the run's thread, `job` was sent to `MainActor` through the stand-in.
+     func noteTripToMainActor(of job: UnownedJob) {
+-        if tasks.ownJob(job, sentToMainActorIn: self) {
++        if tasks.ownJob(job, sentToMainActorIn: self) || TaskIdentity.id(of: job) != nil {
+             evidence.record(.wentToMainActor)
+         }
+     }

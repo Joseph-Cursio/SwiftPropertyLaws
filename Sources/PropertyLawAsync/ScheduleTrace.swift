@@ -10,9 +10,9 @@ import Foundation
 /// adds jobs (an escape) and the code under test does not iterate a
 /// `Dictionary` or `Set` in an order that matters.
 ///
-/// Steps cover the drive loop and teardown. The run's last drain, which only
-/// runs jobs handed back from other threads, is not recorded: when those
-/// jobs arrive depends on real time. ``verdictStep`` marks where the drive
+/// Steps cover the drive loop and teardown. What runs while the run waits for
+/// tasks left behind, and its last drain, is not recorded: those are jobs
+/// handed back from other threads, and when they arrive depends on real time. ``verdictStep`` marks where the drive
 /// loop decided the run's outcome; steps after it are teardown.
 final class ScheduleTrace: @unchecked Sendable {
     /// One job the scheduler ran.

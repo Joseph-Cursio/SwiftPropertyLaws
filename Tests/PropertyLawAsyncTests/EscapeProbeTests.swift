@@ -2,41 +2,6 @@ import Foundation
 @testable import PropertyLawAsync
 import Testing
 
-/// A serial executor that runs each job on a Dispatch queue. Written out
-/// rather than `DispatchSerialQueue`, which Linux's Dispatch lacks.
-private final class QueueExecutor: SerialExecutor {
-    private let queue = DispatchQueue(label: "PropertyLawAsyncTests.QueueExecutor")
-
-    func enqueue(_ job: consuming ExecutorJob) {
-        let unowned = UnownedJob(job)
-        queue.async {
-            unowned.runSynchronously(on: self.asUnownedSerialExecutor())
-        }
-    }
-
-    func asUnownedSerialExecutor() -> UnownedSerialExecutor {
-        UnownedSerialExecutor(ordinary: self)
-    }
-}
-
-/// An actor whose jobs run on a Dispatch queue, not on whichever executor
-/// called it: a custom executor, which the global enqueue hook never sees.
-private actor QueueBoundActor {
-    private let executor = QueueExecutor()
-    private var touches = 0
-
-    nonisolated var unownedExecutor: UnownedSerialExecutor {
-        executor.asUnownedSerialExecutor()
-    }
-
-    /// Changes the actor, because a release build skips the trip to an actor
-    /// for a method that only returns a constant.
-    func touch() -> Int {
-        touches += 1
-        return touches
-    }
-}
-
 /// A default actor whose method yields while isolated to it, and says
 /// whether it came back on the run's thread.
 private actor YieldingCounter {
@@ -46,19 +11,6 @@ private actor YieldingCounter {
         value += 1
         await Task.yield()
         return VirtualTimeScheduler.current != nil
-    }
-}
-
-/// A default actor that starts a task isolated to itself, which leaves the
-/// actor without an enqueue.
-private actor ActorStartedWorker {
-    private var started = 0
-
-    func start(_ work: @escaping @Sendable () async -> Void) {
-        Task {
-            started += 1
-            await work()
-        }
     }
 }
 
@@ -100,12 +52,16 @@ struct EscapeProbeTests {
         }
     }
 
+    /// A runtime that tells of it shows the task as it leaves. On another, it
+    /// shows when it comes back.
     @Test func mainActorWorkIsReportedAsAnEscape() async throws {
         let ended = try await escapingVerdict { _ in
             await MainActor.run { 1 }
         }
-        guard case .failure(.escaped(_, evidence: .taskResumedFromOutside)) = ended else {
-            Issue.record("expected an escape seen as a task resumed from outside, got \(ended)")
+        let expected: EscapeEvidence.Kind = GlobalEnqueueHook.runtimeTellsOfMainActor
+            ? .wentToMainActor : .taskResumedFromOutside
+        guard case .failure(.escaped(_, evidence: expected)) = ended else {
+            Issue.record("expected an escape seen as \(expected), got \(ended)")
             return
         }
     }
@@ -146,13 +102,13 @@ struct EscapeProbeTests {
             try await Task.sleep(for: .seconds(1))
             return 1
         }
-        #expect(ContinuousClock.now - start >= VirtualTimeScheduler.graceWindow)
+        #expect(ContinuousClock.now - start >= VirtualTimeScheduler.defaultGraceWindow)
         guard case .failure(let error) = ended, error == .deadlock(stuckAt: .zero) else {
             Issue.record("expected a deadlock at zero, got \(ended)")
             return
         }
         #expect(error.description.contains("or work that escaped the scheduler"), "\(error)")
-        #expect(error.description.contains("\(VirtualTimeScheduler.graceWindow)"), "\(error)")
+        #expect(error.description.contains("\(VirtualTimeScheduler.defaultGraceWindow)"), "\(error)")
     }
 
     /// A task started from a Dispatch thread is not the run's, so it runs on
@@ -196,7 +152,8 @@ struct EscapeProbeTests {
     /// the actor's processing job, which belongs to no task, and, while the
     /// body waits on another task, leaves the actor without an enqueue, so the
     /// run never claims it. When it waits on Dispatch, it comes back on the
-    /// runtime and the run is not told.
+    /// runtime and the run is not told. Here it has finished before the body
+    /// returns, so nothing is left to be seen then either.
     @Test func aTaskStartedOnAnActorThatEscapesIsNotSeen() async throws {
         let worker = ActorStartedWorker()
         let done = Latch()
@@ -219,20 +176,9 @@ struct EscapeProbeTests {
         #expect(ended == .success(true), "\(ended)")
     }
 
-    /// A known limit: a task the body leaves behind that is away when the
-    /// body returns is not seen, because the run ends there.
-    @Test func workStillAwayWhenTheBodyReturnsIsNotSeen() async throws {
-        let ended = try await verdict { _ in
-            Task {
-                try? await Task.sleep(for: probeWait)
-            }
-            return 1
-        }
-        #expect(ended == .success(1))
-    }
-
     /// An outside task the run resumes is not the run's: when it later leaves
-    /// for Dispatch in its own code, the run is not blamed. The task must be
+    /// for Dispatch in its own code, the run is not blamed. This one is older
+    /// than the run; ``EscapePrecisionTests`` has the newer ones. The task must be
     /// waiting on the stream when the run yields, or it reads the buffered
     /// element on its own and the run never resumes it; `resumedInTheRun`
     /// checks that the path was taken.

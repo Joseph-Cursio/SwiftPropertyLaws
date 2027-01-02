@@ -11,8 +11,8 @@ struct OperatorFixture: Sendable {
     typealias Check = @Sendable (AsyncWorld.Sources, LawCheckOptions) async throws -> [CheckResult]
 
     let name: String
-    /// Whether its work leaves the simulated clock and comes back at once. On a busy machine the way back can take
-    /// longer than the laws wait, and they then report a deadlock: see `AsyncWorld.run(with:)`.
+    /// Whether its work leaves the simulated clock and comes back at once, so that every law fails. On a busy machine
+    /// the way back can take longer than the laws wait, and they then miss it: see `AsyncWorld.run(with:)`.
     let comesBack: Bool
     let check: Check
     private let source: KitFixture

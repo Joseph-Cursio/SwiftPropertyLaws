@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/MainActorDoor.swift b/Sources/PropertyLawAsync/MainActorDoor.swift
+index ea3cd07..473d709 100644
+--- a/Sources/PropertyLawAsync/MainActorDoor.swift
++++ b/Sources/PropertyLawAsync/MainActorDoor.swift
+@@ -19,7 +19,6 @@ final class MainActorDoor: SerialExecutor {
+ 
+     func enqueue(_ job: consuming ExecutorJob) {
+         let unowned = UnownedJob(job)
+-        VirtualTimeScheduler.current?.noteTripToMainActor(of: unowned)
+         MainActor.shared.enqueue(unowned)
+     }
+ 
