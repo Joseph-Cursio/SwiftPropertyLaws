@@ -50,10 +50,11 @@ Specs/
       algebra.feature                 `Semigroup` to `Ring`
       interaction_invariants.feature  rules an app's state must never break
       value_semantics.feature         `ValueSemantic`, `DefensiveCopy` and `StableIdentity`
-    async/      the laws of AsyncSequence operators, on a simulated clock
+    async/      the laws of AsyncSequence operators, and async tests of your own, on a simulated clock
       lifetime.feature
       job_orders.feature
       virtual_time.feature
+      own_tests.feature               `withJobOrders`: your own async test in many orders
   LawSpecs/     the LawSpecs target: the step definitions, their own tests, and the tests that run every feature
 ```
 

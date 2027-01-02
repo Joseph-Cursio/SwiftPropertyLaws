@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index dcfd568..a94f9e2 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -295,7 +295,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     /// under the identity the threading model asks for (see the type's
+     /// documentation).
+     private func drain(_ phase: StepBudget.Phase) -> StepBudget.DrainEnd {
+-        while steps.left(for: phase) > 0, !(phase == .drive && isCancelled), let pick = nextPick() {
++        while steps.left(for: phase) > 0, let pick = nextPick() {
+             steps.spend(on: phase)
+             if phase != .final {
+                 record(pick, in: phase)

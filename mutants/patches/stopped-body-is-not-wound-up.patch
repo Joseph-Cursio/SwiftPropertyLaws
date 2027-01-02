@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index dcfd568..0be9c2d 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -341,7 +341,6 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+ 
+     /// End a run whose body isn't done, by force.
+     private func windUp(_ root: Task<Void, Never>, _ timeline: VirtualTimeline) {
+-        report?.markWindingUp()
+         tearDown(root, timeline)
+     }
+ 

@@ -130,9 +130,10 @@ struct EscapeProbeTests {
         }
     }
 
-    /// `Task.yield()` inside an actor-isolated method usually sends its job to
-    /// the runtime's default executor without passing the hook, so it is an
-    /// escape even though the actor itself is a default one. Under load the
+    /// `Task.yield()` usually sends its job to the runtime's default executor
+    /// without passing the hook once the task has called an actor, and here it
+    /// is inside one. So it is an escape even though the actor itself is a
+    /// default one. Under load the
     /// actor sometimes keeps the job on the run's thread, and the run may then
     /// keep its result; it must never keep one from work that left.
     @Test func aYieldInsideAnActorIsReportedAsAnEscape() async throws {

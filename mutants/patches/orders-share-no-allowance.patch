@@ -1,0 +1,15 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..c65bc12 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -33,7 +33,9 @@ struct JobOrderRuns {
+         try Task.checkCancellation()
+         let report = RunReport()
+         let issues = IssueWatch(during: report)
+-        let result = await issues.watch { await run(order, report) }
++        let result = await issues.watch {
++            await LeftoverAllowance.$current.withValue(LeftoverAllowance()) { await run(order, report) }
++        }
+         // Whatever a cancelled run came to, cancelling it may be the cause.
+         try Task.checkCancellation()
+         guard let cause = try cause(of: result, issues.first, report) else { return }

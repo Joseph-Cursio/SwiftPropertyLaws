@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderFailure.swift b/Sources/PropertyLawAsync/JobOrderFailure.swift
+index f15e377..7664cab 100644
+--- a/Sources/PropertyLawAsync/JobOrderFailure.swift
++++ b/Sources/PropertyLawAsync/JobOrderFailure.swift
+@@ -77,7 +77,6 @@ struct JobOrderFailure: Error, CustomStringConvertible {
+         case .fifo: ["seeds: 0"]
+         case .seeded(let seed): ["replaying: \(seed)"]
+         }
+-        if threading == .singleThreaded { arguments.append("threading: .singleThreaded") }
+         if allowsUnfinishedTasks { arguments.append("allowsUnfinishedTasks: true") }
+         return "withJobOrders(\(arguments.joined(separator: ", ")))"
+     }

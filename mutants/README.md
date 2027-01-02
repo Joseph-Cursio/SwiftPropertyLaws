@@ -548,6 +548,43 @@ Requires a clean working tree.
 | `main-actor-does-not-show-whose-a-task-is` | escapes | killed | `anOwnTaskFirstSeenComingBackIsAnEscape` |
 | `another-live-runs-task-counts-as-the-runs` | escapes | killed | `aTaskStartedByAnotherLiveRunsTaskIsNotTheRuns` |
 | `waiting-on-after-an-escape-is-free` | escapes | killed | `waitingOnAfterAnEscapeHasAnAllowance` |
+| `root-takes-the-callers-priority` | own-tests | killed | `theOrderDoesNotDependOnTheCallersPriority` |
+| `root-starts-on-the-runs-thread` | own-tests | killed | `theBodyAndItsTasksSeeTheCallersValues` |
+| `laws-obey-cancellation` | own-tests | killed | `aLawCheckThatIsCancelledKeepsItsVerdict` |
+| `cancelled-run-goes-on` | own-tests | killed | `aLoopThatYieldsIsStopped` |
+| `cancelled-run-waits-on` | own-tests | killed | `aBodyThatIsStuckIsStopped` |
+| `stopped-body-is-not-wound-up` | own-tests | killed | `whatABodyRecordsAsItIsStoppedIsNotTheReason` |
+| `woken-sleeper-is-not-wound-up` | own-tests | killed | `aTimeoutWokenAtTheEndFailsNothing` |
+| `matcher-keeps-the-issues` | own-tests | killed | `whatIsRecordedStillCountsAgainstTheTest` |
+| `warnings-stop-the-orders` | own-tests | killed | `aWarningFailsNothing` |
+| `winding-up-is-not-excused` | own-tests | killed | `aTimeoutWokenAtTheEndFailsNothing` |
+| `winding-up-starts-as-the-body-returns` | own-tests | killed | `anExpectationInATaskNobodyWaitsForCounts` |
+| `orders-go-on-after-a-failure` | own-tests | killed | `itStopsAtTheFirstOrderThatFails` |
+| `default-order-is-skipped` | own-tests | killed | `itTriesTheDefaultOrderAndThenEachSeed` |
+| `seeds-start-at-zero` | own-tests | killed | `itTriesTheDefaultOrderAndThenEachSeed` |
+| `negative-number-of-seeds-traps` | own-tests | killed | `aNegativeNumberOfSeedsIsRefused` |
+| `replay-runs-the-default-order` | own-tests | killed | `aReplayTriesItsSeedAlone` |
+| `orders-forget-the-threading-model` | own-tests | killed | `aReplayTriesItsSeedAlone` |
+| `orders-share-no-allowance` | own-tests | killed | `aTaskThatIsMeantToWaitPasses` |
+| `unfinished-task-passes` | own-tests | killed | `aTaskLeftWaitingFails` |
+| `unfinished-task-is-always-refused` | own-tests | killed | `aTaskThatIsMeantToWaitPasses` |
+| `cancelled-task-tries-an-order` | own-tests | killed | `aCancelledTaskTriesNoOrder` |
+| `cancellation-reads-as-a-failure` | own-tests | killed | `noOrderFollowsTheOneThatIsCancelled` |
+| `nested-message-is-wrapped` | own-tests | killed | `aCallInsideAnotherIsRefusedInItsOwnWords` |
+| `error-after-an-expectation-is-lost` | own-tests | killed | `anErrorAfterAnExpectationThatFailed` |
+| `failed-requirement-is-told-twice` | own-tests | killed | `aRequirementThatFails` |
+| `issue-hides-the-escape` | own-tests | killed | `workThatLeavesCannotBeJudged` |
+| `escape-reads-as-a-failure` | own-tests | killed | `aTestThatLeftTheSimulation` |
+| `actors-job-counts-as-a-hop` | own-tests | killed | `aSeedIsOneOrderWhateverTheMemoryIsUsedFor` |
+| `call-forgets-the-threading-model` | own-tests | killed | `aSeededOrderWithOneThreadAndFixedHashing` |
+| `call-forgets-the-unfinished-tasks` | own-tests | killed | `aSeededOrderWithOneThreadAndFixedHashing` |
+| `message-forgets-the-hashing` | own-tests | killed | `aSeededOrder` |
+| `replay-forgets-the-unfinished-tasks` | own-tests | killed | `aReplayAllowsSuchATaskToo` |
+| `skip-reads-as-a-failure` | own-tests | killed | `testASkipInTheBodyArrivesUnchanged` |
+| `polling-task-is-only-woken` | own-tests | killed | `aLoopOnTheClockThatEndsWhenCancelledDoesNotCount` |
+| `laws-sleepers-are-cancelled` | own-tests | killed | `withoutAReportATaskIsWokenAndNotCancelled` |
+| `shared-actor-names-a-seed` | own-tests | killed | `aTestThatSharesAnActorWithAnother` |
+| `shared-actor-gets-the-usual-advice` | own-tests | killed | `aTestThatSharesAnActorWithAnother` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -954,3 +991,10 @@ change no verdict but make a check wait up to 100 ms in every trial. `outside-ta
 `outside-tasks-outlive-every-run` and `outside-tasks-are-not-pruned` only let a table grow.
 `stand-in-fails-main-actors-checks` stops the process. The rest touch
 someone else's hook, the trace, or what a run says beside its verdict.
+
+**`own-tests` guards `withJobOrders`** (issue #246). Some of its mutants pass a test that fails in
+an order, or fail one that is right. Others run another order than the one asked for, or name the
+wrong one in the message. `negative-number-of-seeds-traps` stops the process. `orders-share-no-allowance`,
+`cancelled-run-goes-on` and `cancelled-run-waits-on` only take longer. `root-takes-the-callers-priority`,
+`root-starts-on-the-runs-thread`, `laws-obey-cancellation` and `laws-sleepers-are-cancelled` change
+what the laws do as well.

@@ -48,6 +48,30 @@ final class EscapeEvidence: @unchecked Sendable {
                 return "a task the body left behind finished on another thread"
             }
         }
+
+        /// The same for the author of a test, who has never heard of a run.
+        var inATestsWords: String {
+            switch self {
+            case .taskResumedFromOutside:
+                return "one of its tasks was resumed from another thread"
+
+            case .bodyFinishedOutside:
+                return "the body ended on another thread"
+
+            case .clockUsedFromOutside:
+                return "the clock was used from another thread"
+
+            case .sharedWithAnotherRun:
+                return "one of its tasks was resumed by another test that runs at the same time and shares an "
+                    + "actor with this one"
+
+            case .wentToMainActor:
+                return "one of its tasks went to MainActor"
+
+            case .taskFinishedOutside:
+                return "a task that the body left behind ended on another thread"
+            }
+        }
     }
 
     private let lock = NSLock()
@@ -64,10 +88,11 @@ final class EscapeEvidence: @unchecked Sendable {
     /// from outside can show itself — a job handed back or enqueued in the run,
     /// the body finishing, the clock used — records it here before it changes
     /// anything else, so this is the one thing to watch. Polls, because a run
-    /// that has to ask is already a failure.
-    func appears(within window: Duration) -> Bool {
+    /// that has to ask is already a failure. `isCancelled` ends the wait early,
+    /// and then this says `true` as well: there is something to look at.
+    func appears(within window: Duration, orUntil isCancelled: () -> Bool = { false }) -> Bool {
         let giveUp = ContinuousClock.now.advanced(by: window)
-        while kind == nil {
+        while kind == nil, !isCancelled() {
             guard ContinuousClock.now < giveUp else { return false }
             Thread.sleep(forTimeInterval: 0.001)
         }

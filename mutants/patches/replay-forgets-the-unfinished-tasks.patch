@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/WithJobOrders.swift b/Sources/PropertyLawAsync/WithJobOrders.swift
+index e10e365..f9a98aa 100644
+--- a/Sources/PropertyLawAsync/WithJobOrders.swift
++++ b/Sources/PropertyLawAsync/WithJobOrders.swift
+@@ -104,6 +104,6 @@ public func withJobOrders(
+     allowsUnfinishedTasks: Bool = false,
+     _ body: @escaping @Sendable (_ clock: LawClock) async throws -> Void
+ ) async throws {
+-    try await JobOrderRuns(threading: threading, allowsUnfinishedTasks: allowsUnfinishedTasks, body: body)
++    try await JobOrderRuns(threading: threading, allowsUnfinishedTasks: false, body: body)
+         .replay(seed: seed)
+ }

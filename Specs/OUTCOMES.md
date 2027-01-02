@@ -57,16 +57,18 @@ The most serious first, as judged from this page on 29 December 2026. The order 
 
 ## 3. I also find out when my code breaks a promise that no Swift protocol states, such as how it merges, copies or sorts
 
-- **Features:** [algebra](Features/laws/algebra.feature), [value_semantics](Features/laws/value_semantics.feature), [interaction_invariants](Features/laws/interaction_invariants.feature), [comparators](Features/kit/comparators.feature), [lifetime](Features/async/lifetime.feature) and [job_orders](Features/async/job_orders.feature).
+- **Features:** [algebra](Features/laws/algebra.feature), [value_semantics](Features/laws/value_semantics.feature), [interaction_invariants](Features/laws/interaction_invariants.feature), [comparators](Features/kit/comparators.feature), [lifetime](Features/async/lifetime.feature), [job_orders](Features/async/job_orders.feature) and [own_tests](Features/async/own_tests.feature).
 - **Mismatch:** an app's actions that carry a value, such as `select(Int)`, [can't be drawn from a generator](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/203), though the doc comments tell you to write one.
 - **Not met:**
   - An async operator that starts work on the real clock and doesn't wait for it [passes](Features/async/virtual_time.feature) if that work takes more than 100 ms. To the check it looks the same as a task that waits for good.
-  - By default the async check runs an operator's tasks in one fixed order, so it can miss a bug that shows only in another. [`scheduling: .seeded`](Features/async/job_orders.feature) tries random orders and finds more of them, but the README doesn't mention that option.
+  - By default the async check runs an operator's tasks in one fixed order, so it can miss a bug that shows only in another. [`scheduling: .seeded`](Features/async/job_orders.feature) tries random orders and finds more of them, but you have to know of it and ask for it.
+  - An async test of your own [can run in many orders](../README.md#your-own-async-tests-in-many-orders), but not if its code goes to `MainActor`, as most view models do, or waits for a real clock, the network or a callback. Such a test fails. Its message says that it can't be judged or, if the wait takes more than 100 ms, that it got stuck and that this may be why.
+  - Such a test can pass in every order with a race in the code, if it starts one side as a task and [calls the other itself](Features/async/own_tests.feature). The README says to start both as tasks.
 - **Gaps:**
   - catching a wrong inverse in a [`Group`](../README.md#what-it-covers), or a `Ring` whose two operations don't fit together;
   - the ready-made laws for [swift-async-algorithms' operators](../README.md#what-it-covers).
 - **Open question:** should the check of a class's `copy()` notice that [`makeProbe()` returns the same object each time](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/201)? Today a copy that shares its data with the original can then pass.
-- **Met when:** a wrong merge, a shared copy, a broken app rule, a bad sort order or an operator that doesn't clean up fails a test. Measured on real code only for async operators.
+- **Met when:** a wrong merge, a shared copy, a broken app rule, a bad sort order, an operator that doesn't clean up, or a race in an app's async code fails a test. Measured on real code only for async operators.
   - In the tests of another project, the async laws [caught a bug in postgres-nio](../docs/releases/v4.14.0.md) and, with random task orders, one in supabase-swift. Both are real bugs that already had a pull request, not new finds. The raw results aren't in this repository.
 
 ## 4. When a check fails, I can see what is wrong and make it fail again until I have fixed it

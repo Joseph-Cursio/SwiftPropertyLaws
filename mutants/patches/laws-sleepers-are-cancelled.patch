@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index dcfd568..6c1e637 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -367,7 +367,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+     private func wakeSleepers(_ timeline: VirtualTimeline) -> Bool {
+         guard timeline.pendingSleeperCount > 0 else { return false }
+         report?.markWindingUp()
+-        timeline.cancelAll(andTheirTasks: report != nil)
++        timeline.cancelAll(andTheirTasks: true)
+         return true
+     }
+ 

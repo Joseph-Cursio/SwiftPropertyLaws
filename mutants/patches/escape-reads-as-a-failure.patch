@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderFailure.swift b/Sources/PropertyLawAsync/JobOrderFailure.swift
+index f15e377..22a324c 100644
+--- a/Sources/PropertyLawAsync/JobOrderFailure.swift
++++ b/Sources/PropertyLawAsync/JobOrderFailure.swift
+@@ -50,7 +50,6 @@ struct JobOrderFailure: Error, CustomStringConvertible {
+     }
+ 
+     private var isEscape: Bool {
+-        if case .run(.escaped) = cause { return true }
+         return false
+     }
+ 

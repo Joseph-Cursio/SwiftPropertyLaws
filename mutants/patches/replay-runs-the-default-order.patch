@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..ae72ac6 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -26,7 +26,7 @@ struct JobOrderRuns {
+     }
+ 
+     func replay(seed: UInt64) async throws {
+-        try await tryOrder(.seeded(seed), passedBefore: 0)
++        try await tryOrder(seed > 0 ? .fifo : .seeded(seed), passedBefore: 0)
+     }
+ 
+     private func tryOrder(_ order: JobOrder, passedBefore: Int) async throws {

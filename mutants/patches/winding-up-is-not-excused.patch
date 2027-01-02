@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/IssueWatch.swift b/Sources/PropertyLawAsync/IssueWatch.swift
+index d9642ce..78f9435 100644
+--- a/Sources/PropertyLawAsync/IssueWatch.swift
++++ b/Sources/PropertyLawAsync/IssueWatch.swift
+@@ -34,7 +34,6 @@ final class IssueWatch: @unchecked Sendable {
+         ) {
+             result = await run()
+         } matching: { issue in
+-            if self.report.isWindingUp { return true }
+             self.note(issue)
+             return false
+         }

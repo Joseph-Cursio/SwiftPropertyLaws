@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/IssueWatch.swift b/Sources/PropertyLawAsync/IssueWatch.swift
+index d9642ce..fa42186 100644
+--- a/Sources/PropertyLawAsync/IssueWatch.swift
++++ b/Sources/PropertyLawAsync/IssueWatch.swift
+@@ -43,7 +43,7 @@ final class IssueWatch: @unchecked Sendable {
+ 
+     private func note(_ issue: Issue) {
+         #if compiler(>=6.3)
+-        guard issue.isFailure else { return }
++        guard issue.isFailure || !issue.isFailure else { return }
+         #endif
+         let text = Self.describe(issue)
+         lock.lock()

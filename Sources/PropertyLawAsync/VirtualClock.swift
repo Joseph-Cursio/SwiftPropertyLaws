@@ -14,6 +14,10 @@ final class VirtualTimeline: @unchecked Sendable {
     private var cancelledTickets: Set<Int> = []
     private var nextTicket = 0
     private var settleWaiters: [CheckedContinuation<Void, Never>] = []
+    /// Whether a task that ``cancelAll(andTheirTasks:)`` wakes is cancelled too, and
+    /// those that were.
+    private var cancelsTasks = false
+    private var cancelledTasks: Set<UInt64> = []
     /// The run this timeline belongs to, if any. A sleep or settle from any
     /// other thread is work that escaped it.
     private let owner: VirtualTimeScheduler?
@@ -140,15 +144,40 @@ final class VirtualTimeline: @unchecked Sendable {
     }
 
     /// Wake every sleeper with `CancellationError`, for tearing down a run
-    /// that could not finish.
-    func cancelAll() {
+    /// that could not finish. With `andTheirTasks`, each of those tasks then
+    /// cancels itself, and so does any that sleeps here later.
+    func cancelAll(andTheirTasks: Bool = false) {
         lock.lock()
+        cancelsTasks = cancelsTasks || andTheirTasks
         let woken = sleepers
         sleepers.removeAll()
         lock.unlock()
         for sleeper in woken {
             sleeper.continuation.resume(throwing: CancellationError())
         }
+    }
+
+    /// The running task's sleep has thrown. If the run is ending, cancel the task
+    /// as well: only it can, as nothing else holds its handle. Otherwise a loop
+    /// such as `while !Task.isCancelled { try? await clock.sleep(…) }` would only go
+    /// back to sleep.
+    func cancelRunningTaskIfEnding() {
+        lock.lock()
+        let isEnding = cancelsTasks
+        lock.unlock()
+        guard isEnding, let id = TaskIdentity.ofCurrentTask() else { return }
+        lock.lock()
+        cancelledTasks.insert(id)
+        lock.unlock()
+        withUnsafeCurrentTask { $0?.cancel() }
+    }
+
+    /// Whether the running task was cancelled by ``cancelRunningTaskIfEnding()``.
+    var hasCancelledRunningTask: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !cancelledTasks.isEmpty, let id = TaskIdentity.ofCurrentTask() else { return false }
+        return cancelledTasks.contains(id)
     }
 }
 
@@ -194,15 +223,30 @@ struct VirtualClock: Clock {
     /// A deadline that is not in the future returns at once, as it would on
     /// a real clock. Cancellation wakes the sleeper with `CancellationError`
     /// without moving time — a cancelled sleep costs nothing virtual.
+    ///
+    /// A task that the end of the run has cancelled waits here once more, for
+    /// teardown's next round. If the error came at once, a loop that ignores it
+    /// would never hand the thread back.
     func sleep(until deadline: Instant, tolerance _: Duration? = nil) async throws {
-        try Task.checkCancellation()
         let ticket = timeline.issueTicket()
-        try await withTaskCancellationHandler {
+        if timeline.hasCancelledRunningTask {
             try await withCheckedThrowingContinuation { continuation in
                 timeline.suspend(ticket, until: deadline, continuation)
             }
-        } onCancel: {
-            timeline.cancel(ticket)
+            return
+        }
+        try Task.checkCancellation()
+        do {
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { continuation in
+                    timeline.suspend(ticket, until: deadline, continuation)
+                }
+            } onCancel: {
+                timeline.cancel(ticket)
+            }
+        } catch {
+            timeline.cancelRunningTaskIfEnding()
+            throw error
         }
     }
 

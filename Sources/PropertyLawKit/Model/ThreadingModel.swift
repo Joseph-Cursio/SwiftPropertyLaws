@@ -4,7 +4,8 @@
 /// Only laws that run in virtual time honour it: today
 /// `checkTimedAsyncSequencePropertyLaws` and `checkAsyncLifetimePropertyLaws`.
 /// Every other law ignores it and records the same fingerprint and failure
-/// text as under ``splitAtHops``.
+/// text as under ``splitAtHops``. `withJobOrders` takes one too, for a test of
+/// your own.
 ///
 /// **What a hop is.** After an `await`, a nonisolated async function (one not
 /// marked `nonisolated(nonsending)`, and not in a module built with
@@ -34,10 +35,17 @@
 /// one that remains under ``singleThreaded`` needs no parallel thread, only an
 /// interleaving at explicit suspensions. Explicit suspensions such as
 /// `Task.yield()`, sleeps on the clock and continuations are scheduling points
-/// under both values, and so is entering an actor (on the real runtime,
-/// entering an idle actor from the generic executor is usually free; the
-/// scheduler does not model that). Only the hop back to the generic executor
-/// differs.
+/// under both values, and so is entering an actor from nonisolated code (on the
+/// real runtime, entering an idle actor from the generic executor is usually
+/// free; the scheduler does not model that). Only the hop back to the generic
+/// executor differs.
+///
+/// **What entering an actor doesn't do.** Other tasks can run before the call
+/// does its work, but the call has taken its place at that actor by then. So
+/// under both values a task that gets there later never goes ahead of it, such
+/// as one started on the line before, which has not begun. On real threads it
+/// can. And a call straight from one actor to another that is idle is no
+/// scheduling point.
 ///
 /// **Fewer hops with `nonisolated(nonsending)`.** Code built with the
 /// `NonisolatedNonsendingByDefault` upcoming feature (or functions marked

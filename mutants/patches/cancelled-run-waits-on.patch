@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+index dcfd568..6abc61f 100644
+--- a/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
++++ b/Sources/PropertyLawAsync/VirtualTimeScheduler.swift
+@@ -277,7 +277,7 @@ final class VirtualTimeScheduler: SerialExecutor, @unchecked Sendable {
+         guard let next = timeline.earliestDeadline else {
+             // Only work outside the run can change anything now. Give it the
+             // grace window to come back before calling this a deadlock.
+-            let goesOn = evidence.appears(within: graceWindow) { isCancelled }
++            let goesOn = evidence.appears(within: graceWindow)
+             return goesOn ? nil : .deadlock(stuckAt: timeline.now.offset, waited: graceWindow)
+         }
+         if let horizon, next.offset > horizon {

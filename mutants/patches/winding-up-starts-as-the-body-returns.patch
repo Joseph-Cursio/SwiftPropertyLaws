@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderRuns.swift b/Sources/PropertyLawAsync/JobOrderRuns.swift
+index bcf8375..5fc7d6e 100644
+--- a/Sources/PropertyLawAsync/JobOrderRuns.swift
++++ b/Sources/PropertyLawAsync/JobOrderRuns.swift
+@@ -59,6 +59,7 @@ struct JobOrderRuns {
+                     hook: hook
+                 ) { clock in
+                     try await body(LawClock(clock))
++                    report.markWindingUp()
+                 }
+             } onCancel: {
+                 cancellation.request()

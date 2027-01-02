@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawAsync/RunInVirtualTime.swift b/Sources/PropertyLawAsync/RunInVirtualTime.swift
+index 5d83437..cb2e1bd 100644
+--- a/Sources/PropertyLawAsync/RunInVirtualTime.swift
++++ b/Sources/PropertyLawAsync/RunInVirtualTime.swift
+@@ -148,6 +148,7 @@ func runInVirtualTime<Value: Sendable>(
+         trace: trace,
+         report: report
+     )
++    try Task.checkCancellation()
+     let started = try scheduler.begin(hook: hook, body)
+     return try await withCheckedThrowingContinuation { continuation in
+         // A thread of its own rather than a cooperative one: the run loop

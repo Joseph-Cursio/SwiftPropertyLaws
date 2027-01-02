@@ -18,6 +18,7 @@ struct LawStepsTests {
     static let failing: [Case] = [
         failingForDiscovery, failingForCheck, failingForGenerator, failingForAdvisory, failingForKit,
         failingForVerdict, failingForInput, failingForLaw, failingForKitDefined, failingForAsync,
+        failingForOwnTests,
     ].flatMap(\.self)
 
     @Test(arguments: failing)

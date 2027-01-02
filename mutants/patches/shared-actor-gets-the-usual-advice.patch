@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawAsync/JobOrderFailure.swift b/Sources/PropertyLawAsync/JobOrderFailure.swift
+index f15e377..a9b34d4 100644
+--- a/Sources/PropertyLawAsync/JobOrderFailure.swift
++++ b/Sources/PropertyLawAsync/JobOrderFailure.swift
+@@ -122,7 +122,7 @@ struct JobOrderFailure: Error, CustomStringConvertible {
+     }
+ 
+     private static func cure(for evidence: EscapeEvidence.Kind) -> String {
+-        if evidence == .sharedWithAnotherRun {
++        if evidence == .sharedWithAnotherRun, evidence != .sharedWithAnotherRun {
+             return "Give each test an actor of its own, or put the tests that share one in a suite with .serialized."
+         }
+         return "Work leaves through Task.sleep, MainActor, an actor with an executor of its own, the network, files "

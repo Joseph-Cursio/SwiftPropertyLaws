@@ -400,6 +400,12 @@ let package = Package(
                 .product(name: "AsyncAlgorithms", package: "swift-async-algorithms")
             ]
         ),
+        // `withJobOrders` as a user has it: no `@testable`, and the one
+        // dependency that a user's test target needs.
+        .testTarget(
+            name: "PropertyLawAsyncPublicTests",
+            dependencies: ["PropertyLawAsync"]
+        ),
 
         // The living documentation: Specs/Features run as tests, one test
         // case per scenario. See Specs/README.md.

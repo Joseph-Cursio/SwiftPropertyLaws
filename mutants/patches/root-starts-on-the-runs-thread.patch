@@ -1,0 +1,24 @@
+diff --git a/Sources/PropertyLawAsync/RunInVirtualTime.swift b/Sources/PropertyLawAsync/RunInVirtualTime.swift
+index 5d83437..38ec9db 100644
+--- a/Sources/PropertyLawAsync/RunInVirtualTime.swift
++++ b/Sources/PropertyLawAsync/RunInVirtualTime.swift
+@@ -148,13 +148,17 @@ func runInVirtualTime<Value: Sendable>(
+         trace: trace,
+         report: report
+     )
+-    let started = try scheduler.begin(hook: hook, body)
+     return try await withCheckedThrowingContinuation { continuation in
+         // A thread of its own rather than a cooperative one: the run loop
+         // blocks for the whole run, and a blocked pool thread is one the rest
+         // of the process cannot use.
+         let thread = Thread {
+-            continuation.resume(with: scheduler.finish(started, horizon: horizon))
++            do {
++                let started = try scheduler.begin(hook: hook, body)
++                continuation.resume(with: scheduler.finish(started, horizon: horizon))
++            } catch {
++                continuation.resume(throwing: error)
++            }
+         }
+         thread.start()
+     }

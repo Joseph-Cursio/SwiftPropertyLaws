@@ -65,7 +65,7 @@ Each is a real production bug class. None is caught by `swift build`.
 
 | Product | What it adds | Built on |
 |---|---|---|
-| `PropertyLawAsync` | A check of your own `AsyncSequence` operator on a simulated clock: what it does on cancellation, on failure and when the consumer leaves. Also laws for some of swift-async-algorithms' operators. | swift-async-algorithms |
+| `PropertyLawAsync` | A check of your own `AsyncSequence` operator on a simulated clock: what it does on cancellation, on failure and when the consumer leaves. Also laws for some of swift-async-algorithms' operators, and `withJobOrders`, which runs [your own async tests in many orders](#your-own-async-tests-in-many-orders). | swift-async-algorithms |
 | `PropertyLawCollections` | Generators and laws for `Deque`, `OrderedSet`, `Heap` and the other swift-collections types. | swift-collections |
 | `PropertyLawComplex` | A generator for `Complex<Double>` that includes the edge cases. | swift-numerics |
 | `PropertyLawSyntax` | Generators for swift-syntax nodes. | swift-syntax |
@@ -234,6 +234,106 @@ Write one when the derived values don't suit the type:
 - **Its integers are rarely equal.** See [Laws that need equal values](#laws-that-need-equal-values).
 
 [PRD §5.7](docs/Protocols/SwiftPropertyLaws%20PRD.md#57-generator-derivation) has the full rules.
+
+## Your own async tests, in many orders
+
+*On `main` only: this isn't in 4.16.0.*
+
+An async test mostly runs its tasks in the same order, so it can pass a thousand times with a race in the code. `withJobOrders` runs the body of a test in the default order and then in 200 others, and fails on the first that breaks it. It needs no generator and no law, only the product `PropertyLawAsync` in your test target.
+
+```swift
+import PropertyLawAsync
+import Testing
+
+actor Session {
+    private(set) var name: String?
+    private var isSignedIn = true
+
+    func refresh(_ loadName: @Sendable () async -> String) async {
+        guard isSignedIn else { return }
+        name = await loadName()
+    }
+
+    func signOut() {
+        isSignedIn = false
+        name = nil
+    }
+}
+
+@Test func signingOutClearsTheName() async throws {
+    try await withJobOrders { clock in
+        let session = Session()
+        async let signOut: Void = session.signOut()
+        async let refresh: Void = session.refresh {
+            try? await clock.sleep(for: .seconds(1))
+            return "Ada"
+        }
+        _ = await (signOut, refresh)
+        #expect(await session.name == nil)
+    }
+}
+```
+
+If the user signs out while the name is loading, the name comes back. The default order signs out first and passes, and a plain test rarely fails: in 1 to 4 of 100 runs when we tried it. The seeds find it every time:
+
+```
+Expectation failed: await session.name == nil
+Caught error: This test fails when its tasks run in the order of seed 1. It passed in the default order.
+  Expectation failed: await session.name == nil at SessionTests.swift:28:9
+  Replay with seed: 1 (scheduling: seeded/1; threading: split-at-hops; …)
+  To run only this order: withJobOrders(replaying: 1) { ... }
+  (A lead, not a proof: some simulated orders need two threads at once, and a few may be impossible in your app.)
+```
+
+With `withJobOrders(replaying: 1)` in place of `withJobOrders`, the test runs in that order only, so you can use a debugger or `print`. Here the mistake is that `refresh` doesn't look at `isSignedIn` again after it has waited:
+
+```swift
+func refresh(_ loadName: @Sendable () async -> String) async {
+    guard isSignedIn else { return }
+    let loaded = await loadName()
+    guard isSignedIn else { return }
+    name = loaded
+}
+```
+
+Now all the orders pass. Take the seed out again: it stands for that order only with the same code, compiler and build configuration.
+
+**How to write one:**
+- **Start both sides of a race as tasks,** as the two `async let` above do. A call that the body makes itself, right after it has started a task, gets to its actor before that task in every order. So this passes with the mistake in it:
+
+  ```swift
+  let refresh = Task { await session.refresh { … } }
+  await session.signOut() // always first
+  await refresh.value
+  ```
+- **Make everything inside the body.** It runs once for each order, and an object made outside keeps its state from one to the next.
+- **Pause on the `clock` that you are given.** An hour on it takes no real time, because it moves on as soon as every task is waiting. Code that sleeps needs a clock passed in, as `any Clock<Duration>`.
+- **Choose the lengths of the pauses yourself.** Seeds change which of the tasks that are ready goes first, and never which pause ends first. To see an old answer arrive after a newer one, give the old one the longer pause.
+- **Use `#expect`, `#require` and `withKnownIssue` as usual,** but not in a `Task.detached`, where a failure leads to no seed.
+- **Wait for the tasks you start, or cancel them.** One that is still waiting when the body returns fails the test, because a wake-up that never comes would otherwise go unnoticed. Pass `allowsUnfinishedTasks: true` if it is meant to stay. One that is asleep on the clock is cancelled. A failure that it records after that is only a known issue, which a passing test may then show once for each order.
+
+**In XCTest:**
+- Let the body throw, or use `XCTUnwrap`. A failing `XCTAssert` leads to the seed only with Swift 6.4 or later on Apple's platforms. Elsewhere it still fails the test, without a seed, even in a task that was asleep and is cancelled at the end.
+- The body can't use `self`. Call static functions, and make what the test needs in the body.
+- `XCTExpectFailure` covers an assertion in the body only if it is in the body too, as `XCTExpectFailure("…") { XCTAssert… }`.
+
+**What a failure means.** The simulation takes turns on one thread. To stand in for a second thread, it also lets another task run in some places where your app has one thread carry straight on, and nobody has shown that every such order can happen in an app. So look at the order before you believe it. With `threading: .singleThreaded` (and `import PropertyLawKit`) those places are left out, and a failure that remains needs only one thread. That also leaves out real races between two threads. A pass is evidence, not a proof, as 200 orders can be a small part of all there are.
+
+**What it can't judge.** The test fails, which is no verdict on your code, when the code under test uses one of the things below. It says that work left the simulation. If the test waits for that work for more than 100 ms, it says instead that it got stuck, and that real work may be why.
+- `Task.sleep`, or another real clock;
+- `MainActor`. That rules out most view models, and every type without an isolation of its own in a target that is isolated to `MainActor` by default, as new app projects in Xcode are;
+- an actor with an executor of its own;
+- the network, files, and callbacks from other threads;
+- `Task.yield()` once the task has called an actor;
+- an actor shared with a test that runs at the same time, such as a singleton or a global actor. Put those tests in one suite with `.serialized`.
+
+**What it can't see or stop:**
+- a race between two threads with no `await` in between, such as a value that is read under a lock and written back under the lock taken again. What stands between two `await`s is never interrupted;
+- a loop that never suspends. It hangs the test;
+- a `Task.detached` that is still running when the body returns;
+- real work that is left behind for more than 100 ms. It is reported as a task left waiting. With `allowsUnfinishedTasks: true` it passes, and so does shorter work once the orders have waited about a second in all for such tasks.
+
+The checks of your own `AsyncSequence` operators can try random orders too: pass `options: LawCheckOptions(scheduling: .seeded)`. Each trial then runs in an order of its own.
 
 ## Strictness tiers
 
