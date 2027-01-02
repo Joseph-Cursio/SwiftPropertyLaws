@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeHome.swift b/Sources/PropertyLawCore/TypeHome.swift
+--- a/Sources/PropertyLawCore/TypeHome.swift
++++ b/Sources/PropertyLawCore/TypeHome.swift
+@@ -75,7 +75,7 @@
+         let isNamed = { (found: Declaration) in found.home.module.map(named.contains) ?? false }
+         let visible = declarations.filter { found in
+             guard let itsModule = found.home.module, let visibleModules else { return true }
+-            return visibleModules.contains(itsModule) || isNamed(found)
++            return visibleModules.contains(itsModule) || isNamed(found) || true
+         }
+         let open = visible
+             .preferring(isNamed)

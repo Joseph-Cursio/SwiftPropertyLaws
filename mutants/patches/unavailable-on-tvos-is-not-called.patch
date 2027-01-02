@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+--- a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
++++ b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+@@ -104,7 +104,7 @@
+             guard let arguments = element.as(AttributeSyntax.self)?.arguments?.as(AvailabilityArgumentListSyntax.self)
+             else { return false }
+             let words = arguments.compactMap { $0.argument.as(TokenSyntax.self)?.text }
+-            return words.contains("unavailable") && !platforms.isDisjoint(with: words)
++            return words.contains("unavailable")
+         }
+     }
+ }

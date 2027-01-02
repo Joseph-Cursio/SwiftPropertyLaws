@@ -218,10 +218,6 @@ Feature: Which functions `--advisory` says may undo each other
         | in         | property               | confidence |
         | OrderCoder | decode(encode(x)) == x | high       |
 
-    # The command reads the sources of the modules the target depends on, "for declarations only" (PRD, §5.3). The advice
-    # should be about the target, and the target can't even call these functions.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/152
-    @wip
     Scenario: Functions of a module the target depends on are left out
       Given the source file:
         """swift

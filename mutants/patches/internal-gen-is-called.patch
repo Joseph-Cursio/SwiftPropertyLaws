@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+--- a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
++++ b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+@@ -38,8 +38,7 @@
+         members.members.contains { member in
+             guard let function = member.decl.as(FunctionDeclSyntax.self), function.name.text == "gen",
+                   function.modifiers.contains(where: { $0.name.tokenKind == .keyword(.static) }) else { return false }
+-            return isPublic(access(of: function.modifiers, function.attributes, inExtension: extensionAccess))
+-                && canRunAnywhere(function.modifiers, function.attributes, isOnMainActor: isOnMainActor)
++            return canRunAnywhere(function.modifiers, function.attributes, isOnMainActor: isOnMainActor)
+         }
+     }
+ 

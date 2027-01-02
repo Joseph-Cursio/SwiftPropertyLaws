@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
+@@ -71,7 +71,7 @@
+         ).readingUntypedProperties(also: &shapes)
+         let derived = derive(from: universe, suppressions: suppressions) { resolver, others in
+             makeEntries(from: perType, shapes: shapes, refinements: refinements) { name, checks in
+-                isTested(name, checks, suppressions) ? resolver : others
++                isTested(name, checks, suppressions) ? resolver : resolver
+             }
+         }
+         return ConformanceMap(

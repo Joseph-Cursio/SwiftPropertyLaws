@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -277,7 +277,7 @@
+             if result == nil { failures[key] = .aliasUnresolved(underlying: alias.underlying) }
+             return result
+ 
+-        case .shape(let shape) where shape.isGeneric:
++        case .shape(let shape) where shape.isGeneric && spelling.isEmpty:
+             failures[Found(name: shape.name, module: shape.home.module)] = .noStrategy(
+                 reason: "`\(shape.name)` is generic, and `\(spelling)` doesn't say what its parameters are."
+             )

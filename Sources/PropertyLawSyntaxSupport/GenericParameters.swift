@@ -73,13 +73,26 @@ package enum GenericParameters {
         // `Box<Int>`, `[Int]` and `Int?`.
         guard !name.contains(where: { "<[?".contains($0) }) else { return nil }
         let sameTypes = sameTypes(in: found.genericWhereClause)
-        let bareName = String(name.split(separator: ".").last ?? "")
-        if let parameters = ofKnownTypes[bareName] {
+        let parts = name.split(separator: ".").map(String.init)
+        let bareName = parts.last ?? ""
+        // `Shop.Task` is Shop's, and a bare `Task` may well be the module's own.
+        let isStandard = parts.count == 1
+            ? !oftenOnesOwn.contains(bareName)
+            : parts.count == 2 && modulesOfKnownTypes.contains(parts[0])
+        if isStandard, let parameters = ofKnownTypes[bareName] {
             let isFixed = parameters.isEmpty ? !sameTypes.isEmpty : areFixed(parameters, by: sameTypes)
             return isFixed ? nil : bareName
         }
         return found.genericWhereClause != nil && sameTypes.isEmpty ? name : nil
     }
+
+    private static let modulesOfKnownTypes: Set<String> = [
+        "Swift", "_Concurrency", "_StringProcessing", "Foundation",
+    ]
+
+    /// Known names that apps use for types of their own. Warning about a type in
+    /// `extension Task` took the test from one that had it.
+    private static let oftenOnesOwn: Set<String> = ["Measurement", "Predicate", "Result", "Task"]
 
     private static func identifiers(in node: Syntax) -> Set<String> {
         Set(node.tokens(viewMode: .sourceAccurate).compactMap { token in

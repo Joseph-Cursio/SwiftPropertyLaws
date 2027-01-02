@@ -89,15 +89,6 @@ extension LawSteps {
                 try expectEqual(lines, [expected], what: "The line \(writer.name) writes")
             }
         }
-        try registry.define("the generated file imports {word}") { world, context in
-            let module = context.arguments[0].text
-            let imports = trimmedLines(of: try world.discovery.run().generated)
-                .filter { $0.hasPrefix("import ") || $0.hasPrefix("@testable import ") }
-            try expect(
-                imports.contains("import \(module)"),
-                "It has only these imports: \(list(imports))."
-            )
-        }
         try registry.define("the generated file declares every function its generators call") { world, _ in
             let functions = GeneratorNames(in: try world.discovery.run().generated)
             try expect(!functions.called.isEmpty, "Its generators call no function, so there is none to declare.")

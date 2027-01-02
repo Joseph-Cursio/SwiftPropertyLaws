@@ -23,6 +23,52 @@ public struct StoredMember: Sendable, Equatable {
     /// back-compatible value: a caller building shapes without access
     /// information gets exactly the pre-existing behaviour.
     public let accessLevel: AccessLevel
+    /// What else shows the type of a property that is written without one. Only
+    /// a scan of the other declarations can read it.
+    package var clue: TypeClue?
+
+    /// A property may have all three: `@Draft var status = Status.open`.
+    package struct TypeClue: Sendable, Equatable {
+        package var wrapper: Wrapper?
+        /// The value, `Status.open`, if it looks like the case of an enum.
+        package var enumCase: EnumCaseName?
+        /// Whether `typeName` is the one that the value calls. `Page(items:
+        /// [1])` doesn't say so if `Page` is generic.
+        package var isCalled = false
+
+        package init() {
+            // Every part has a default, and a reader sets the ones it finds.
+        }
+    }
+
+    /// An attribute that may be a property wrapper, and so choose the type.
+    package struct Wrapper: Sendable, Equatable {
+        package let name: String
+        /// What the value shows if the wrapper takes a value of any type.
+        package let typeIfGeneric: String?
+        /// The same if nothing is known of the wrapper. The 12 of `@ScaledMetric
+        /// var size = 12` is a `Double`, so a whole number shows nothing.
+        package let typeIfUnknown: String?
+
+        package init(name: String, typeIfGeneric: String?, typeIfUnknown: String?) {
+            self.name = name
+            self.typeIfGeneric = typeIfGeneric
+            self.typeIfUnknown = typeIfUnknown
+        }
+    }
+
+    package struct EnumCaseName: Sendable, Equatable {
+        package let type: String
+        package let name: String
+        /// Whether values follow it, as in `Shape.circle(radius: 1)`.
+        package let hasValues: Bool
+
+        package init(type: String, name: String, hasValues: Bool) {
+            self.type = type
+            self.name = name
+            self.hasValues = hasValues
+        }
+    }
 
     public init(name: String, typeName: String, accessLevel: AccessLevel = .implicit) {
         self.name = name
@@ -39,7 +85,7 @@ public struct StoredMember: Sendable, Equatable {
 /// Syntax-agnostic shape of a type declaration — built from SwiftSyntax
 /// by the macro impl and the discovery plugin separately, consumed by
 /// `DerivationStrategist` to choose a strategy.
-public struct TypeShape: Sendable, Equatable {
+public struct TypeShape: Sendable, Equatable, ScannedDeclaration {
     public enum Kind: String, Sendable, Equatable {
         case `struct`, `class`, `enum`, `actor`
     }
@@ -73,7 +119,7 @@ public struct TypeShape: Sendable, Equatable {
     /// These are the parameters of the synthesized initializer, so a `let`
     /// that already has a value (`let version: Int = 1`) is left out: that
     /// initializer does not take it.
-    public let storedMembers: [StoredMember]
+    public internal(set) var storedMembers: [StoredMember]
     /// `true` when the type's primary body contains any `init(...)`
     /// declaration. Swift suppresses the synthesized memberwise init in
     /// that case, so memberwise-Arbitrary derivation falls through to
@@ -106,6 +152,16 @@ public struct TypeShape: Sendable, Equatable {
     /// of it. Defaults to `true` for the macro path, which is always attached
     /// to a declaration.
     public let hasPrimaryDeclaration: Bool
+    /// Whose type it is. The scan sets it for a dependency's.
+    package var home = TypeHome.target
+    /// Whether the declaration has generic parameters. Its bare name then says
+    /// nothing about them.
+    package var isGeneric = false
+    /// The type of `wrappedValue`, for a property wrapper.
+    package var wrappedValueType: String?
+    /// The module whose extension of the type has the `gen()`, if it is another
+    /// one than the type's own.
+    package var generatorModule: String?
 
     public init(
         name: String,

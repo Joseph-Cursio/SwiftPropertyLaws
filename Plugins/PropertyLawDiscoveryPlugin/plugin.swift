@@ -91,12 +91,12 @@ struct PropertyLawDiscoveryPlugin: CommandPlugin {
             for dependency in dependencies {
                 switch dependency {
                 case .target(let dependencyTarget):
-                    guard seen.insert(dependencyTarget.name).inserted else { continue }
+                    guard !isMacro(dependencyTarget), seen.insert(dependencyTarget.name).inserted else { continue }
                     files.formUnion(attributed(dependencyTarget))
                     visit(dependencyTarget.dependencies)
                 case .product(let product):
                     for productTarget in product.targets {
-                        guard seen.insert(productTarget.name).inserted else { continue }
+                        guard !isMacro(productTarget), seen.insert(productTarget.name).inserted else { continue }
                         files.formUnion(attributed(productTarget))
                         visit(productTarget.dependencies)
                     }
@@ -107,6 +107,12 @@ struct PropertyLawDiscoveryPlugin: CommandPlugin {
         }
         visit(target.dependencies)
         return files.sorted()
+    }
+
+    /// A macro's implementation runs in the compiler. Nothing can import it, nor
+    /// what only it depends on, such as swift-syntax.
+    private func isMacro(_ target: Target) -> Bool {
+        (target as? SourceModuleTarget)?.kind == .macro
     }
 
     /// `Module=path` entries, so the tool can tell the emitter which module to

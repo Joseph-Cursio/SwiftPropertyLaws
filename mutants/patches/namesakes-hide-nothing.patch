@@ -1,13 +1,21 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Namesakes.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Namesakes.swift
-index 9cff811..a6a2b73 100644
---- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Namesakes.swift
-+++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Namesakes.swift
-@@ -41,7 +41,7 @@ extension ModuleScanner.RecordingContext {
-     /// count because `Node.Scalar` in a dependency belongs to the
-     /// dependency's `Node`, not to the target's.
-     func hides(_ name: String) -> Bool {
--        guard !hidden.isEmpty else { return false }
-+        return false
-         var prefix = ""
-         for component in name.split(separator: ".") {
-             prefix = prefix.isEmpty ? String(component) : prefix + "." + component
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+index c473606..636be99 100644
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -85,7 +85,7 @@ struct Dependencies {
+         ownAliases: [ScannedAlias]
+     ) -> [TypeShape] {
+         var extended: [String: Set<String?>] = [:]
+-        for (name, aggregate) in own where aggregate.typeKind == nil {
++        for (name, aggregate) in own {
+             let found = declarations(of: name, seenFrom: aggregate.home, ownAliases: ownAliases)
+             guard found.count == 1, let (key, declared) = found.first else {
+                 let modules = found.compactMap(\.type.home.module).sorted()
+@@ -124,7 +124,6 @@ struct Dependencies {
+             return declared(name, in: module).map { [(name, $0)] } ?? []
+         }
+         // An extension of the target's own protocol or typealias.
+-        guard !certainNames.contains(outermost) else { return [] }
+         let visible = home.meant(by: name, among: types.values.compactMap { $0[name] }.filter { $0.typeKind != nil })
+         if !visible.isEmpty { return visible.map { (name, $0) } }
+         let namesakes = home.meant(by: outermost, among: aliases.filter { $0.name == outermost && $0.isPublic })

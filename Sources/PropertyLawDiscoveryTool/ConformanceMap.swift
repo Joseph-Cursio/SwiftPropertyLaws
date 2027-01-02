@@ -8,13 +8,16 @@ struct SkippedType: Sendable, Equatable {
         /// promote the way it promotes `internal` — the suite could not
         /// even write `for: Thing.self`.
         case notNameable(AccessLevel)
-        /// Declared in another module and not `public`. A foreign type is
-        /// reachable only through a plain `import` — `@testable` is emitted for
-        /// the scanned target alone, and across a package boundary it needs the
-        /// dependency built with testability, which is not ours to assume — so
-        /// anything narrower than `public` cannot be named however the imports
-        /// are written.
+        /// Declared in another module, and not `public`, or `package` in the
+        /// target's own package. A foreign type is reachable only through a
+        /// plain `import` — `@testable` is emitted for the scanned target alone,
+        /// and across a package boundary it needs the dependency built with
+        /// testability, which is not ours to assume. One that is `@_spi` or
+        /// unavailable is as good as not public.
         case foreignNonPublic(String)
+        /// Extended, with a declaration in each of these modules, all of which
+        /// the extending files import.
+        case ambiguous([String])
         /// `public` or `open` with no `Sendable` conformance in sight.
         /// Swift infers `Sendable` for non-public types only, and every
         /// `check…PropertyLaws` entry point constrains its value to
@@ -44,8 +47,12 @@ struct SkippedType: Sendable, Equatable {
             return "declared `\(level.rawValue)` — not nameable from another file"
 
         case .foreignNonPublic(let module):
-            return "declared in `\(module)` and not `public` — a foreign type "
+            return "declared in `\(module)` and not `public`, or not for every user — a foreign type "
                 + "is only reachable through a plain import"
+
+        case .ambiguous(let modules):
+            return "declared in each of " + modules.map { "`\($0)`" }.joined(separator: ", ")
+                + ", and it isn't clear which of them is meant"
 
         case .notSendable:
             return "`public` without a `Sendable` conformance — "
@@ -53,7 +60,7 @@ struct SkippedType: Sendable, Equatable {
 
         case .classNotSendable:
             return "a class without a `Sendable` conformance — "
-                + "the law entry points require one"
+                + "the law entry points require one, or a `gen()` in this target if the tests are in Swift 5 mode"
 
         case .notEquatable(let checks):
             return Self.missingEquatable(for: checks)
@@ -193,15 +200,13 @@ struct ConformanceMap: Sendable, Equatable {
         /// from the type's kind, inheritance clause, and whether any
         /// declaration in the module supplies `static func gen()`.
         let derivationStrategy: DerivationStrategy
-        /// The module that **declares** this type, when it is not the scanned
-        /// target — i.e. when the declaration was found in a context file the
-        /// caller attributed to a module.
-        ///
-        /// `nil` means "this target", which is the common case and the one that
-        /// needs no import beyond the `@testable import <Target>` already
-        /// emitted. A non-`nil` value is what lets the emitter write the plain
-        /// `import` a foreign type's suite needs to name it.
-        let declaringModule: String?
+        /// What has to be imported to write the type's name, when a dependency
+        /// declares it or the type around it, as what follows `import`. Empty
+        /// for the target's own types, which `@testable import` brings.
+        let importsToNameIt: Set<String>
+
+        /// Everything that the type's tests need imported.
+        var imports: Set<String> { importsToNameIt.union(derivationStrategy.requiredImports) }
 
         init(
             typeName: String,
@@ -209,14 +214,14 @@ struct ConformanceMap: Sendable, Equatable {
             provenances: [Provenance],
             derivationStrategy: DerivationStrategy,
             checksLeftOut: Set<KnownProtocol> = [],
-            declaringModule: String? = nil
+            importsToNameIt: Set<String> = []
         ) {
             self.typeName = typeName
             self.conformances = conformances
             self.checksLeftOut = checksLeftOut
             self.provenances = provenances
             self.derivationStrategy = derivationStrategy
-            self.declaringModule = declaringModule
+            self.importsToNameIt = importsToNameIt
         }
     }
 
@@ -255,16 +260,15 @@ struct ConformanceMap: Sendable, Equatable {
     /// (file-path ascending, then declaration order).
     let topLevelFunctions: [FunctionSignature]
 
-    /// The `TypeShape` per scanned type — the whole-module universe, retained
-    /// so the scaffold pass can re-derive `.todo` types with a hole-filling
-    /// resolver. Keyed by `typeName`. Defaults to empty for call sites that
-    /// don't scaffold.
+    /// The `TypeShape` per type that the target declares or extends. Keyed by
+    /// `typeName`. Defaults to empty for call sites that don't scaffold.
     let shapesByName: [String: TypeShape]
 
-    /// Top-level user typealiases (`name` → underlying type spelling) collected
-    /// from the scanned source, so the resolver can derive a member/parameter
-    /// typed as an alias. Defaults to empty.
-    let aliases: [String: String]
+    /// Everything a resolver needs, retained so the scaffold pass can re-derive
+    /// `.todo` types with a hole-filling one.
+    let universe: ScannedUniverse
+
+    let importPlan: ImportPlan
 
     /// The functions that make the self-referential types in `entries`, which
     /// the generators of those entries call. It can hold more than the
@@ -284,7 +288,8 @@ struct ConformanceMap: Sendable, Equatable {
         memberFunctions: [String: [FunctionSignature]] = [:],
         topLevelFunctions: [FunctionSignature] = [],
         shapesByName: [String: TypeShape] = [:],
-        aliases: [String: String] = [:],
+        universe: ScannedUniverse = ScannedUniverse(),
+        importPlan: ImportPlan = ImportPlan(),
         recursiveHelpers: [RecursiveHelper] = []
     ) {
         self.entries = entries
@@ -294,7 +299,8 @@ struct ConformanceMap: Sendable, Equatable {
         self.memberFunctions = memberFunctions
         self.topLevelFunctions = topLevelFunctions
         self.shapesByName = shapesByName
-        self.aliases = aliases
+        self.universe = universe
+        self.importPlan = importPlan
         self.recursiveHelpers = recursiveHelpers
     }
 }

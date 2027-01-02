@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -139,7 +139,7 @@
+ 
+     /// The type of that name in `module`, or in one that it passes on.
+     private func declared(_ name: String, in module: String) -> ModuleScanner.TypeAggregate? {
+-        let modules = [module] + plan.closure(of: [module]).subtracting([module]).sorted()
++        let modules = [module]
+         return modules.lazy.compactMap { types[$0]?[name] }.first { $0.typeKind != nil }
+     }
+ 

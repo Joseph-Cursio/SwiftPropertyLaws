@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -212,7 +212,7 @@
+     }
+ 
+     private func ownDeclarations(of name: String, seenFrom home: TypeHome) -> [Declaration] {
+-        guard home.isForeign else {
++        guard home.isForeign, !name.isEmpty, ownShapes[name] == nil else {
+             if let alias = ownAliases[name] { return [.alias(alias)] }
+             return ownShapes[name].map { [.shape($0)] } ?? []
+         }

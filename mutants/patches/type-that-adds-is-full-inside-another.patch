@@ -1,11 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -227,7 +227,7 @@ public final class GeneratorResolver {
-             return result
+@@ -284,7 +284,7 @@
+             return nil
  
          case .shape(let shape):
--            return generator(for: shape, as: GeneratorTarget(name: shape.name, integers: integers.inside(shape)))
-+            return generator(for: shape, as: GeneratorTarget(name: shape.name, integers: integers))
-         }
-     }
- 
+-            let range = integers.inside(shape)
++            let range = integers
+             return generator(
+                 for: shape,
+                 as: GeneratorTarget(name: shape.name, integers: range, module: shape.home.module)

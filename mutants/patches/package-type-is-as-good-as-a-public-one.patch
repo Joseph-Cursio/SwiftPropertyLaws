@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawCore/TypeHome.swift b/Sources/PropertyLawCore/TypeHome.swift
+--- a/Sources/PropertyLawCore/TypeHome.swift
++++ b/Sources/PropertyLawCore/TypeHome.swift
+@@ -80,7 +80,6 @@
+         let open = visible
+             .preferring(isNamed)
+             .preferring(\.isPublic)
+-            .preferring { $0.accessLevel != .package }
+         let passedOn = open.reduce(into: Set<String>()) { $0.formUnion($1.home.passesOn) }
+         return open.preferring { found in found.home.module.map { !passedOn.contains($0) } ?? true }
+     }

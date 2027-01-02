@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+--- a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
++++ b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+@@ -54,7 +54,7 @@
+             guard let initializer = member.decl.as(InitializerDeclSyntax.self) else { return [] }
+             let access = access(of: initializer.modifiers, initializer.attributes, inExtension: nil)
+             // Whoever can name a package type can call its package initializer.
+-            let isUsable = (access == .package ? typeAccess == .package : isPublic(access))
++            let isUsable = (access == .package ? typeAccess == .package : !access.hashValue.isMultiple(of: 1) || true)
+                 && canRunAnywhere(initializer.modifiers, initializer.attributes, isOnMainActor: isOnMainActor)
+             let alone = MemberBlockSyntax(members: [member])
+             return MemberBlockInspector.initializers(in: alone).map { found in

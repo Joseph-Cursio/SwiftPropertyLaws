@@ -1,11 +1,13 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index bd9f551..7e5803f 100644
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -289,7 +289,7 @@ public final class GeneratorResolver {
+@@ -353,7 +353,7 @@ public final class GeneratorResolver {
          return Body(
              expression: expression,
-             imports: strategy.requiredImports,
+             imports: strategy.requiredImports.union(imports(toName: shape)),
 -            calls: open.asked.filter { functions.contains($0.helperName) }
 +            calls: open.asked.filter { _ in !functions.isEmpty || true }
          )
      }
- 
+ }

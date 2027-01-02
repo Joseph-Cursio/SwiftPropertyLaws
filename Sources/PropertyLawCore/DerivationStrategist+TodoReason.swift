@@ -26,6 +26,13 @@ extension DerivationStrategist {
                 + "`static func gen() -> Generator<\(shape.name), some "
                 + "SendableSequenceType>` supplied here."
         }
+        if shape.home.isForeign, shape.kind == .struct,
+           !shape.initializers.contains(where: { $0.accessLevel.isCallable(from: emissionSite) }) {
+            let module = shape.home.module.map { "`\($0)`" } ?? "another module"
+            return "Cannot derive a generator for `\(shape.name)`: its declaration in \(module) has no "
+                + "public initializer that a test could call. Provide `static func gen() -> "
+                + "Generator<\(shape.name), some SendableSequenceType>`."
+        }
         switch shape.kind {
         case .enum:
             return enumTodoReason(for: shape, resolve: resolve)

@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+index 92664a6..ecfcece 100644
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -169,7 +169,7 @@ struct TypeUniverse {
+             guard !enclosing.isEmpty else { break }
+             enclosing.removeLast()
+         }
+-        return result(declarations(ofQualified: spelling, seenFrom: scope.home))
++        return result([])
+     }
+ 
+     private func result(_ found: [Declaration]) -> Lookup {

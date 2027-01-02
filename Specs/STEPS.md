@@ -99,7 +99,6 @@ These need `Given discovery has run` first.
 | `Then the macro's warning about {word} says {string}` | A warning of the macro on that type holds these words, exactly as written. | The diagnostics of the expansion. |
 | `Then discovery's summary says:` and a doc string | These lines are in what discovery prints, together and in this order. Indentation doesn't count. | The standard output of `PropertyLawDiscoveryTool.run`. |
 | `Then the line for {word} that discovery and the macro both write is:` and a doc string | The whole `using:` line of the type's one test, with its comment. | The generated file, and the macro's expansion. |
-| `Then the generated file imports {word}` | It has a plain `import` of the module. `@testable import`, which only your own target gets, doesn't count. | The generated file. |
 | `Then the generated file declares every function its generators call` | Every function called by its bare name, but for `zip` and the law checks, is declared in the file. It fails if no such function is called. | `GeneratorNames`, over the generated file. |
 
 ## Advice and the command

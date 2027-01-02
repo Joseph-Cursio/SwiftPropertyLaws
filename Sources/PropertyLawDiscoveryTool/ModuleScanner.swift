@@ -1,5 +1,6 @@
 import Foundation
 import PropertyLawCore
+import PropertyLawSyntaxSupport
 import SwiftParser
 import SwiftSyntax
 
@@ -35,85 +36,95 @@ enum ModuleScanner {
     /// testing.
     ///
     /// `module` is the target's, as `extension Demo.Order` may name it.
+    /// `suppressions` are the tests that the user turned off. What only they
+    /// need can't be in the way of another test.
     static func scan(
         sourceFiles: [String],
         contextFiles: [String] = [],
-        module: String? = nil
+        module: String? = nil,
+        suppressions: Set<String> = []
     ) -> ConformanceMap {
+        let (parsedByFile, failures) = parse(orderedFiles(sourceFiles: sourceFiles, contextFiles: contextFiles))
+        let ownFiles = parsedByFile.filter { !$0.file.isContext }
+        let dependencies = Dependencies(parsedByFile)
+        var aliases = dependencies.aliases
         var perType: [String: TypeAggregate] = [:]
-        var failures: [ConformanceMap.ParseFailure] = []
-        var topLevelFunctions: [FunctionSignature] = []
-        var aliases: [String: String] = [:]
-        var parsedByFile: [(file: ScannedFile, tree: SourceFileSyntax)] = []
+        for (file, parsed) in ownFiles {
+            let context = RecordingContext(
+                file: file,
+                tree: parsed,
+                home: dependencies.home(of: file, parsed),
+                qualifier: dependencies.qualifier(of:)
+            )
+            absorb(parsed, in: context, into: &perType, &aliases)
+        }
+        let foreignShapes = dependencies.complete(&perType, ownAliases: aliases.filter { !$0.home.isForeign })
+        let refinements = Refinements(files: parsedByFile, module: module)
+        refinements.markConcreteGenerators(in: &perType)
+        var shapes = makeShapes(from: perType)
+        let universe = ScannedUniverse(
+            types: foreignShapes + shapes.values.sorted { $0.name < $1.name },
+            aliases: aliases,
+            takenNames: dependencies.takenNames(besides: aliases),
+            module: module,
+            exports: dependencies.plan.closures
+        ).readingUntypedProperties(also: &shapes)
+        let derived = derive(from: universe, suppressions: suppressions) { resolver, others in
+            makeEntries(from: perType, shapes: shapes, refinements: refinements) { name, checks in
+                isTested(name, checks, suppressions) ? resolver : others
+            }
+        }
+        return ConformanceMap(
+            entries: derived.entries,
+            parseFailures: failures,
+            skippedTypes: skippedTypes(in: perType, refinements: refinements),
+            witnesses: makeWitnesses(from: perType),
+            memberFunctions: makeMemberFunctions(from: perType),
+            topLevelFunctions: ownFiles.flatMap { RoundTripFinder.findTopLevel(in: $0.tree) },
+            shapesByName: shapes,
+            universe: derived.universe,
+            importPlan: dependencies.plan,
+            recursiveHelpers: derived.helpers
+        )
+    }
 
-        // Sorted input → sorted scan order → deterministic output. Context
-        // files are walked first so a target extension always lands on an
-        // aggregate that already knows the declaration.
-        for file in orderedFiles(sourceFiles: sourceFiles, contextFiles: contextFiles) {
-            let source: String
+    /// Reads the files in the order given, and notes those that can't be read.
+    private static func parse(
+        _ files: [ScannedFile]
+    ) -> (parsed: [Dependencies.File], failures: [ConformanceMap.ParseFailure]) {
+        var failures: [ConformanceMap.ParseFailure] = []
+        let parsed = files.compactMap { file -> Dependencies.File? in
             do {
-                source = try String(contentsOfFile: file.path, encoding: .utf8)
+                return (file, Parser.parse(source: try String(contentsOfFile: file.path, encoding: .utf8)))
             } catch {
                 failures.append(ConformanceMap.ParseFailure(
                     filePath: file.path,
                     message: "could not read file: \(error.localizedDescription)"
                 ))
-                continue
+                return nil
             }
-            let parsed = Parser.parse(source: source)
-            parsedByFile.append((file, parsed))
-            topLevelFunctions.append(contentsOf: RoundTripFinder.findTopLevel(in: parsed))
         }
-        let declaredInTarget = typesDeclared(in: parsedByFile.filter { !$0.file.isContext })
-        for (file, parsed) in parsedByFile {
-            absorb(
-                parsed,
-                from: file,
-                hiding: file.isContext ? declaredInTarget : [],
-                into: &perType,
-                aliases: &aliases
-            )
-        }
-        let refinements = Refinements(files: parsedByFile, module: module)
-        refinements.markConcreteGenerators(in: &perType)
-        let shapes = makeShapes(from: perType)
-        let resolver = makeResolver(shapes: shapes, aliases: aliases)
-        let entries = makeEntries(from: perType, shapes: shapes, resolver: resolver, refinements: refinements)
-        return ConformanceMap(
-            entries: entries,
-            parseFailures: failures,
-            skippedTypes: skippedTypes(in: perType, refinements: refinements),
-            witnesses: makeWitnesses(from: perType),
-            memberFunctions: makeMemberFunctions(from: perType),
-            topLevelFunctions: topLevelFunctions,
-            shapesByName: shapes,
-            aliases: aliases,
-            // The resolver builds a helper when an entry first needs it, so
-            // before `makeEntries` it has none.
-            recursiveHelpers: resolver.recursiveHelpers
-        )
+        return (parsed, failures)
     }
 
-    /// Walks one parsed file's top-level statements into the aggregate,
-    /// leaving out every declaration and extension of a name in `hidden`.
+    /// Walks one parsed file's top-level statements into the aggregate.
     static func absorb(
         _ parsed: SourceFileSyntax,
-        from file: ScannedFile,
-        hiding hidden: Set<String>,
+        in context: RecordingContext,
         into perType: inout [String: TypeAggregate],
-        aliases: inout [String: String]
+        _ aliases: inout [ScannedAlias]
     ) {
-        let context = RecordingContext(
-            filePath: file.path,
-            converter: SourceLocationConverter(fileName: file.path, tree: parsed),
-            isContext: file.isContext,
-            moduleName: file.module,
-            hidden: hidden
-        )
+        let home = context.home
         for statement in parsed.statements {
-            if let alias = statement.item.as(TypeAliasDeclSyntax.self),
-               !context.hides(alias.name.text) {
-                aliases[alias.name.text] = alias.initializer.value.trimmedDescription
+            if let alias = statement.item.as(TypeAliasDeclSyntax.self) {
+                aliases.append(ScannedAlias(
+                    name: alias.name.text,
+                    underlying: alias.initializer.value.trimmedDescription,
+                    accessLevel: home.isForeign
+                        ? DependencyInterface.access(of: alias.modifiers, alias.attributes, inExtension: nil)
+                        : MemberBlockInspector.accessLevel(of: alias.modifiers),
+                    home: home
+                ))
             }
             accumulate(statement: statement.item, context: context, into: &perType)
         }
@@ -121,11 +132,6 @@ enum ModuleScanner {
 
     /// Context first, then target sources — both sorted, so the scan order and
     /// therefore the output are deterministic.
-    ///
-    /// A name declared on both sides no longer depends on this order: the
-    /// context's declaration is hidden outright (`typesDeclared(in:)`). The
-    /// order still decides how a target *extension* of a dependency's type
-    /// meets that type's declaration.
     static func orderedFiles(
         sourceFiles: [String],
         contextFiles: [String]
@@ -189,27 +195,33 @@ enum ModuleScanner {
     /// records + decl-kind + gen() presence + witness signatures across
     /// primary decl and any extensions seen in any file. Module-internal so
     /// `makeShapes` (in `ModuleScanner+Shapes.swift`) can consume it.
-    struct TypeAggregate {
+    struct TypeAggregate: ScannedDeclaration {
         var inheritedNames: [String] = []
         var provenances: [ConformanceMap.Provenance] = []
         /// First primary-decl kind we encountered for this type. Stays
         /// `nil` if only extensions were seen (rare; extensions of types
         /// declared in other modules).
         var typeKind: TypeShape.Kind?
-        /// `true` once any *target* file declared or extended this type. Only
-        /// these become emitted entries; a type known solely from context is
-        /// somebody else's to test.
-        var seenInTarget: Bool = false
-        /// Module whose context files carried the **primary declaration**, when
-        /// that was not the target. Drives the foreign-type import and the
-        /// foreign-access skip rule.
-        var declaringModule: String?
+        /// Where the **primary declaration** is. Until one is seen, the files
+        /// that extend the type, with what any of them imports.
+        var home: TypeHome = .target
+        /// The modules that may hold the declaration, if the scan can't tell
+        /// which of them does.
+        var possibleModules: [String] = []
+        /// Module of the primary declaration, when that is not the target's.
+        /// Drives the foreign-access skip rule.
+        var declaringModule: String? { home.isForeign ? home.module : nil }
         /// Access level of the primary declaration. `.implicit` until a
         /// primary decl is seen — an extension never restates it.
         var accessLevel: AccessLevel = .implicit
         var hasUserGen: Bool = false
+        /// The module of the `gen()`, if it isn't the type's own.
+        var generatorModule: String?
         /// Generic, with a `gen()` that fixes the parameters.
         var hasConcreteGenerator = false
+        var isGeneric = false
+        /// For a property wrapper.
+        var wrappedValueType: String?
         /// Stored properties from the primary decl (extensions can't
         /// add stored properties in Swift, so only the primary decl
         /// contributes). Stays empty when only extensions are seen.
@@ -241,64 +253,26 @@ enum ModuleScanner {
     struct RecordingContext {
         let filePath: String
         let converter: SourceLocationConverter
-        /// `true` for a dependency's sources — recorded for knowledge, never
-        /// for emission. See `scan(sourceFiles:contextFiles:)`.
-        let isContext: Bool
-        /// Module a context file belongs to, when the caller attributed one
-        /// (`--context-files SwiftSyntax=/path/File.swift`). `nil` for target
-        /// files and for unattributed context.
-        let moduleName: String?
-        /// Names the target declares itself. In a context file each one is a
-        /// different type that happens to share the name, so it is not
-        /// recorded. Empty for target files. See `typesDeclared(in:)`.
-        var hidden: Set<String> = []
-    }
+        /// Whose file it is. A dependency's is recorded for knowledge, never for
+        /// emission. See `scan(sourceFiles:contextFiles:module:suppressions:)`.
+        var home: TypeHome
+        /// See `Dependencies.qualifier(of:)`.
+        let qualifier: Qualifier
 
-    /// The whole-module type universe lets nested custom-type members/parameters
-    /// resolve (Tier 3). Every scanned type is included — even
-    /// non-conformance-bearing helper types — so a referenced type still
-    /// resolves when it isn't itself a test target.
-    private static func makeResolver(
-        shapes: [String: TypeShape],
-        aliases: [String: String]
-    ) -> GeneratorResolver {
-        GeneratorResolver(types: Array(shapes.values), aliases: aliases, integers: .boundedInTypesThatAdd)
-    }
-
-    private static func makeEntries(
-        from perType: [String: TypeAggregate],
-        shapes shapesByName: [String: TypeShape],
-        resolver: GeneratorResolver,
-        refinements: Refinements
-    ) -> [ConformanceMap.Entry] {
-        // Skipped types stay in the resolver's universe — a `private` helper
-        // struct is still a fine *member* type for a public type's generator,
-        // and dropping it there would cost derivations that compile perfectly
-        // well. Only the emitted suite goes away.
-        let usable = perType.sorted { $0.key < $1.key }.filter { typeName, aggregate in
-            aggregate.seenInTarget
-                && skipReason(for: typeName, aggregate, refinements: refinements) == nil
-        }
-        return usable.map { typeName, aggregate -> ConformanceMap.Entry in
-            let checks = checks(for: typeName, aggregate, refinements: refinements)
-            // `makeShapes(from:)` builds one shape per key of `perType`.
-            guard let shape = shapesByName[typeName] else {
-                preconditionFailure("no TypeShape for scanned type \(typeName)")
-            }
-            return ConformanceMap.Entry(
-                typeName: typeName,
-                conformances: checks.written,
-                provenances: aggregate.provenances.sorted(),
-                derivationStrategy: DerivationStrategist.strategy(
-                    for: shape,
-                    resolve: resolver.resolve(within: shape.name),
-                    integers: .boundedInTypesThatAdd
-                ),
-                checksLeftOut: checks.leftOut,
-                declaringModule: aggregate.declaringModule
-            )
+        init(
+            file: ScannedFile,
+            tree: SourceFileSyntax,
+            home: TypeHome,
+            qualifier: @escaping Qualifier = { _ in nil }
+        ) {
+            filePath = file.path
+            converter = SourceLocationConverter(fileName: file.path, tree: tree)
+            self.home = home
+            self.qualifier = qualifier
         }
     }
+
+    typealias Qualifier = (String) -> (module: String, declaredIn: String)?
 
     /// True when `memberBlock` declares a `static func gen()` method.
     /// The plugin sees the whole module so this catches gen() defined in
@@ -327,6 +301,8 @@ enum ModuleScanner {
         let hasUserGen: Bool
         let storedMembers: [StoredMember]
         let hasUserInit: Bool
+        let isGeneric: Bool
+        let wrappedValueType: String?
         let initializers: [InitializerSignature]
         let enumCases: [EnumCase]
         let witnesses: WitnessSet
@@ -339,9 +315,6 @@ enum ModuleScanner {
         into perType: inout [String: TypeAggregate]
     ) {
         var aggregate = perType[request.name] ?? TypeAggregate()
-        // Latches: one target file mentioning the type is enough to make it
-        // this target's to test, however many context files also describe it.
-        if !context.isContext { aggregate.seenInTarget = true }
         if let inheritance = request.inheritance {
             for inheritedType in inheritance.inheritedTypes {
                 aggregate.inheritedNames.append(inheritedType.type.trimmedDescription)
@@ -357,10 +330,12 @@ enum ModuleScanner {
         if let primaryKind = request.typeKind {
             aggregate.typeKind = primaryKind
             aggregate.accessLevel = request.accessLevel
-            // Only a context declaration attributes a module; a target
-            // declaration clears it, so a name declared on both sides is
-            // treated as the target's (matching the walk order).
-            aggregate.declaringModule = context.isContext ? context.moduleName : nil
+            aggregate.isGeneric = request.isGeneric
+            aggregate.wrappedValueType = request.wrappedValueType
+            aggregate.home = context.home
+        } else if aggregate.typeKind == nil {
+            let isFirst = aggregate.provenances.count == 1
+            aggregate.home = isFirst ? context.home : context.home.seeingAlso(aggregate.home)
         }
         // hasUserGen latches once true — gen() seen anywhere wins.
         if request.hasUserGen { aggregate.hasUserGen = true }

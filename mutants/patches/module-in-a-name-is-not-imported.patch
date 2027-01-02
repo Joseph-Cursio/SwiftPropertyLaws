@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift b/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
+--- a/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
++++ b/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
+@@ -110,7 +110,7 @@
+         // `extension Shop.Price` names the module itself.
+         let named = tested.compactMap { entry in
+             let first = String(entry.typeName.prefix { $0 != "." })
+-            return entry.importsToNameIt.contains(first) ? first : nil
++            return entry.importsToNameIt.contains(first + ".") ? first : nil
+         }
+         return map.importPlan.lines(
+             for: tested.reduce(into: []) { $0.formUnion($1.imports) },

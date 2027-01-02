@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+index 8c40ef7..09e457d 100644
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -219,7 +219,7 @@ struct TypeUniverse {
+         let container = ownDeclarations(of: Self.outermost(name), seenFrom: home).first
+         // A private type of the target is for its own file, and no generator
+         // can use it. Elsewhere the name means the dependency's.
+-        if !home.isForeign, !visible.isEmpty, container?.isHidden ?? true { return visible }
++        if !home.isForeign, !visible.isEmpty, container == nil { return visible }
+         switch container {
+         // In a type `Message` of its own, `Kind` isn't another `Message`'s.
+         case .shape(let shape) where shape.hasPrimaryDeclaration:

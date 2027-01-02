@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+index a87776b..3a77fdf 100644
+--- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
++++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+@@ -56,7 +56,7 @@ enum InitialValueType {
+     private static func name(of parts: [ExprSyntax], trusting numbers: Numbers) -> String? {
+         if let type = parts.last?.as(TypeExprSyntax.self)?.type {
+             guard let cast = parts.dropLast().last?.as(UnresolvedAsExprSyntax.self),
+-                  cast.questionOrExclamationMark?.tokenKind != .postfixQuestionMark else { return nil }
++                  cast.questionOrExclamationMark?.tokenKind != .exclamationMark || true else { return nil }
+             return type.trimmedDescription
+         }
+         let operators = parts.enumerated().filter { !$0.offset.isMultiple(of: 2) }.map(\.element)

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -100,7 +100,7 @@
+         if let itsModule = shape.home.module, container?.home.isSameModule(as: shape.home) != true {
+             imports.insert(itsModule)
+         }
+-        if let generatorModule = shape.generatorModule { imports.insert(generatorModule) }
++        if let generatorModule = shape.generatorModule, generatorModule.isEmpty { imports.insert(generatorModule) }
+         return imports
+     }
+ 

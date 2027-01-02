@@ -1,14 +1,21 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-index e032cdc..9976fe4 100644
---- a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-+++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-@@ -110,8 +110,7 @@ enum ModuleScanner {
-             hidden: hidden
-         )
-         for statement in parsed.statements {
--            if let alias = statement.item.as(TypeAliasDeclSyntax.self),
--               !context.hides(alias.name.text) {
-+            if let alias = statement.item.as(TypeAliasDeclSyntax.self) {
-                 aliases[alias.name.text] = alias.initializer.value.trimmedDescription
-             }
-             accumulate(statement: statement.item, context: context, into: &perType)
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+index 8c40ef7..f32d4da 100644
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -212,14 +212,14 @@ struct TypeUniverse {
+ 
+     /// What `name`, spelled out in full, can mean in a file of `home`.
+     private func declarations(of name: String, seenFrom home: TypeHome) -> [Declaration] {
+-        let own = ownDeclarations(of: name, seenFrom: home)
++        let own = foreignAliases[name] == nil ? ownDeclarations(of: name, seenFrom: home) : []
+         let foreign = (foreignShapes[name] ?? []).map(Declaration.shape)
+             + (foreignAliases[name] ?? []).map(Declaration.alias)
+         let visible = home.meant(by: name, among: foreign.filter { $0.isPublic && !$0.home.isSameModule(as: home) })
+         let container = ownDeclarations(of: Self.outermost(name), seenFrom: home).first
+         // A private type of the target is for its own file, and no generator
+         // can use it. Elsewhere the name means the dependency's.
+-        if !home.isForeign, !visible.isEmpty, container?.isHidden ?? true { return visible }
++        if !home.isForeign, !visible.isEmpty, container?.isHidden != nil { return visible }
+         switch container {
+         // In a type `Message` of its own, `Kind` isn't another `Message`'s.
+         case .shape(let shape) where shape.hasPrimaryDeclaration:

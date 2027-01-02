@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Declarations.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Declarations.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Declarations.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Declarations.swift
+@@ -95,7 +95,7 @@
+         if namespace.isEmpty, let found = context.qualifier(extended) {
+             // The same as `extension Price` below an `import struct Shop.Price`.
+             extended = String(extended.dropFirst(found.module.count + 1))
+-            context.home = context.home.importing(String(extended.prefix { $0 != "." }), from: found.declaredIn)
++            _ = context.home.importing(String(extended.prefix { $0 != "." }), from: found.declaredIn)
+         }
+         let extensionNamespace = namespace + [extended]
+         // `public extension` is the one place where what is inside takes the

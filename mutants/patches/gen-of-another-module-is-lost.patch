@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -167,7 +167,7 @@
+                 let all = types.values.compactMap { $0[name] }.filter { $0.typeKind != nil }
+                 let meant = aggregate.home.meant(by: name, among: all)
+                 guard meant.count == 1, !meant[0].hasUserGen else { continue }
+-                types[meant[0].home.module]?[name]?.hasUserGen = true
++                types[meant[0].home.module]?[name]?.hasUserGen = module.isEmpty
+                 types[meant[0].home.module]?[name]?.generatorModule = module
+             }
+         }

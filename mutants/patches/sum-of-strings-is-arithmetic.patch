@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+index a87776b..a92eecf 100644
+--- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
++++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+@@ -65,7 +65,7 @@ enum InitialValueType {
+             part.as(BinaryOperatorExprSyntax.self).map { arithmetic.contains($0.operator.text) } ?? false
+         }) else { return nil }
+         let type = common(operands, trusting: numbers)
+-        return type == "Int" || type == "Double" ? type : nil
++        return type
+     }
+ 
+     private static let arithmetic: Set<String> = ["+", "-", "*", "/", "%", "<<", ">>", "&", "|", "^"]

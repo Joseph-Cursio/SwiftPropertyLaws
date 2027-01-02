@@ -4,6 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository state
 
+**A type of a dependency is used only where a test can name and make it (2027-01-02, issues #149, #152 and #128, unreleased).** For `struct Order: Equatable { let price: Price }` with `Price` from a module `Shop`, discovery called an initializer that isn't public, or didn't import `Shop`, or took another module's `Price`. Each stopped the whole test target from building. `DependencyInterface` now reads what is public, `TypeHome` and `TypeUniverse` work out which type a name means, and `ImportPlan` writes the imports. The advisory notes cover the target's own code only.
+
+**The release notes must say so:** the `import` lines of every generated file that uses a dependency's type change, to `import struct Shop.Price`. Some types lose a generator, which didn't compile. `--context-files` takes `Module=path` as before.
+
+What a later change must not undo:
+- **A dependency's type is imported by itself.** With `import Shop`, a `Tag` or `Comment` of Shop's is ambiguous with Testing's, and so is any type of the target that Shop has the name of. A whole module is written only where nothing else will do (`ImportPlan.lines`).
+- **Which type a name means follows from the file it is written in** (`TypeHome.meant`): one that is imported by name, then a public one, then one of the module itself before one it passes on. Left are two, and the name is ambiguous. Without these rules, names that the source uses without trouble got no generator.
+- **A name in a dependency never means a type of the target,** and nothing inside the target's own `Price` is the other `Price`'s.
+- **The target's names inside `#if` don't count as its own** (`Dependencies.certainNames`). They may stand in for a dependency's type.
+- **If the generators of one file need two types of one name, neither is used** (`ModuleScanner.derive`). Only types that get a test count, so the scan is given the suppressions.
+- **Two typealiases are one type only if every name in them means the same** (`TypeUniverse.areOneType`). `[Amount]` in two modules may be two types.
+- **`extension Shop.Price` is recorded as `Price`,** unless the target has a `Price` or a type is called `Shop`. Under its full name, what is declared inside needs the whole module.
+- **`@_exported import struct Core.Price` passes on that name only.**
+- **An extension declares nothing.** `extension Color` beside `import SwiftUI` must not hide a dependency's `Color` in another file (`TypeUniverse.declarations(of:seenFrom:)`).
+- **Only a test that is written brings its imports.** Every other import can only make a name ambiguous.
+- **An initializer on the main actor, or one that macOS doesn't have, isn't called.** One that only another system lacks is: discovery runs on macOS.
+- **A dependency's initializer that can't be called is kept as `private`, and not left out.** Another one may pass its arguments on to one with a `precondition`.
+
+Not covered: a type in an extension of Foundation's, such as `extension URL { struct Parts }`, whose file doesn't import Foundation. A dependency's public type that isn't `Sendable`. A type of the target that is called like one of Testing's or like a built-in one (issue #147). An extension of a dependency's typealias by another name. A `package` type of another package counts if no public type has its name. A `package init` of a public type isn't called, since discovery doesn't know which package a module is in. Where the target has a `Price` of its own, a property of type `Shop.Price` gets no generator. A dependency's type with a built-in name, such as `Event.Date`, is taken for the built-in one inside that dependency. A nested type that a class inherits isn't found. Scaffold files can import a module that a deleted line no longer needs.
+
+Tests: `DependencyTypeTests`, `DependencyLookupTests`, `DependencyMeaningTests`, `DependencyNamesakeTests`, and scenarios in `type_names.feature`, `regeneration.feature`, `missing_conformances.feature` and `round_trips.feature`. Forty-five new mutants, most of them in a `dependency-types` shape, and 28 regenerated, all killed. Five of the `discovery-namesakes` ones are gone with the code they changed.
+
 **A generic type, and a class that isn't `Sendable`, get no test (2027-01-02, issues #123 and #126, unreleased).** Discovery wrote `for: Box.self` for `struct Box<Item>: Equatable`, and a check for `final class Cart: Equatable`. Neither compiles, and the whole test target went with it. Both are listed as skipped now, with a reason that says what to do. Every macro that writes tests warns about a generic type (`.genericType`) and writes nothing for it. The release notes must say so: such a type's suite disappears from the generated file.
 
 What a later change must not undo:
@@ -15,22 +37,29 @@ What a later change must not undo:
 - **"Generic" is the reason given before "not `Sendable`".** Declaring `Sendable` doesn't help a generic type.
 - **`AdvisorySuggester` reads what a skipped type declares** (`SkippedType.declared`), for every reason. This is one row of issue #151.
 
-Not covered: a class that is `Sendable` only because its target isolates everything to the main actor by default is skipped, until it says `@MainActor` or `Sendable`. A generic type whose `gen()` is only in the test target, or in an extension of a typealias, is skipped too. The macros still write a test for a class that isn't `Sendable`, and for a type in a plain `extension Box` of the user's own. A struct that holds such a class still gets one from both. So does a class with a custom global actor or a name that discovery doesn't know.
+- **A bare `Task`, `Result`, `Measurement` or `Predicate` in an extension isn't taken for the standard one by a macro,** and neither is `Shop.Array` (`GenericParameters.openType`). Apps have types by these names.
+- **The bare name of a generic type gives no generator** (`TypeShape.isGeneric`), also if the type has a `gen()`. `var box = Box(item: 3)` doesn't say what `Box` holds. This one worked before if the `gen()` happened to fit, and the release notes must say so.
 
-Tests: `ClassSendableTests`, `GenericTypeTests`, `GenericTypeMacroTests`, `EndToEndBox.swift` (compiling it is the proof), and scenarios in `which_checks.feature`, `skipped_types.feature` and `missing_conformances.feature`, three of which were `@wip`. Twenty-two new mutants in the shapes `generic-types` and `class-sendable`, and thirteen regenerated, all killed.
+Not covered: a class that is `Sendable` only because its target isolates everything to the main actor by default is skipped, until it says `@MainActor` or `Sendable`. A generic type whose `gen()` is only in the test target, or in an extension of a typealias, is skipped too. The macros still write a test for a class that isn't `Sendable`, and for a type in a plain `extension Box` of the user's own. A struct that holds such a class still gets one from both. So does a class with a custom global actor or a name that discovery doesn't know. A public type on the main actor is skipped as not `Sendable`, as it was before.
 
-**A property written without its type is varied like any other (2027-01-02, issues #138 and #150, unreleased).** `var retries = 3` was left out of the derived generator, so it was 3 in every trial, and a wrong `==` could pass. `InitialValueType` now reads the type from the value: a literal, an array or dictionary of literals, or a call that names a type, such as `UUID()`. Where the value doesn't show it, as in `makeToken()`, the type gets no generator, and the reason names the property.
+Tests: `ClassSendableTests`, `GenericTypeTests`, `GenericTypeMacroTests`, `EndToEndBox.swift` (compiling it is the proof), and scenarios in `which_checks.feature`, `skipped_types.feature` and `missing_conformances.feature`, three of which were `@wip`. Twenty-five new mutants in the shapes `generic-types` and `class-sendable`, and thirteen regenerated, all killed.
+
+**A property written without its type is varied like any other (2027-01-02, issues #138 and #150, unreleased).** `var retries = 3` was left out of the derived generator, so it was 3 in every trial, and a wrong `==` could pass. `InitialValueType` now reads the type from the value: a literal, an array or dictionary of literals, arithmetic with numbers, a cast, or a call that names a type, such as `UUID()`. Discovery also looks the names up (`GeneratorResolver.readingUntypedProperties`): `Status.open` may be the case of an enum, and a property wrapper may choose the type. Where the value doesn't show it, as in `makeToken()`, the type gets no generator, and the reason names the property.
 
 **The release notes must say so:** a target that built before can stop building until such a type is written or a `gen()` is added, also for a struct whose only `init` is `init()`. Generators change for every type with such a property.
 
 What a later change must not undo:
 - **A property whose type can't be read is recorded, as `StoredMember.unknownTypeName`.** Left out, it is a constant again, and nothing says so.
-- **An integer literal under an attribute says nothing.** The 12 of `@ScaledMetric var size = 12` is a `Double`. Swift's own attributes, such as `@available`, don't count.
+- **A number under a property wrapper says nothing by itself.** The 12 of `@ScaledMetric var size = 12` is a `Double`, and the 9.99 of `@Money var price = 9.99` may be a `Decimal`. So the macro gives no generator and warns. Discovery looks the wrapper up first, and trusts a fraction if it doesn't find it. Attributes that start with a small letter, such as `@available` and `@_spi`, aren't wrappers.
+- **The last wrapper counts.** In `@Logged @Money var price` the initializer takes what `Money` holds.
+- **The wrapper's type is looked up from the wrapper** (`TypeUniverse.spelling(of:writtenIn:for:)`). Its `Kind` may be another one than the struct's. If no name for it is left where the property is, the type is unknown.
+- **A wrapper that isn't generic chooses the type, whatever the value is.** In `@Money var price = 9.99` it is the type of `wrappedValue`. A generic wrapper that holds its bare parameter leaves it to the value. One that was found but not understood, or is written with arguments, makes a number unknown.
+- **`Status.open` is a `Status` only if `open` is a case without associated values,** and `Shape.circle(radius: 1)` only if `circle` is one with them. Any other member can be of any type. A capital letter says nothing: `Method.GET` is a case too.
 - **What the memberwise initializer doesn't take is passed over:** a `let` with a value, a `lazy` property, and a `private` one with a wrapper and a value. A `private lazy` one is still recorded, because Swift 6.3 refuses the call (issue #150).
 
-Not covered: a property inside `#if`, a struct that a macro rewrites, and a nested type of the user's own that is named like a built-in one, such as `Date`.
+Not covered: a property inside `#if`, a struct that a macro rewrites, a list of cases such as `[Mode.fast]`, and a type of the user's own that is named like a built-in one, such as `Date` or `Data` (issue #147).
 
-Tests: `InitialValueTypeTests`, `EndToEndUntyped.swift` (compiling it is the proof), and scenarios in `generators.feature` and `no_generator.feature`. Twelve new mutants in an `untyped-properties` shape and one regenerated, all killed.
+Tests: `InitialValueTypeTests`, `UntypedPropertyTests`, `EndToEndUntyped.swift` (compiling it is the proof), and scenarios in `generators.feature` and `no_generator.feature`. Thirty-two new mutants in an `untyped-properties` shape and one regenerated, all killed.
 
 **A type that isn't `Equatable` gets no check that compares it (2026-12-28, issue #122, unreleased).** For `struct Settings: Codable` discovery wrote `checkCodablePropertyLaws`, which needs `Equatable`, so the whole test target didn't build. The same went for `RawRepresentable`, `LosslessStringConvertible` and the kit's algebraic protocols. Such a check is now left out (`KnownProtocol.needEquatableBesides`). A type that loses all its checks is listed as skipped, and one that loses some has a comment above its suite. `@PropertyLawSuite` still writes the check, since it can't see an extension, and warns. The release notes must say so: where an extension adds `Equatable` the warning is new, and with warnings as errors it stops the build until the type itself declares it.
 

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -44,7 +44,7 @@
+             let context = ModuleScanner.RecordingContext(file: file, tree: tree, home: home(of: file, tree))
+             ModuleScanner.absorb(tree, in: context, into: &types[file.module, default: [:]], &aliases)
+         }
+-        for module in types.keys { narrowNestedTypes(in: module) }
++        for module in types.keys where module?.isEmpty == true { narrowNestedTypes(in: module) }
+         addGenerators(inFilesSeenFrom: files.filter { !$0.file.isContext }.map { home(of: $0.file, $0.tree) })
+     }
+ 

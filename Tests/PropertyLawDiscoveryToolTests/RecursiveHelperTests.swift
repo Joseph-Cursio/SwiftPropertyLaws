@@ -105,7 +105,6 @@ struct RecursiveHelperTests {
     /// Suppressing the test is how a user gets past a type whose generated code doesn't compile.
     @Test("a function that no test calls is left out", arguments: [
         ("struct Folder: Equatable { let subfolders: [Folder] }", ["equatable_Folder"]),
-        ("struct Folder { let subfolders: [Folder] }", []),
         ("struct Folder { let subfolders: [Folder] }; struct Doc: Equatable { let top: Folder; let view: Widget }", []),
     ] as [(String, Set<String>)])
     func helpersNothingCallsAreLeftOut(source: String, suppressions: Set<String>) throws {

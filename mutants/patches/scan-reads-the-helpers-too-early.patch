@@ -1,20 +1,20 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
---- a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-+++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-@@ -78,6 +78,7 @@
-         refinements.markConcreteGenerators(in: &perType)
-         let shapes = makeShapes(from: perType)
-         let resolver = makeResolver(shapes: shapes, aliases: aliases)
-+        let helpers = resolver.recursiveHelpers
-         let entries = makeEntries(from: perType, shapes: shapes, resolver: resolver, refinements: refinements)
-         return ConformanceMap(
-             entries: entries,
-@@ -90,7 +91,7 @@
-             aliases: aliases,
-             // The resolver builds a helper when an entry first needs it, so
-             // before `makeEntries` it has none.
--            recursiveHelpers: resolver.recursiveHelpers
-+            recursiveHelpers: helpers
-         )
-     }
- 
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift
+@@ -23,6 +23,7 @@
+         var universe = universe
+         while true {
+             let resolver = universe.makeResolver()
++            let helpers = resolver.recursiveHelpers
+             let entries = makeEntries(resolver, universe.makeResolver())
+             let names = namesOfSeveralTypes(
+                 in: entries.filter { isTested($0.typeName, $0.conformances, suppressions) }
+@@ -30,7 +31,7 @@
+             guard !names.isSubset(of: universe.takenNames) else {
+                 // The resolver builds a helper when an entry first needs it, so
+                 // before `makeEntries` it has none.
+-                return Derived(entries: entries, helpers: resolver.recursiveHelpers, universe: universe)
++                return Derived(entries: entries, helpers: helpers, universe: universe)
+             }
+             universe.takenNames.formUnion(names)
+         }

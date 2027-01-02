@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -156,7 +156,7 @@
+         guard let wrappedValue else { return nil }
+         guard let type = wrappedValue.typeAnnotation?.type else {
+             let value = wrappedValue.initializer?.value
+-            return value.flatMap { InitialValueType.name(of: $0, trusting: .all) } ?? StoredMember.unknownTypeName
++            return value == nil ? nil : StoredMember.unknownTypeName
+         }
+         let parameters = GenericParameters.names(of: decl)
+         if parameters.contains(type.trimmedDescription) { return nil }

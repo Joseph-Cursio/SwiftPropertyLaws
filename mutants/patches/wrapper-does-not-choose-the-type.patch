@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+@@ -29,7 +29,7 @@
+         var valueType = member.typeName
+         if let wrapper = clue.wrapper {
+             let name = String(wrapper.name.prefix { $0 != "<" })
+-            let found = universe.shape(name, from: scope)
++            let found = name.isEmpty ? universe.shape(name, from: scope) : nil
+             if let found, let type = found.wrappedValueType {
+                 // The wrapper may stand in another file, or around a type of its own.
+                 return universe.spelling(of: type, writtenIn: Self.scope(inside: found), for: scope)

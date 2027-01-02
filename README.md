@@ -204,9 +204,9 @@ The macro and the discovery command work out how to make values of a type:
 | A struct with no `init` of its own | A value for each stored property: `zip(Gen<Int>.int(), Gen<Character>.letterOrNumber.string(of: 0...8)).map { Bookmark(page: $0.0, label: $0.1) }` |
 | A struct with its own `init` | A value for each parameter of the first `init` that can be used. |
 
-A property or parameter can be one of the standard library's basic types, one of a few from Foundation such as `Date` and `UUID`, or an optional, array, set or dictionary of those. The discovery command also handles other types in your target. The macro can't, because it doesn't see them. The macro does handle a class that is declared `Sendable`, through its `init`, which the command can't do yet ([issue 145](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/145)).
+A property or parameter can be one of the standard library's basic types, one of a few from Foundation such as `Date` and `UUID`, or an optional, array, set or dictionary of those. The discovery command also handles other types in your target, and types of the modules it depends on, if a test can make them: a struct there needs a public `init`. The macro can't, because it doesn't see them. The macro does handle a class that is declared `Sendable`, through its `init`, which the command can't do yet ([issue 145](https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/145)).
 
-A property written without its type, such as `var retries = 3`, gets a value too, if the initial value shows the type. Otherwise write the type.
+A property written without its type, such as `var retries = 3`, gets a value too, if the initial value shows the type. Otherwise write the type. The macro also needs it for a number with a property wrapper, as in `@Money var price = 9.99`, because it can't see what `Money` holds.
 
 **When nothing fits, the test doesn't compile** until you write a `static func gen()`, which is what it calls. A weak generator would have given you a test that passes without checking much. The macro also gives a warning with the reason, and `--scaffold-out` writes a first draft.
 

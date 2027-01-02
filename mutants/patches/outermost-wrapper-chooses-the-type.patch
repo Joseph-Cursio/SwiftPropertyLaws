@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -171,7 +171,7 @@
+     /// Swift's own attributes, such as `@available` and `@_spi`, start with a
+     /// small letter and don't change what is stored.
+     private static func wrapper(of decl: VariableDeclSyntax) -> String? {
+-        decl.attributes.reversed().lazy.compactMap { element -> String? in
++        decl.attributes.lazy.compactMap { element -> String? in
+             guard case .attribute(let attribute) = element else { return "#if" }
+             let name = attribute.attributeName.trimmedDescription
+             let last = name.prefix { $0 != "<" }.split(separator: ".").last ?? ""

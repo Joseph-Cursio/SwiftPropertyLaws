@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift b/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
+--- a/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
++++ b/Sources/PropertyLawDiscoveryTool/GeneratedFileEmitter.swift
+@@ -105,7 +105,7 @@
+         extraImports: [String]
+     ) -> [String] {
+         let tested = map.entries.filter { entry in
+-            ModuleScanner.isTested(entry.typeName, entry.conformances, suppressions)
++            ModuleScanner.isTested(entry.typeName, entry.conformances, suppressions.filter(\.isEmpty))
+         }
+         // `extension Shop.Price` names the module itself.
+         let named = tested.compactMap { entry in

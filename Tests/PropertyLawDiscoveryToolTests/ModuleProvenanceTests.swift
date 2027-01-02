@@ -47,6 +47,7 @@ struct ModuleProvenanceTests {
     private let foreignPublic = """
     public struct Foreign: Sendable {
         public let a: Int
+        public init(a: Int) { self.a = a }
     }
     """
 
@@ -82,11 +83,11 @@ struct ModuleProvenanceTests {
     @Test("a foreign type's module is imported, plainly")
     func foreignModuleImported() {
         let map = scan(
-            target: ["E.swift": "extension Foreign: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Foreign: Equatable {}"],
             context: [ContextFile(module: "OtherModule", name: "F.swift", source: foreignPublic)]
         )
         let output = GeneratedFileEmitter.emit(target: "MyTarget", map: map)
-        #expect(output.contains("import OtherModule"))
+        #expect(output.contains("\nimport struct OtherModule.Foreign\n"))
         // Plain, not `@testable`: we can only reach its public API anyway.
         #expect(output.contains("@testable import OtherModule") == false)
         // The target keeps `@testable`, which is what reaches its own internals.
@@ -96,7 +97,7 @@ struct ModuleProvenanceTests {
     @Test("an unattributed context type emits no import")
     func unattributedEmitsNoImport() {
         let map = scan(
-            target: ["E.swift": "extension Foreign: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Foreign: Equatable {}"],
             context: [ContextFile(module: nil, name: "F.swift", source: foreignPublic)]
         )
         let output = GeneratedFileEmitter.emit(target: "MyTarget", map: map)
@@ -113,7 +114,7 @@ struct ModuleProvenanceTests {
             target: ["T.swift": "public struct Foreign: Equatable, Sendable { public let a: Int }"],
             context: [ContextFile(module: "OtherModule", name: "F.swift", source: foreignPublic)]
         )
-        #expect(map.entries.first { $0.typeName == "Foreign" }?.declaringModule == nil)
+        #expect(map.entries.first { $0.typeName == "Foreign" }?.importsToNameIt.isEmpty == true)
         let output = GeneratedFileEmitter.emit(target: "MyTarget", map: map)
         #expect(output.contains("import OtherModule") == false)
     }
@@ -141,7 +142,7 @@ struct ModuleProvenanceTests {
     @Test("a fixed import inferred from a context module is not repeated")
     func fixedImportInferredIsNotRepeated() {
         let map = scan(
-            target: ["E.swift": "extension Foreign: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Foreign: Equatable {}"],
             context: [ContextFile(module: "PropertyLawKit", name: "F.swift", source: foreignPublic)]
         )
         let output = GeneratedFileEmitter.emit(target: "MyTarget", map: map)
@@ -172,7 +173,7 @@ struct ModuleProvenanceTests {
     @Test("extraImports are emitted and deduplicated with inferred ones")
     func extraImportsEmitted() {
         let map = scan(
-            target: ["E.swift": "extension Foreign: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Foreign: Equatable {}"],
             context: [ContextFile(module: "OtherModule", name: "F.swift", source: foreignPublic)]
         )
         let output = GeneratedFileEmitter.emit(
@@ -188,7 +189,7 @@ struct ModuleProvenanceTests {
     @Test("imports are deterministic")
     func importsAreDeterministic() {
         let map = scan(
-            target: ["E.swift": "extension Foreign: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Foreign: Equatable {}"],
             context: [ContextFile(module: "OtherModule", name: "F.swift", source: foreignPublic)]
         )
         let first = GeneratedFileEmitter.emit(
@@ -208,7 +209,7 @@ struct ModuleProvenanceTests {
     @Test("a foreign internal type is skipped, not emitted")
     func foreignInternalSkipped() {
         let map = scan(
-            target: ["E.swift": "extension Hidden: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Hidden: Equatable {}"],
             context: [
                 ContextFile(module: "OtherModule", name: "F.swift", source: """
             struct Hidden: Sendable {
@@ -224,7 +225,7 @@ struct ModuleProvenanceTests {
     @Test("the skip explanation names the module")
     func foreignSkipNamesTheModule() {
         let map = scan(
-            target: ["E.swift": "extension Hidden: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Hidden: Equatable {}"],
             context: [
                 ContextFile(
                     module: "OtherModule", name: "F.swift",
@@ -241,7 +242,7 @@ struct ModuleProvenanceTests {
     @Test("a foreign public type is kept")
     func foreignPublicKept() {
         let map = scan(
-            target: ["E.swift": "extension Foreign: Equatable {}"],
+            target: ["E.swift": "import OtherModule\nextension Foreign: Equatable {}"],
             context: [ContextFile(module: "OtherModule", name: "F.swift", source: foreignPublic)]
         )
         #expect(map.entries.map(\.typeName) == ["Foreign"])

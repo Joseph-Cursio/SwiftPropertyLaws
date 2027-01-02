@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+--- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
++++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+@@ -161,7 +161,7 @@
+         let parameters = GenericParameters.names(of: decl)
+         if parameters.contains(type.trimmedDescription) { return nil }
+         let isOpen = type.tokens(viewMode: .sourceAccurate).contains { parameters.contains($0.text) }
+-        return isOpen ? StoredMember.unknownTypeName : type.trimmedDescription
++        return isOpen ? nil : type.trimmedDescription
+     }
+ 
+     /// The attribute on the property that may be the property wrapper whose

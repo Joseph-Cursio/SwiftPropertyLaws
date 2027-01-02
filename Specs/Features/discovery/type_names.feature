@@ -151,9 +151,6 @@ Feature: Which type a name in a declaration means
         Gen<Character>.letterOrNumber.string(of: 0...8).map { Node(name: $0) }
         """
 
-    # The generator is right, but the file doesn't import Shop, so it doesn't compile: "cannot find 'Price' in scope".
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/149
-    @wip
     Scenario: A property of a dependency's type
       Given the target depends on the module Shop, which has the source file:
         """swift
@@ -171,12 +168,14 @@ Feature: Which type a name in a declaration means
         """
         Gen<Int>.int().map { Price(cents: $0) }.map { Order(price: $0) }
         """
-      And the generated file imports Shop
+      And the generated file imports:
+        """swift
+        import Testing
+        import PropertyLawKit
+        @testable import Demo
+        import struct Shop.Price
+        """
 
-    # Swift writes this Price an `init(cents:)` that only Shop can call. The test calls it all the same, and doesn't
-    # compile, even with Shop imported.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/149
-    @wip
     Scenario: A dependency's type without a public `init`
       Given the target depends on the module Shop, which has the source file:
         """swift

@@ -1,12 +1,12 @@
 diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 --- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 +++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
-@@ -73,7 +73,7 @@
-             } else {
-                 continue
+@@ -76,7 +76,7 @@
              }
--            result += names.map { StoredMember(name: $0.name, typeName: $0.typeName, accessLevel: access) }
-+            result += names.map { StoredMember(name: $0.name, typeName: $0.typeName, accessLevel: type == nil ? .implicit : access) }
-         }
-         return result
-     }
+             let clue = type == nil ? clue(in: binding, wrapper: wrapper) : nil
+             result += names.map { name, typeName in
+-                var member = StoredMember(name: name, typeName: typeName, accessLevel: access)
++                var member = StoredMember(name: name, typeName: typeName, accessLevel: type == nil ? .implicit : access)
+                 member.clue = clue
+                 return member
+             }

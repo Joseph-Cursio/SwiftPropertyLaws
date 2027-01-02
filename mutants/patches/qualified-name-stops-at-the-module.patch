@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -252,7 +252,7 @@
+         if !home.isForeign, qualifier == module { return ownDeclarations(of: name, seenFrom: home) }
+         let all = (foreignShapes[name] ?? []).map(Declaration.shape)
+             + (foreignAliases[name] ?? []).map(Declaration.alias)
+-        let passedOn = exports[qualifier] ?? []
++        let passedOn = exports[""] ?? []
+         let usable = all.filter { found in
+             guard let itsModule = found.home.module else { return false }
+             guard itsModule != qualifier || home.module != qualifier else { return true }

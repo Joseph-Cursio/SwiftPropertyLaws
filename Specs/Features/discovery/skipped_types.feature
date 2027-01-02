@@ -44,11 +44,9 @@ Feature: Types that discovery finds but writes no suite for
       Then discovery writes no check
       And the generated file names only the types "Order, Order.Line"
 
-    # `package` lets every module of the package use `Token`, the test target too. Today it is skipped: "declared in
-    # `Core` and not `public`". The PRD (§5.3) says so as well, but this suite would compile.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/128
-    @wip
     Scenario: A package type of another module gets its suite
+      `package` lets every target of the package use Token, the test target too.
+
       Given the target depends on the module Core, which has the source file:
         """swift
         package struct Token {
@@ -58,6 +56,7 @@ Feature: Types that discovery finds but writes no suite for
         """
       And the source file:
         """swift
+        import Core
         extension Token: Identifiable {}
         """
       Then discovery writes these checks:
@@ -181,8 +180,8 @@ Feature: Types that discovery finds but writes no suite for
         """
       Then discovery writes no check
       And discovery skips these types:
-        | type    | reason                                                                      |
-        | Counter | a class without a `Sendable` conformance — the law entry points require one |
+        | type    | reason                                                                                                                                         |
+        | Counter | a class without a `Sendable` conformance — the law entry points require one, or a `gen()` in this target if the tests are in Swift 5 mode |
 
     Scenario: A class on the main actor need not say so
       Given the source file:

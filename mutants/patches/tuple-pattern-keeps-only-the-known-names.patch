@@ -1,11 +1,12 @@
 diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+index 6fb9417..f8a55e5 100644
 --- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 +++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
-@@ -115,6 +115,7 @@
+@@ -121,6 +121,7 @@ public enum MemberBlockInspector {
          guard let tuplePattern = pattern.as(TuplePatternSyntax.self) else { return [] }
          let parts = value?.as(TupleExprSyntax.self)?.elements.map(\.expression) ?? []
          let isPaired = parts.count == tuplePattern.elements.count
 +        guard isPaired else { return [] }
          return tuplePattern.elements.enumerated().flatMap { index, element in
-             namedTypes(of: element.pattern, from: isPaired ? parts[index] : nil, trustsIntegers: trustsIntegers)
+             namedTypes(of: element.pattern, from: isPaired ? parts[index] : nil, trusting: numbers)
          }

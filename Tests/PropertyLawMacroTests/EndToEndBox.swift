@@ -1,5 +1,5 @@
 import PropertyBased // swiftlint:disable:this unused_import - used by the @PropertyLawSuite expansion
-import PropertyLawKit
+import PropertyLawKit // swiftlint:disable:this unused_import - used by the @PropertyLawSuite expansion
 import PropertyLawMacro
 import Testing // swiftlint:disable:this unused_import - used by the @PropertyLawSuite expansion
 
@@ -11,6 +11,7 @@ import Testing // swiftlint:disable:this unused_import - used by the @PropertyLa
 struct EndToEndBox<Item>: Equatable, Sendable {
     let size: Int
 
+    // swiftlint:disable:next unused_declaration - called only by the @PropertyLawSuite expansion
     static func gen() -> Generator<Self, some SendableSequenceType> where Item == Int {
         Gen<Int>.int().map { Self(size: $0) }
     }

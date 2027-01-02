@@ -1,11 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -193,7 +193,7 @@ public final class GeneratorResolver {
-     /// The types it finds are parts of `scope`, so their integers are bounded
-     /// when `scope` is a type that adds and this resolver bounds those.
+@@ -239,7 +239,7 @@
      public func resolve(within scope: String) -> DerivationStrategist.CustomTypeResolver {
--        let range = universe.shapesByName[scope].map(integers.inside) ?? integers
-+        let range = integers
-         return { name in self.resolve(name, from: scope, integers: range) }
-     }
- 
+         let found = universe.scope(inside: scope)
+         var range = integers
+-        if case .shape(let shape) = universe.lookup(scope, from: TypeUniverse.Scope()) {
++        if case .shape(let shape) = universe.lookup(scope, from: TypeUniverse.Scope()), shape.name.isEmpty {
+             range = integers.inside(shape)
+         }
+         return { name in self.resolve(name, from: found, integers: range) }

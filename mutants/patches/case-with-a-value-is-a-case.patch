@@ -1,0 +1,11 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+@@ -55,6 +55,6 @@
+ 
+ private extension TypeShape {
+     func hasCase(_ value: StoredMember.EnumCaseName) -> Bool {
+-        enumCases.contains { $0.name == value.name && $0.associatedValues.isEmpty != value.hasValues }
++        enumCases.contains { $0.name == value.name }
+     }
+ }

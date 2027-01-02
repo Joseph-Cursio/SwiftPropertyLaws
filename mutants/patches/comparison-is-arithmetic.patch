@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+index a87776b..b1bbd98 100644
+--- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
++++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+@@ -68,7 +68,7 @@ enum InitialValueType {
+         return type == "Int" || type == "Double" ? type : nil
+     }
+ 
+-    private static let arithmetic: Set<String> = ["+", "-", "*", "/", "%", "<<", ">>", "&", "|", "^"]
++    private static let arithmetic: Set<String> = ["+", "-", "*", "/", "%", "<<", ">>", "<", "&", "|", "^"]
+ 
+     /// `Status.open` or `Shape.circle(radius: 1)`, which may be the case of an
+     /// enum. Only a scan can tell.

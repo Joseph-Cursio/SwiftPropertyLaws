@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+--- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
++++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+@@ -76,7 +76,7 @@
+         let call = value.as(FunctionCallExprSyntax.self)
+         guard let member = (call?.calledExpression ?? value).as(MemberAccessExprSyntax.self),
+               let base = member.base, isTypePath(base), member.declName.argumentNames == nil,
+-              member.declName.baseName.tokenKind != .keyword(.`init`) else { return nil }
++              !isCapitalized(member.declName) else { return nil }
+         return StoredMember.EnumCaseName(
+             type: base.trimmedDescription, name: member.declName.baseName.text, hasValues: call != nil
+         )

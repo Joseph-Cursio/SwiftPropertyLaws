@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse+Meaning.swift b/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
+--- a/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
++++ b/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
+@@ -12,8 +12,8 @@
+                 return shape
+ 
+             case .alias(let alias):
+-                spelling = alias.underlying
+                 scope = Scope(home: alias.home)
++                return nil
+ 
+             case .failed:
+                 return nil

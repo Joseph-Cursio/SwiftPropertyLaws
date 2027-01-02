@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver.swift
+@@ -248,7 +248,7 @@
+     /// The same for a type that the scan found. Two dependencies may have types
+     /// of one name, so the name alone doesn't say which.
+     package func resolve(within shape: TypeShape) -> DerivationStrategist.CustomTypeResolver {
+-        let range = integers.inside(shape)
++        let range = integers
+         return { name in self.resolve(name, from: Self.scope(inside: shape), integers: range) }
+     }
+ 

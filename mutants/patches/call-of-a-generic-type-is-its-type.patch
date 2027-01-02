@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+@@ -46,7 +46,7 @@
+            found.kind == .enum, !found.isGeneric, found.hasCase(value) {
+             return value.type
+         }
+-        if clue.isCalled, universe.shape(valueType, from: scope)?.isGeneric == true {
++        if clue.isCalled, clue.wrapper != nil, universe.shape(valueType, from: scope)?.isGeneric == true {
+             return StoredMember.unknownTypeName
+         }
+         return valueType

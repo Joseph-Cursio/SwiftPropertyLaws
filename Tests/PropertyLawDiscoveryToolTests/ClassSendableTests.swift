@@ -71,7 +71,8 @@ struct ClassSendableTests {
 
     @Test func theReasonDoesNotSayPublic() {
         #expect(SkippedType(typeName: "Counter", reason: .classNotSendable).explanation
-            == "a class without a `Sendable` conformance — the law entry points require one")
+            == "a class without a `Sendable` conformance — the law entry points require one, "
+                + "or a `gen()` in this target if the tests are in Swift 5 mode")
     }
 
     /// Both lists are written by hand, and a name in the wrong one costs checks.

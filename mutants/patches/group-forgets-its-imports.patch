@@ -1,6 +1,7 @@
---- a/Sources/PropertyLawCore/GeneratorResolver.swift
-+++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -323,7 +323,7 @@ public final class GeneratorResolver {
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift b/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift
+@@ -34,7 +34,7 @@
                      typeName: typeName,
                      helperName: helper.name,
                      declaration: helper.declaration,

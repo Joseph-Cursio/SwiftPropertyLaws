@@ -962,7 +962,9 @@ swift package propertylawcheck discover --target MyModule
 | `--advisory` | Enables the Advisory suggestions (§5.4, §5.5) on stderr. |
 | `--advisory-min low\|medium\|high` | Confidence floor for Advisory output. Default `high`. |
 
-The plugin also passes the source files of the target's transitive dependencies to the scan as context, for declarations only. Context tells the scan what a type this target merely extends looks like and which module declares it; context types get no suites of their own.
+The plugin also passes the source files of the target's transitive dependencies to the scan as context, for declarations only. Context tells the scan what a type this target merely extends looks like and which module declares it; context types get no suites of their own, and the advisory notes are about the target's code only. Macro targets are left out, because nothing can import them.
+
+**A dependency's types are kept apart from the target's, and from each other's.** Two modules may each have a `Price`. Which one a name means follows from the file it is written in: its own module's comes first, then the public ones of the modules that the file imports, also through `@_exported`. Of those, a name imported by itself (`import struct Shop.Price`) comes first, and a module's own type hides one that the module passes on. If two are left, the type gets no generator, and an extension of it is listed as skipped. Two typealiases of one type count as one. A name written in a dependency never means a type of the target.
 
 Output is clearly marked as generated and includes provenance. Paths print as the plugin passed them:
 
@@ -996,9 +998,9 @@ import PropertyLawKit
 }
 ```
 
-The module under test is imported `@testable`, so `internal` types are reachable. Modules that declare foreign types the file names get a plain `import`, as do modules a derived generator needs and any `--extra-import`. A nested type is named by its qualified name (`BitSet.Counted`) and its suite by a sanitized identifier (`BitSet_CountedPropertyLawTests`). These types are detected but get no suite, and the header and the summary list them with the reason:
+The module under test is imported `@testable`, so `internal` types are reachable. Each type of another module that the written tests name is imported by itself, `import struct Shop.Price`, also one that only a generator names. The whole module could make a name ambiguous: it may have a public type called like one of the target's, of `Testing`'s or of another module's. A whole module is imported where a test names it, as for `extension Shop.Price`, where it adds something to another module's type, where a derived generator needs it (`Foundation`), and for `--extra-import`. A nested type is named by its qualified name (`BitSet.Counted`) and its suite by a sanitized identifier (`BitSet_CountedPropertyLawTests`). These types are detected but get no suite, and the header and the summary list them with the reason:
 
-- `private` / `fileprivate` types, which another file can't name, and non-`public` types declared in another module;
+- `private` / `fileprivate` types, which another file can't name, and types declared in another module that are neither `public` nor `package`;
 - generic types and the types inside them, unless something fixes the parameters (below);
 - `public` types with no `Sendable` conformance, since every check requires `Sendable`, and classes that nothing makes `Sendable`, whatever their access level;
 - types whose only checks compare values although the type isn't `Equatable`.
@@ -1067,9 +1069,9 @@ For type `T`, the strategist tries these in order, falling through to the next o
 
 #### Properties Written Without Their Type
 
-`var retries = 3` is a parameter of the initializer that Swift writes, like `var retries: Int = 3`, and a generator that leaves it out never varies it. So its type is read from the value: a literal, an array or dictionary of literals, or the call of an initializer, such as `UUID()` or `[String]()`.
+`var retries = 3` is a parameter of the initializer that Swift writes, like `var retries: Int = 3`, and a generator that leaves it out never varies it. So its type is read from the value: a literal, an array or dictionary of literals, or the call of an initializer, such as `UUID()` or `[String]()`. The plugin also looks names up: `Status.open` may be the case of an enum, and a property wrapper may hold another type than the value shows.
 
-Where the value doesn't show the type, as in `makeToken()` or `.regular`, the type gets no generator, and the reason names the property. The same goes for an integer literal on a property with an attribute, because a property wrapper may take it for a `Double`. Write the type, or a `gen()`.
+Where the value doesn't show the type, as in `makeToken()` or `.regular`, the type gets no generator, and the reason names the property. The macro says the same of any number under a property wrapper, such as `@Money var price = 9.99`, because it can't see what the wrapper holds. Write the type, or a `gen()`.
 
 Properties that the initializer doesn't take are passed over: a `let` with a value, a `lazy` property, and a `private` one with both a property wrapper and a value.
 

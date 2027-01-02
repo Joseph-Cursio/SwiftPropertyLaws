@@ -41,9 +41,20 @@ struct InitialValueTypeTests {
         #expect(try typeName(of: value) == type)
     }
 
+    @Test("arithmetic and a cast show the type", arguments: [
+        ("60 * 60", "Int"), ("1 << 20", "Int"), ("(1 + 2) * 3", "Int"), ("~0", "Int"), ("60 * 1.5", "Double"),
+        ("320 as CGFloat", "CGFloat"), ("value as! Style", "Style"), ("1 + 2 as Int8", "Int8"),
+        ("[1 << 2, 3]", "[Int]"), ("Self.Kind()", "Self.Kind"),
+    ])
+    func arithmeticAndCasts(value: String, type: String) throws {
+        #expect(try typeName(of: value) == type)
+    }
+
     @Test("anything else is recorded with an unknown type", arguments: [
-        "makeID()", "Style.regular", ".regular", "Style.make()", "Style.make().Name()", "UUID().uuidString", "1 + 2",
-        "-limit", "-(3)", "~3", "limit", "Limit", "{ 3 }()", "Set([1, 2])", "Array(repeating: 0, count: 3)", "[:]",
+        "makeID()", "Style.regular", ".regular", "Style.make()", "Style.make().Name()", "UUID().uuidString",
+        "1 + limit", "1 < 2", "1 ?? 2", "\"a\" + \"b\"", "value as? Int", "value is Int",
+        "flag ? 1 : 2", "1 + 2 as? Int",
+        "-limit", "-(3)", "limit", "Limit", "{ 3 }()", "Set([1, 2])", "Array(repeating: 0, count: 3)", "[:]",
         "[:]()", "[]", "[limit, 1]", "[1, \"a\"]", "[\"a\": limit]", "(1, 2)", "try! load()", "make<Int>()", "limit!",
     ])
     func unknown(value: String) throws {
@@ -51,9 +62,9 @@ struct InitialValueTypeTests {
     }
 
     /// In `@ScaledMetric var size = 12` the parameter is a `Double`.
-    @Test("with an attribute, a whole number shows nothing", arguments: [
-        ("12", "_"), ("-12", "_"), ("[12]", "_"), ("[12: true]", "_"), ("[true: 12]", "_"), ("12.5", "Double"),
-        ("true", "Bool"), ("\"a\"", "String"),
+    @Test("with an attribute, a number shows nothing", arguments: [
+        ("12", "_"), ("-12", "_"), ("[12]", "_"), ("[12: true]", "_"), ("[true: 12]", "_"), ("12.5", "_"),
+        ("true", "Bool"), ("\"a\"", "String"), ("6 * 2", "_"), ("12 as CGFloat", "CGFloat"),
     ])
     func attribute(value: String, type: String) throws {
         #expect(try typeName(of: value, attribute: "@ScaledMetric") == type)
@@ -61,10 +72,23 @@ struct InitialValueTypeTests {
     }
 
     @Test("Swift's own attributes don't hide a whole number's type", arguments: [
-        "@available(macOS 15, *)", "@usableFromInline",
+        "@available(macOS 15, *)", "@usableFromInline", "@_spi(Testing)", "@_documentation(visibility: internal)",
+        "@unsafe", "@MainActor",
     ])
     func ownAttribute(attribute: String) throws {
         #expect(try typeName(of: "12", attribute: attribute) == "Int")
+    }
+
+    /// What a scan makes of it depends on the wrapper that it finds.
+    @Test("the last attribute is the wrapper", arguments: [
+        ("@Money", "Money"), ("@Logged @Shop.Money", "Shop.Money"), ("@Money @available(macOS 15, *)", "Money"),
+        ("@Ranged<Int>", "Ranged<Int>"), ("@Money @_spi(Testing)", "Money"),
+    ])
+    func wrapper(attributes: String, name: String) throws {
+        let clue = try #require(try members("\(attributes) var x = 3").first?.clue)
+        #expect(clue.wrapper == StoredMember.Wrapper(name: name, typeIfGeneric: "Int", typeIfUnknown: nil))
+        let fraction = try #require(try members("\(attributes) var x = 0.5").first?.clue?.wrapper)
+        #expect(fraction.typeIfUnknown == "Double")
     }
 
     @Test("the access level is recorded, and a `let` with a value still isn't")
@@ -77,12 +101,9 @@ struct InitialValueTypeTests {
         static var shared = 0
         var observed = 0 { didSet { } }
         """)
-        #expect(parsed == [
-            StoredMember(name: "cache", typeName: "Int", accessLevel: .private),
-            StoredMember(name: "token", typeName: "_", accessLevel: .fileprivate),
-            StoredMember(name: "hits", typeName: "Int"),
-            StoredMember(name: "observed", typeName: "Int"),
-        ])
+        #expect(parsed.map(\.name) == ["cache", "token", "hits", "observed"])
+        #expect(parsed.map(\.typeName) == ["Int", "_", "Int", "Int"])
+        #expect(parsed.map(\.accessLevel) == [.private, .fileprivate, .internal, .internal])
     }
 
     @Test("each name of a tuple pattern is recorded")

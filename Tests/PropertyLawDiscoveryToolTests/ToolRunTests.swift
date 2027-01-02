@@ -114,7 +114,7 @@ struct ToolRunTests {
     /// a `run` that dropped either one would still compile and still write a
     /// file, only without the imports the plugin asked for.
     @Test func contextFilesAndExtraImportsReachTheGeneratedFile() throws {
-        let fixture = try Fixture(files: ["Extension.swift": "extension Foreign: Equatable {}"])
+        let fixture = try Fixture(files: ["Extension.swift": "import OtherModule\nextension Foreign: Equatable {}"])
         defer { fixture.remove() }
         let contextPath = try fixture.write("Foreign.swift", """
             public struct Foreign: Sendable {
@@ -140,7 +140,7 @@ struct ToolRunTests {
         let withFlags = try String(contentsOfFile: withFlagsPath, encoding: .utf8).split(separator: "\n")
         #expect(!plain.contains("import OtherModule"))
         #expect(!plain.contains("import PropertyLawSyntax"))
-        #expect(withFlags.contains("import OtherModule"))
+        #expect(withFlags.contains("import struct OtherModule.Foreign"))
         #expect(withFlags.contains("import PropertyLawSyntax"))
     }
 

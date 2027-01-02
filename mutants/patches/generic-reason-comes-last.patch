@@ -1,9 +1,10 @@
 diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
+index 2f0215e..9baae31 100644
 --- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
 +++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Skipping.swift
-@@ -98,7 +98,7 @@
-         let checks = checks(for: typeName, aggregate, refinements: refinements)
+@@ -98,7 +98,7 @@ extension ModuleScanner {
          let hasChecks = !checks.written.isEmpty || !checks.leftOut.isEmpty
+         if hasChecks, !aggregate.possibleModules.isEmpty { return .ambiguous(aggregate.possibleModules) }
          // Before the other reasons, because adding a conformance doesn't help.
 -        if hasChecks, !aggregate.hasConcreteGenerator, let open = refinements.generics.openPart(of: typeName) {
 +        if hasChecks, !requiresExplicitSendable(aggregate), !aggregate.hasConcreteGenerator, let open = refinements.generics.openPart(of: typeName) {

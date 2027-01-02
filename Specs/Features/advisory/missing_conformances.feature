@@ -233,10 +233,6 @@ Feature: Which types `--advisory` says could declare a protocol
         | A `<` that builds a query            | Comparable | struct Column { let name: String; static func < (column: Column, limit: Int) -> String { "\(column.name) < \(limit)" } } |
         | Reading and writing a file           | Codable    | struct Album { init(from file: URL) {}; func encode(to file: URL) {} } |
 
-    # The command reads the sources of the modules the target depends on, "for declarations only" (PRD, §5.3). The notes
-    # should be about the target. `Currency` belongs to another module, and it does declare Equatable.
-    # https://github.com/Joseph-Cursio/SwiftPropertyLaws/issues/152
-    @wip
     Scenario: A type of a module the target depends on gets no note
       Given the source file:
         """swift

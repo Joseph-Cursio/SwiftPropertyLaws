@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -83,7 +83,7 @@
+         var imports: Set<String> = []
+         if let container, container.home.isForeign, let itsModule = container.home.module {
+             // `import actor` doesn't exist.
+-            let kind = container.kind == .actor ? "class" : container.kind.rawValue
++            let kind = container.kind.rawValue
+             imports.insert("\(kind) \(itsModule).\(outermost)")
+         }
+         if let itsModule = shape.home.module, container?.home.isSameModule(as: shape.home) != true {

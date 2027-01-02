@@ -1,6 +1,8 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index bd9f551..cd8685a 100644
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -235,7 +235,7 @@ public final class GeneratorResolver {
+@@ -296,7 +296,7 @@ public final class GeneratorResolver {
          for shape: TypeShape,
          as target: GeneratorTarget
      ) -> DerivationStrategist.ComposedGenerator? {
@@ -8,4 +10,4 @@
 +        if let known = memo.first(where: { $0.key.name == target.name })?.value { return known }
          if open.contains(target) { return call(to: target) }
          if shape.hasUserGen {
-             return DerivationStrategist.ComposedGenerator(expression: "\(shape.name).gen()")
+             return DerivationStrategist.ComposedGenerator(

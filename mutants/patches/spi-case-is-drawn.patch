@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+--- a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
++++ b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+@@ -73,7 +73,7 @@
+     static func enumCases(in members: MemberBlockSyntax) -> [EnumCase] {
+         MemberBlockInspector.enumCases(in: MemberBlockSyntax(members: members.members.filter { member in
+             guard let found = member.decl.as(EnumCaseDeclSyntax.self) else { return false }
+-            return !names(in: found.attributes).contains("_spi") && !isUnavailable(found.attributes, on: ["*", "macOS"])
++            return !isUnavailable(found.attributes, on: ["*", "macOS"])
+         }))
+     }
+ 

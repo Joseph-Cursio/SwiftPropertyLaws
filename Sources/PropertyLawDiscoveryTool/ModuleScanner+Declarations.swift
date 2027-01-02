@@ -34,13 +34,11 @@ extension ModuleScanner {
         statement: CodeBlockItemSyntax.Item,
         context: RecordingContext,
         into perType: inout [String: TypeAggregate],
-        namespace: [String] = []
+        namespace: [String] = [],
+        extensionAccess: AccessLevel? = nil
     ) {
-        if let primary = primaryDecl(from: statement) {
+        if let primary = primaryDecl(from: statement, in: context, extensionAccess: extensionAccess) {
             let qualified = (namespace + [primary.name]).joined(separator: ".")
-            // A dependency's namesake of a target type, with everything nested
-            // in it. See `RecordingContext.hidden`.
-            guard !context.hides(qualified) else { return }
             record(
                 RecordRequest(
                     name: qualified,
@@ -52,6 +50,8 @@ extension ModuleScanner {
                     hasUserGen: primary.hasUserGen,
                     storedMembers: primary.storedMembers,
                     hasUserInit: primary.hasUserInit,
+                    isGeneric: primary.isGeneric,
+                    wrappedValueType: primary.wrappedValueType,
                     initializers: primary.initializers,
                     enumCases: primary.enumCases,
                     witnesses: primary.witnesses,
@@ -64,6 +64,7 @@ extension ModuleScanner {
                 into: primary.memberBlock,
                 context: context,
                 namespace: namespace + [primary.name],
+                extensionAccess: nil,
                 into: &perType
             )
             return
@@ -89,15 +90,23 @@ extension ModuleScanner {
         namespace: [String],
         into perType: inout [String: TypeAggregate]
     ) {
-        let extensionNamespace = namespace + [extensionDecl.extendedType.trimmedDescription]
-        // Hidden before the deferred descent, so the extension's nested types
-        // go with it.
-        guard !context.hides(extensionNamespace.joined(separator: ".")) else { return }
+        var context = context
+        var extended = extensionDecl.extendedType.trimmedDescription
+        if namespace.isEmpty, let found = context.qualifier(extended) {
+            // The same as `extension Price` below an `import struct Shop.Price`.
+            extended = String(extended.dropFirst(found.module.count + 1))
+            context.home = context.home.importing(String(extended.prefix { $0 != "." }), from: found.declaredIn)
+        }
+        let extensionNamespace = namespace + [extended]
+        // `public extension` is the one place where what is inside takes the
+        // level of what is around it.
+        let access = extensionDecl.modifiers.lazy.compactMap { AccessLevel(modifierName: $0.name.text) }.first
         defer {
             descend(
                 into: extensionDecl.memberBlock,
                 context: context,
                 namespace: extensionNamespace,
+                extensionAccess: access,
                 into: &perType
             )
         }
@@ -112,11 +121,19 @@ extension ModuleScanner {
                 node: Syntax(extensionDecl),
                 kind: .extension,
                 typeKind: nil,  // extension doesn't redefine the type kind
-                hasUserGen: hasGenMethod(in: extensionDecl.memberBlock),
+                hasUserGen: context.home.isForeign
+                    ? DependencyInterface.hasGenerator(
+                        in: extensionDecl.memberBlock,
+                        inExtension: access,
+                        isOnMainActor: ConformanceInspector.isOnMainActor(extensionDecl)
+                    )
+                    : hasGenMethod(in: extensionDecl.memberBlock),
                 // Extensions can't add stored properties or suppress the
                 // synthesized memberwise init — both stay empty/false here.
                 storedMembers: [],
                 hasUserInit: false,
+                isGeneric: false,
+                wrappedValueType: nil,
                 initializers: [],
                 enumCases: [],
                 witnesses: WitnessFinder.find(in: extensionDecl.memberBlock),
@@ -132,6 +149,7 @@ extension ModuleScanner {
         into memberBlock: MemberBlockSyntax,
         context: RecordingContext,
         namespace: [String],
+        extensionAccess: AccessLevel?,
         into perType: inout [String: TypeAggregate]
     ) {
         for member in memberBlock.members {
@@ -140,7 +158,8 @@ extension ModuleScanner {
                 statement: item,
                 context: context,
                 into: &perType,
-                namespace: namespace
+                namespace: namespace,
+                extensionAccess: extensionAccess
             )
         }
     }
@@ -158,6 +177,8 @@ extension ModuleScanner {
         let hasUserGen: Bool
         let storedMembers: [StoredMember]
         let hasUserInit: Bool
+        let isGeneric: Bool
+        let wrappedValueType: String?
         let initializers: [InitializerSignature]
         let enumCases: [EnumCase]
         let witnesses: WitnessSet
@@ -165,19 +186,26 @@ extension ModuleScanner {
     }
 
     private static func primaryDecl(
-        from statement: CodeBlockItemSyntax.Item
+        from statement: CodeBlockItemSyntax.Item,
+        in context: RecordingContext,
+        extensionAccess: AccessLevel?
     ) -> PrimaryDecl? {
+        func make(_ decl: some DeclGroupSyntax & NamedDeclSyntax, _ kind: TypeShape.Kind) -> PrimaryDecl {
+            context.home.isForeign
+                ? makeForeignDecl(decl, kind: kind, extensionAccess: extensionAccess)
+                : makePrimaryDecl(decl, kind: kind)
+        }
         if let decl = statement.as(StructDeclSyntax.self) {
-            return makePrimaryDecl(decl, kind: .struct)
+            return make(decl, .struct)
         }
         if let decl = statement.as(ClassDeclSyntax.self) {
-            return makePrimaryDecl(decl, kind: .class)
+            return make(decl, .class)
         }
         if let decl = statement.as(EnumDeclSyntax.self) {
-            return makePrimaryDecl(decl, kind: .enum)
+            return make(decl, .enum)
         }
         if let decl = statement.as(ActorDeclSyntax.self) {
-            return makePrimaryDecl(decl, kind: .actor)
+            return make(decl, .actor)
         }
         return nil
     }
@@ -215,6 +243,8 @@ extension ModuleScanner {
             hasUserInit: kind == .struct
                 ? MemberBlockInspector.hasUserInit(in: memberBlock)
                 : false,
+            isGeneric: !GenericParameters.names(of: decl).isEmpty,
+            wrappedValueType: MemberBlockInspector.wrappedValueType(in: decl),
             initializers: kind == .struct
                 ? MemberBlockInspector.initializers(in: memberBlock)
                 : [],
@@ -223,6 +253,39 @@ extension ModuleScanner {
                 : [],
             witnesses: WitnessFinder.find(in: memberBlock),
             memberFunctions: RoundTripFinder.findMembers(in: memberBlock)
+        )
+    }
+
+    /// The same for a dependency's declaration: what of it a test can use.
+    private static func makeForeignDecl(
+        _ decl: some DeclGroupSyntax & NamedDeclSyntax,
+        kind: TypeShape.Kind,
+        extensionAccess: AccessLevel?
+    ) -> PrimaryDecl {
+        let members = decl.memberBlock
+        let access = DependencyInterface.access(of: decl.modifiers, decl.attributes, inExtension: extensionAccess)
+        let isOnMainActor = ConformanceInspector.isOnMainActor(decl)
+        return PrimaryDecl(
+            name: decl.name.text,
+            kind: kind,
+            accessLevel: access,
+            memberBlock: members,
+            inheritance: decl.inheritanceClause,
+            node: Syntax(decl),
+            hasUserGen: DependencyInterface.hasGenerator(
+                in: members, inExtension: nil, isOnMainActor: isOnMainActor
+            ),
+            storedMembers: kind == .struct ? MemberBlockInspector.storedMembers(in: members) : [],
+            // The one that Swift writes can't be called from another module.
+            hasUserInit: kind == .struct,
+            isGeneric: !GenericParameters.names(of: decl).isEmpty,
+            wrappedValueType: MemberBlockInspector.wrappedValueType(in: decl),
+            initializers: kind == .struct
+                ? DependencyInterface.initializers(in: members, ofTypeWith: access, isOnMainActor: isOnMainActor)
+                : [],
+            enumCases: kind == .enum ? DependencyInterface.enumCases(in: members) : [],
+            witnesses: WitnessFinder.find(in: members),
+            memberFunctions: RoundTripFinder.findMembers(in: members)
         )
     }
 }

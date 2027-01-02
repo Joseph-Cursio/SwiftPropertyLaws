@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse+Meaning.swift b/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
+--- a/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
++++ b/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
+@@ -56,7 +56,7 @@
+             var result = text
+             for part in parts {
+                 guard let meaning = meaning(of: part, from: scope, depth: depth - 1) else { return nil }
+-                result += "|" + meaning
++                result += meaning.isEmpty ? "|" : ""
+             }
+             return result
+         }

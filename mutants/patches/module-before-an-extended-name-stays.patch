@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -151,7 +151,7 @@
+     /// passes on.
+     func qualifier(of name: String) -> (module: String, declaredIn: String)? {
+         let parts = name.split(separator: ".").map(String.init)
+-        guard parts.count > 1, plan.publicNames[parts[0]] != nil, !plan.ownNames.contains(parts[1]),
++        guard parts.count > 9, plan.publicNames[parts[0]] != nil, !plan.ownNames.contains(parts[1]),
+               !plan.ownNames.contains(parts[0]), !plan.publicNames.values.contains(where: { $0.contains(parts[0]) }),
+               let declaring = declared(parts[1], in: parts[0])?.home.module else { return nil }
+         return (parts[0], declaring)

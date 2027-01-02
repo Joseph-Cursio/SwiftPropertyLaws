@@ -1,10 +1,11 @@
 diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+index a738a28..b94ebf6 100644
 --- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 +++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
-@@ -59,7 +59,7 @@
-         let access = accessLevel(of: varDecl)
+@@ -60,7 +60,7 @@ public enum MemberBlockInspector {
          let isHidden = access == .private || access == .fileprivate
-         let isWrapped = hasWrapper(varDecl)
+         let wrapper = wrapper(of: varDecl)
+         let isWrapped = wrapper != nil
 -        guard isHidden || !isLazy(varDecl) else { return [] }
 +        guard !isLazy(varDecl) else { return [] }
  

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/FileImports.swift b/Sources/PropertyLawDiscoveryTool/FileImports.swift
+--- a/Sources/PropertyLawDiscoveryTool/FileImports.swift
++++ b/Sources/PropertyLawDiscoveryTool/FileImports.swift
+@@ -21,7 +21,7 @@
+             if found.importKindSpecifier != nil, let last = found.path.last, found.path.count > 1 {
+                 let name = ConformanceInspector.name(of: last.name)
+                 names[name, default: []].insert(module)
+-                if isExported { exportedNames[name, default: []].insert(module) }
++                if isExported { exported.insert(module) }
+             } else {
+                 modules.insert(module)
+                 if isExported { exported.insert(module) }

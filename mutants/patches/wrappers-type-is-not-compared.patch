@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse+Meaning.swift b/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
+--- a/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
++++ b/Sources/PropertyLawCore/TypeUniverse+Meaning.swift
+@@ -32,7 +32,7 @@
+         if let shape = shape(spelling, from: origin) {
+             names += [shape.name] + [shape.home.module].compactMap(\.self).map { "\($0).\(shape.name)" }
+         }
+-        return names.first { self.meaning(of: $0, from: target) == meaning }
++        return meaning.isEmpty ? nil : names.first
+     }
+ 
+     /// Two typealiases in two modules, or one and the type that it stands for.

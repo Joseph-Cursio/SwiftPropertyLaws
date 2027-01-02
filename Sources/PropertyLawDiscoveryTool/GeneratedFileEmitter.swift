@@ -73,34 +73,12 @@ enum GeneratedFileEmitter {
         // would be importing itself. The default output path
         // (`Tests/<Target>Tests/`) is a separate target and does not hit that.
         lines.append("@testable import \(testedModule)")
-        // Modules that *declare* types this file names. Plain `import`, not
-        // `@testable`: a foreign module's `internal` API is out of reach anyway
-        // (`skipReason` drops those), and `@testable` across a package boundary
-        // needs the dependency built with testability, which is not ours to
-        // assume.
-        let foreignModules = Set(map.entries.compactMap(\.declaringModule))
-            .subtracting([testedModule])
-        // Imports required by derived generators (e.g. `Foundation` for a
-        // `Date` member), plus any the caller asked for with `--extra-import`
-        // — the opt-in path for a module that *supplies* generators, such as
-        // `PropertyLawSyntax` answering `Syntax.gen()`. Not inferred, because
-        // guessing an import for an opt-in product breaks every project that
-        // does not depend on it.
-        let generatorImports = map.entries.reduce(into: Set<String>()) {
-            $0.formUnion($1.derivationStrategy.requiredImports)
-        }
-        // Sorted and unioned for deterministic output; empty for a
-        // stdlib-only target with no context, so existing files are unchanged.
-        // Less the modules already imported above, which any of the three
-        // sources can name too: a target extending a type declared in
-        // `PropertyLawKit` used to import it twice.
-        let imports = foreignModules
-            .union(generatorImports)
-            .union(extraImports)
-            .subtracting(fixedImports)
-            .subtracting([testedModule])
-            .sorted()
-        for module in imports {
+        // Plain `import`, not `@testable`: a foreign module's `internal` API is
+        // out of reach anyway (`skipReason` drops those), and `@testable` across
+        // a package boundary needs the dependency built with testability, which
+        // is not ours to assume.
+        for module in importLines(for: map, suppressions: suppressions, extraImports: extraImports)
+        where !(fixedImports + [testedModule]).contains(ImportPlan.module(of: module)) {
             lines.append("import \(module)")
         }
         let suites = map.entries.flatMap { entry in
@@ -109,6 +87,35 @@ enum GeneratedFileEmitter {
         lines.append(contentsOf: RecursiveHelperWriter.lines(calledIn: suites, from: map.recursiveHelpers))
         lines.append(contentsOf: suites)
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// The modules that the tests in this file need, and those asked for with
+    /// `--extra-import`.
+    ///
+    /// The first are the ones that declare a type the file names (issue #149),
+    /// and the ones a generator needs, such as `Foundation` for a `Date`. **Only
+    /// of a type with a test that is written:** every other import can only make
+    /// a name ambiguous. The rest are the opt-in path for a module that
+    /// *supplies* generators, such as `PropertyLawSyntax` answering
+    /// `Syntax.gen()`. That isn't inferred, because guessing an import for an
+    /// opt-in product breaks every project that does not depend on it.
+    private static func importLines(
+        for map: ConformanceMap,
+        suppressions: Set<String>,
+        extraImports: [String]
+    ) -> [String] {
+        let tested = map.entries.filter { entry in
+            ModuleScanner.isTested(entry.typeName, entry.conformances, suppressions)
+        }
+        // `extension Shop.Price` names the module itself.
+        let named = tested.compactMap { entry in
+            let first = String(entry.typeName.prefix { $0 != "." })
+            return entry.importsToNameIt.contains(first) ? first : nil
+        }
+        return map.importPlan.lines(
+            for: tested.reduce(into: []) { $0.formUnion($1.imports) },
+            required: Set(extraImports + named)
+        )
     }
 
     // MARK: - Header

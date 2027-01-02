@@ -173,4 +173,14 @@ struct ScannerSignalTests {
         }
         #expect(listed == ["A.swift:3 primary", "A.swift:5 extension", "B.swift:1 extension"])
     }
+
+    /// Adding two carts adds their lines, so theirs are small too (issue #140).
+    @Test func thePartsOfATypeThatAddsAreSmall() {
+        let map = ScannedPackage.scan(target: [
+            "struct Line { let amount: Int }\nstruct Cart: Semigroup, Equatable { let line: Line }\n"
+                + "struct Order: Equatable { let line: Line }",
+        ])
+        #expect(map.generator(of: "Cart").hasPrefix("Gen<Int>.boundedForArithmetic()"))
+        #expect(map.generator(of: "Order").hasPrefix("Gen<Int>.int()"))
+    }
 }

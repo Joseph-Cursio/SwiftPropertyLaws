@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -226,7 +226,7 @@
+             return own
+ 
+         // With `typealias Cart = Market.Cart`, `Cart.Line` is Market's.
+-        case .alias(let alias) where alias.name != name && own.isEmpty:
++        case .alias(let alias) where alias.name != name && own.isEmpty && alias.name.isEmpty:
+             let path = alias.underlying + name.dropFirst(alias.name.count)
+             return declarations(ofQualified: path, seenFrom: alias.home)
+ 

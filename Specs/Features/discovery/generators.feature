@@ -68,6 +68,36 @@ Feature: What a generated test draws its values from
         | "three" | Gen<Character>.letterOrNumber.string(of: 0...8) |
         | [Int]() | Gen<Int>.int().array(of: 0...8)                 |
         | UUID()  | Gen<UUID>.uuid()                                |
+        | 60 * 60 | Gen<Int>.int()                                  |
+
+    Scenario: A property wrapper can choose another type than the value shows
+      The macro sees only `Circle`, so it can't tell.
+
+      Given the source file:
+        """swift
+        @propertyWrapper
+        struct Rounded: Equatable {
+            var wrappedValue: Float
+        }
+        struct Circle: Equatable { @Rounded var radius = 2.5 }
+        """
+      Then discovery makes Circle from:
+        """
+        Gen<Float>.float(in: -1_000_000...1_000_000).map { Circle(radius: $0) }
+        """
+      But the macro can't make Circle
+      And the macro's warning about Circle says "property `radius` is written without its type"
+
+    Scenario: A value that is the case of an enum
+      Given the source file:
+        """swift
+        enum Status: CaseIterable { case open, closed }
+        struct Shop: Equatable { var status = Status.open }
+        """
+      Then discovery makes Shop from:
+        """
+        Gen<Status?>.element(of: Status.allCases).compactMap { $0 }.map { Shop(status: $0) }
+        """
 
     # Should text hold more? No law is tried on a space, a line break, punctuation or an accented letter. A wider
     # generator exists, but changing the plain one changes generated files.

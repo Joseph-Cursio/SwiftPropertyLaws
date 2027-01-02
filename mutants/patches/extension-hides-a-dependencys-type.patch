@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -227,7 +227,7 @@
+         // `extension Color` may be of SwiftUI's, which the scan hasn't read. It
+         // declares nothing, so it doesn't hide another `Color`.
+         default:
+-            return visible.isEmpty || declares(own) ? own : visible
++            return own.isEmpty ? visible : own
+         }
+     }
+ 

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ImportPlan.swift b/Sources/PropertyLawDiscoveryTool/ImportPlan.swift
+--- a/Sources/PropertyLawDiscoveryTool/ImportPlan.swift
++++ b/Sources/PropertyLawDiscoveryTool/ImportPlan.swift
+@@ -32,7 +32,7 @@
+     /// of `required`.
+     func lines(for imports: Set<String>, required: Set<String>) -> [String] {
+         imports
+-            .filter { $0.contains(" ") || required.contains($0) || !clashes($0) }
++            .filter { $0.contains(" ") || required.contains($0) || !clashes($0) || true }
+             .union(required)
+             .sorted { (Self.path(of: $0), $0) < (Self.path(of: $1), $1) }
+     }

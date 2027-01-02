@@ -871,56 +871,16 @@
       "patch": "patches/namesakes-hide-exact-name-only.patch",
       "shape": "discovery-namesakes",
       "expected": "killed",
-      "test": "nestedInNamesakeIsHidden",
-      "label": "Only the exact hidden name is hidden, not the types nested under it, so the dependency's `Node.Scalar` and `Node.Mapping` survive."
-    },
-    {
-      "id": "namesakes-declared-by-leaf-name",
-      "patch": "patches/namesakes-declared-by-leaf-name.patch",
-      "shape": "discovery-namesakes",
-      "expected": "killed",
-      "test": "nestedTargetTypeHidesNoTopLevelNamesake",
-      "label": "The target's declared names are reduced to their leaf, so the target's `Outer.Node` hides a dependency's top-level `Node` that the target extends."
-    },
-    {
-      "id": "namesakes-count-target-extensions",
-      "patch": "patches/namesakes-count-target-extensions.patch",
-      "shape": "discovery-namesakes",
-      "expected": "killed",
-      "test": "withContext",
-      "label": "A type the target only extends counts as declared, so its dependency declaration is hidden and the extended type stops deriving."
-    },
-    {
-      "id": "namesakes-hide-target-files-too",
-      "patch": "patches/namesakes-hide-target-files-too.patch",
-      "shape": "discovery-namesakes",
-      "expected": "killed",
-      "test": "targetDeclarationWins",
-      "label": "Target files are absorbed with their own names hidden, so the target's declarations vanish along with the dependency's."
-    },
-    {
-      "id": "namesakes-declaration-not-hidden",
-      "patch": "patches/namesakes-declaration-not-hidden.patch",
-      "shape": "discovery-namesakes",
-      "expected": "killed",
-      "test": "memberlessTargetKeepsItsOwnShape",
-      "label": "A dependency's declaration of a hidden name is still recorded, so a memberless target type takes its namesake's members again."
-    },
-    {
-      "id": "namesakes-extension-not-hidden",
-      "patch": "patches/namesakes-extension-not-hidden.patch",
-      "shape": "discovery-namesakes",
-      "expected": "killed",
-      "test": "nestedInNamesakeIsHidden",
-      "label": "A dependency's extension of a hidden name is still recorded, so its `extension Node.Sequence` lands in the target's namespace."
+      "test": "nothingInsideANamesakeIsFound",
+      "label": "Only the exact name is hidden, not the types inside it, so `Kind` inside the target's `Price` means the `Kind` of a dependency's `Price`."
     },
     {
       "id": "namesakes-alias-not-hidden",
       "patch": "patches/namesakes-alias-not-hidden.patch",
       "shape": "discovery-namesakes",
       "expected": "killed",
-      "test": "namesakeAliasIsHidden",
-      "label": "A dependency's typealias of a hidden name is still recorded, so a target member typed `Node` would resolve as the alias's `String`."
+      "test": "namesakeAliasLosesToTheTarget",
+      "label": "A dependency's typealias comes before the target's own type, so a property typed `Node` is filled as the alias's `String`."
     },
     {
       "id": "summary-ties-in-dictionary-order",
@@ -3088,7 +3048,7 @@
       "shape": "untyped-properties",
       "expected": "killed",
       "test": "ownAttribute",
-      "label": "a property with @available or @usableFromInline loses its generator"
+      "label": "A property with `@available` or `@_spi` loses its generator."
     },
     {
       "id": "untyped-private-property-counts-as-internal",
@@ -3329,6 +3289,550 @@
       "expected": "killed",
       "test": "noAdviceToDeclareWhatASkippedTypeDeclares",
       "label": "`--advisory` tells the author of a skipped type to add a conformance that is there"
+    },
+    {
+      "id": "wrapper-does-not-choose-the-type",
+      "patch": "patches/wrapper-does-not-choose-the-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "theWrapperChoosesTheType",
+      "label": "A property wrapper is not looked up, so `@Money var price = 9.99` is a `Double` although the wrapper holds a `Float`."
+    },
+    {
+      "id": "generic-wrapper-chooses-the-type",
+      "patch": "patches/generic-wrapper-chooses-the-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aGenericWrapperLeavesTheTypeToTheValue",
+      "label": "The `Value` of a generic wrapper is taken for the type of the property, and every `@Clamped` property goes without a generator."
+    },
+    {
+      "id": "any-member-is-a-case",
+      "patch": "patches/any-member-is-a-case.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "anythingElseIsNotGuessed",
+      "label": "`Status.limit` is taken for a `Status` although it is a static `Int`."
+    },
+    {
+      "id": "case-with-a-value-is-a-case",
+      "patch": "patches/case-with-a-value-is-a-case.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "anythingElseIsNotGuessed",
+      "label": "`Status.open` without its associated value is a function, and is taken for a `Status`."
+    },
+    {
+      "id": "call-of-a-generic-type-is-its-type",
+      "patch": "patches/call-of-a-generic-type-is-its-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aCallOfAGenericTypeDoesNotSayWhatItHolds",
+      "label": "`Box(item: 3)` is recorded as a `Box`, so the reason no longer says to write the type."
+    },
+    {
+      "id": "cast-is-passed-over",
+      "patch": "patches/cast-is-passed-over.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "arithmeticAndCasts",
+      "label": "`320 as CGFloat` no longer shows its type."
+    },
+    {
+      "id": "conditional-cast-counts",
+      "patch": "patches/conditional-cast-counts.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "unknown",
+      "label": "`value as? Int` is taken for an `Int`, and it is an optional."
+    },
+    {
+      "id": "comparison-is-arithmetic",
+      "patch": "patches/comparison-is-arithmetic.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "unknown",
+      "label": "`1 < 2` is taken for an `Int`."
+    },
+    {
+      "id": "sum-of-strings-is-arithmetic",
+      "patch": "patches/sum-of-strings-is-arithmetic.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "unknown",
+      "label": "Any values of one type that stand around an operator show it, also where the operator gives another."
+    },
+    {
+      "id": "bare-generic-name-is-used",
+      "patch": "patches/bare-generic-name-is-used.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "aBareNameOfAGenericTypeIsNotUsed",
+      "label": "A property `[Box]` is filled by the `gen()` of a generic `Box`, and the test does not compile."
+    },
+    {
+      "id": "bare-task-is-the-standard-one",
+      "patch": "patches/bare-task-is-the-standard-one.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "extensions",
+      "label": "A type in `extension Task` of the module's own `Task` gets a warning and no test."
+    },
+    {
+      "id": "any-module-has-an-array",
+      "patch": "patches/any-module-has-an-array.patch",
+      "shape": "generic-types",
+      "expected": "killed",
+      "test": "extensions",
+      "label": "`Shop.Array` is taken for the standard one."
+    },
+    {
+      "id": "named-import-does-not-come-first",
+      "patch": "patches/named-import-does-not-come-first.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anImportOfOneNameComesFirst",
+      "label": "`import struct Shop.Price` beside two whole modules with a `Price` decides nothing, and the name is ambiguous."
+    },
+    {
+      "id": "package-type-is-as-good-as-a-public-one",
+      "patch": "patches/package-type-is-as-good-as-a-public-one.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aPublicTypeComesBeforeOneThatIsNot",
+      "label": "Another package's `package` type makes the name of a public one ambiguous."
+    },
+    {
+      "id": "passed-on-type-is-as-good-as-the-modules-own",
+      "patch": "patches/passed-on-type-is-as-good-as-the-modules-own.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aModulesOwnTypeHidesTheOneItPassesOn",
+      "label": "A module's own type no longer hides one of that name in a module it passes on."
+    },
+    {
+      "id": "unimported-module-counts",
+      "patch": "patches/unimported-module-counts.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aNameOfAModuleThatTheFileDoesNotImportMeansNothing",
+      "label": "A name means the type of any dependency, also of one that the file does not import."
+    },
+    {
+      "id": "modules-passed-on-are-not-seen",
+      "patch": "patches/modules-passed-on-are-not-seen.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aModuleThatIsPassedOnCounts",
+      "label": "What a module passes on with `@_exported import` is not visible."
+    },
+    {
+      "id": "name-with-its-module-is-not-read",
+      "patch": "patches/name-with-its-module-is-not-read.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aNameWithItsModuleIsThatModules",
+      "label": "`Shop.Price` is looked for as a type inside a type `Shop`, and not found."
+    },
+    {
+      "id": "private-type-hides-a-dependencys",
+      "patch": "patches/private-type-hides-a-dependencys.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aPrivateTypeOfTheTargetIsNotWhatAnotherFileMeans",
+      "label": "A private `Price` of one file is used for the `Price` of another file, which means a dependency's."
+    },
+    {
+      "id": "dependencys-name-can-mean-the-targets-type",
+      "patch": "patches/dependencys-name-can-mean-the-targets-type.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aNameInADependencyNeverMeansTheTargetsType",
+      "label": "A name written in a dependency is looked up in the target."
+    },
+    {
+      "id": "two-types-of-one-name-are-both-used",
+      "patch": "patches/two-types-of-one-name-are-both-used.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "twoTypesOfOneNameAreNotBothUsed",
+      "label": "Two dependencies' types of one name are both imported into the file."
+    },
+    {
+      "id": "internal-initializer-is-called",
+      "patch": "patches/internal-initializer-is-called.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "whatTheTestCannotCallIsNotCalled",
+      "label": "A dependency's internal initializer is called, and the test does not compile (issue #149)."
+    },
+    {
+      "id": "internal-gen-is-called",
+      "patch": "patches/internal-gen-is-called.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "onlyAPublicGenIsCalled",
+      "label": "A dependency's internal `gen()` is called."
+    },
+    {
+      "id": "initializer-on-the-main-actor-is-called",
+      "patch": "patches/initializer-on-the-main-actor-is-called.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTypeOnTheMainActorIsMadeOnlyByANonisolatedInitializer",
+      "label": "The initializer of a type on the main actor is called from the test's generator, which is on none."
+    },
+    {
+      "id": "unavailable-on-macos-is-called",
+      "patch": "patches/unavailable-on-macos-is-called.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anInitializerThatATestCannotCallIsNotCalled",
+      "label": "An initializer that macOS does not have is called."
+    },
+    {
+      "id": "unavailable-on-tvos-is-not-called",
+      "patch": "patches/unavailable-on-tvos-is-not-called.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anInitializerMissingOnAnotherSystemIsCalled",
+      "label": "An initializer that only tvOS lacks is not called."
+    },
+    {
+      "id": "spi-case-is-drawn",
+      "patch": "patches/spi-case-is-drawn.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anEnumIsMadeOfItsPublicCases",
+      "label": "A case that only `@_spi` users see is drawn."
+    },
+    {
+      "id": "nested-type-is-as-public-as-it-says",
+      "patch": "patches/nested-type-is-as-public-as-it-says.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTypeIsNoMorePublicThanTheOneAroundIt",
+      "label": "A public type inside an internal one counts as public."
+    },
+    {
+      "id": "whole-module-is-imported",
+      "patch": "patches/whole-module-is-imported.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aPublicInitializerIsUsedAndTheModuleImported",
+      "label": "The whole module is imported, and a name it shares with the target or with Testing is ambiguous."
+    },
+    {
+      "id": "actor-is-imported-as-an-actor",
+      "patch": "patches/actor-is-imported-as-an-actor.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anActorIsImportedAsAClass",
+      "label": "`import actor Shop.Cart` is written, which is not Swift."
+    },
+    {
+      "id": "untested-type-brings-its-imports",
+      "patch": "patches/untested-type-brings-its-imports.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "onlyAWrittenTestNeedsItsImports",
+      "label": "A suppressed test still brings its imports, which can only make a name ambiguous."
+    },
+    {
+      "id": "clashing-module-is-imported",
+      "patch": "patches/clashing-module-is-imported.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aWholeModuleWithANameOfTheTargetIsLeftOut",
+      "label": "A whole module with the name of a type in the target is imported, and that type is ambiguous in every test."
+    },
+    {
+      "id": "module-in-a-name-is-not-imported",
+      "patch": "patches/module-in-a-name-is-not-imported.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionThatNamesItsModuleNeedsAllOfIt",
+      "label": "`for: Shop.Price.self` is written and `Shop` is not imported."
+    },
+    {
+      "id": "ambiguous-extension-is-silent",
+      "patch": "patches/ambiguous-extension-is-silent.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionOfATypeThatMayBeEitherIsSkipped",
+      "label": "The reason for skipping an extension of a name that two dependencies have does not name them."
+    },
+    {
+      "id": "namesakes-hide-the-targets-own",
+      "patch": "patches/namesakes-hide-the-targets-own.patch",
+      "shape": "discovery-namesakes",
+      "expected": "killed",
+      "test": "theTargetsTypeComesFirst",
+      "label": "A dependency's type comes before the target's own of the same name."
+    },
+    {
+      "id": "fraction-under-a-wrapper-is-a-double",
+      "patch": "patches/fraction-under-a-wrapper-is-a-double.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "attribute",
+      "label": "A macro takes the 9.99 of `@Money var price = 9.99` for a `Double`, though it can't see what `Money` holds."
+    },
+    {
+      "id": "wrappers-type-is-read-in-the-struct",
+      "patch": "patches/wrappers-type-is-read-in-the-struct.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "theWrappersTypeIsReadInTheWrapper",
+      "label": "The type of `wrappedValue` is looked up from the struct that uses the wrapper, where `Kind` is another one."
+    },
+    {
+      "id": "wrappers-type-is-not-compared",
+      "patch": "patches/wrappers-type-is-not-compared.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "theWrappersTypeIsReadInTheWrapper",
+      "label": "`Kind` in a wrapper is written as it is, though the struct that uses the wrapper has a `Kind` of its own."
+    },
+    {
+      "id": "outermost-wrapper-chooses-the-type",
+      "patch": "patches/outermost-wrapper-chooses-the-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "theInnermostWrapperChoosesTheType",
+      "label": "Of `@Logged @Money` the first is asked, but the initializer takes what the last one holds."
+    },
+    {
+      "id": "wrappers-argument-is-passed-over",
+      "patch": "patches/wrappers-argument-is-passed-over.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aGenericWrapperLeavesTheTypeToTheValue",
+      "label": "`@Clamped<Float> var x = 0.5` is taken for a `Double`."
+    },
+    {
+      "id": "unread-wrapper-is-guessed",
+      "patch": "patches/unread-wrapper-is-guessed.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aWrapperWhoseTypeIsNotWrittenIsReadFromItsValue",
+      "label": "A wrapper whose `wrappedValue` stands inside `#if` is taken to hold what the value shows."
+    },
+    {
+      "id": "wrapped-list-is-the-values-type",
+      "patch": "patches/wrapped-list-is-the-values-type.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aListOfTheParameterIsNotTheValuesType",
+      "label": "A wrapper that holds `Value?` leaves the type to the value, which is no optional."
+    },
+    {
+      "id": "wrappers-own-value-is-not-read",
+      "patch": "patches/wrappers-own-value-is-not-read.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aWrapperWhoseTypeIsNotWrittenIsReadFromItsValue",
+      "label": "`var wrappedValue = Float(1)` says nothing of the type."
+    },
+    {
+      "id": "capital-case-is-no-case",
+      "patch": "patches/capital-case-is-no-case.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "otherSpellingsOfACaseShowItToo",
+      "label": "`Method.GET` is not looked up, because most cases start with a small letter."
+    },
+    {
+      "id": "alias-of-an-enum-is-not-followed",
+      "patch": "patches/alias-of-an-enum-is-not-followed.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "otherSpellingsOfACaseShowItToo",
+      "label": "`Verb.get` shows nothing, though `Verb` is a typealias of an enum."
+    },
+    {
+      "id": "self-in-a-name-is-not-read",
+      "patch": "patches/self-in-a-name-is-not-read.patch",
+      "shape": "untyped-properties",
+      "expected": "killed",
+      "test": "aTypeInsideSelfIsFound",
+      "label": "`Self.Kind` is looked up as a type called `Self`, and isn't found."
+    },
+    {
+      "id": "two-equal-aliases-are-ambiguous",
+      "patch": "patches/two-equal-aliases-are-ambiguous.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "twoModulesThatNameOneTypeOfAThirdAgree",
+      "label": "Two modules with the same typealias leave the name ambiguous, which Swift doesn't."
+    },
+    {
+      "id": "aliases-are-compared-by-their-text",
+      "patch": "patches/aliases-are-compared-by-their-text.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "twoAliasesOfOneTypeAreOneName",
+      "label": "`[Amount]` in two modules is taken for one type, though each has its own `Amount`."
+    },
+    {
+      "id": "alias-around-a-type-is-passed-over",
+      "patch": "patches/alias-around-a-type-is-passed-over.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTypeInsideAnAliasIsThatModules",
+      "label": "`Cart.Line` is another module's, though `Cart` is a typealias of `Bank.Cart`."
+    },
+    {
+      "id": "qualified-name-stops-at-the-module",
+      "patch": "patches/qualified-name-stops-at-the-module.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aModuleStandsForTheOnesItPassesOn",
+      "label": "`Shop.Price` isn't found if Shop passes it on from Core."
+    },
+    {
+      "id": "extension-stops-at-the-module",
+      "patch": "patches/extension-stops-at-the-module.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionOfWhatAModulePassesOnKnowsTheDeclaration",
+      "label": "An extension of `Shop.Price` is of an unknown type if Shop passes it on from Core."
+    },
+    {
+      "id": "module-before-an-extended-name-stays",
+      "patch": "patches/module-before-an-extended-name-stays.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionThatNamesItsModuleIsOfThatModulesType",
+      "label": "`extension Shop.Price` is kept under that name, and the types inside it are named without an import."
+    },
+    {
+      "id": "type-called-like-its-module-is-the-module",
+      "patch": "patches/type-called-like-its-module-is-the-module.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTypeCalledLikeItsModuleComesBeforeTheModule",
+      "label": "`Shop.Price` is read as the module's, though Shop has a type `Shop` with a `Price` in it."
+    },
+    {
+      "id": "own-type-does-not-keep-the-module",
+      "patch": "patches/own-type-does-not-keep-the-module.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionThatNamesItsModuleNeedsAllOfIt",
+      "label": "`extension Shop.Price` is read as one of the target's own `Price`."
+    },
+    {
+      "id": "module-before-an-extended-name-is-forgotten",
+      "patch": "patches/module-before-an-extended-name-is-forgotten.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionThatNamesItsModuleIsOfThatModulesType",
+      "label": "`extension Shop.Price` is read as `extension Price`, which may be Bank's too."
+    },
+    {
+      "id": "type-named-by-its-module-is-used-elsewhere",
+      "patch": "patches/type-named-by-its-module-is-used-elsewhere.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionThatNamesItsModuleNeedsAllOfIt",
+      "label": "Another type's generator writes `Shop.Price`, and its test may not import Shop."
+    },
+    {
+      "id": "one-exported-name-passes-on-the-module",
+      "patch": "patches/one-exported-name-passes-on-the-module.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aNameThatIsPassedOnByItselfIsTheOnlyOne",
+      "label": "`@_exported import struct Core.Price` passes on all of Core."
+    },
+    {
+      "id": "one-exported-name-is-not-passed-on",
+      "patch": "patches/one-exported-name-is-not-passed-on.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aNameThatIsPassedOnByItselfIsTheOnlyOne",
+      "label": "`@_exported import struct Core.Price` passes on nothing."
+    },
+    {
+      "id": "suppressed-test-is-in-the-way",
+      "patch": "patches/suppressed-test-is-in-the-way.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTestThatIsTurnedOffIsNotInTheWay",
+      "label": "A suppressed test still needs its `Price`, so another type goes without a generator."
+    },
+    {
+      "id": "untested-type-leaves-its-function",
+      "patch": "patches/untested-type-leaves-its-function.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "aTypeWithoutATestLeavesNoFunction",
+      "label": "A type without a test leaves the function of its `Node` beside that of another `Node`."
+    },
+    {
+      "id": "two-functions-of-one-name",
+      "patch": "patches/two-functions-of-one-name.patch",
+      "shape": "recursive-helpers",
+      "expected": "killed",
+      "test": "twoFunctionsOfOneNameAreNotBothWritten",
+      "label": "Two modules' `Node` each get a `__genNode`, if only one of them is imported."
+    },
+    {
+      "id": "dependencys-character-is-imported",
+      "patch": "patches/dependencys-character-is-imported.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTypeCalledLikeABuiltInOneIsNotImported",
+      "label": "A dependency's `Character` is imported by itself, and hides Swift's in every generator of the file."
+    },
+    {
+      "id": "type-inside-an-unclear-one-is-tested",
+      "patch": "patches/type-inside-an-unclear-one-is-tested.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aTypeInsideOneThatMayBeEitherIsSkipped",
+      "label": "A type inside an extension of a name that two dependencies have gets a test, which can't name it."
+    },
+    {
+      "id": "gen-of-another-module-is-lost",
+      "patch": "patches/gen-of-another-module-is-lost.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aGenOfAnotherModuleBringsThatModule",
+      "label": "A `gen()` in another dependency's extension is passed over."
+    },
+    {
+      "id": "gen-of-another-module-is-not-imported",
+      "patch": "patches/gen-of-another-module-is-not-imported.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aGenOfAnotherModuleBringsThatModule",
+      "label": "The test calls a `gen()` of a module that it doesn't import."
+    },
+    {
+      "id": "gen-of-any-module-counts",
+      "patch": "patches/gen-of-any-module-counts.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "aGenOfAnotherModuleBringsThatModule",
+      "label": "A `gen()` counts although no file of the target imports its module."
+    },
+    {
+      "id": "parts-of-a-scanned-type-that-adds-are-full",
+      "patch": "patches/parts-of-a-scanned-type-that-adds-are-full.patch",
+      "shape": "derived-integer-range",
+      "expected": "killed",
+      "test": "thePartsOfATypeThatAddsAreSmall",
+      "label": "The same in the discovery tool, which asks with the type it found and not with its name."
+    },
+    {
+      "id": "extension-hides-a-dependencys-type",
+      "patch": "patches/extension-hides-a-dependencys-type.patch",
+      "shape": "dependency-types",
+      "expected": "killed",
+      "test": "anExtensionElsewhereDoesNotHideTheType",
+      "label": "`extension Color` of SwiftUI's hides a dependency's `Color` in every file, and what holds that one gets no generator."
     }
   ]
 }

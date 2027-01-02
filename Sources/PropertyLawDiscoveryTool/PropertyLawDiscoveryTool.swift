@@ -46,12 +46,13 @@ enum PropertyLawDiscoveryTool {
         }
 
         let invocation = try ToolInvocation(arguments: arguments)
+        let suppressions = SuppressionParser.parse(existingFileAt: invocation.outputPath)
         let map = ModuleScanner.scan(
             sourceFiles: invocation.sourceFiles,
             contextFiles: invocation.contextFiles,
-            module: invocation.moduleName
+            module: invocation.moduleName,
+            suppressions: suppressions
         )
-        let suppressions = SuppressionParser.parse(existingFileAt: invocation.outputPath)
         let generated = GeneratedFileEmitter.emit(
             target: invocation.target,
             map: map,
@@ -272,6 +273,7 @@ enum PropertyLawDiscoveryTool {
     /// read as data.
     private static let categoryTable: [(needle: String, category: String)] = [
         ("only extends the type", "declaration not in this target"),
+        ("public initializer that a test could call", "dependency's type with no public init"),
         ("structs only", "non-struct (class/actor/enum-payload)"),
         ("the class is not `Sendable`", "class not Sendable (a check's inputs must be)"),
         ("no synthesized memberwise initializer", "class with no callable initializer"),

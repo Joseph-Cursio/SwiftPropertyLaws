@@ -1,9 +1,11 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
+index bd9f551..36abe21 100644
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -219,7 +219,7 @@ public final class GeneratorResolver {
+@@ -270,7 +270,7 @@ public final class GeneratorResolver {
                  self.resolve(
                      inner,
-                     from: declaringScope.isEmpty ? nil : declaringScope,
+                     from: declaringScope,
 -                    integers: integers,
 +                    integers: self.integers,
                      following: aliasNames.union([key])

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+--- a/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
++++ b/Sources/PropertyLawDiscoveryTool/DependencyInterface.swift
+@@ -90,7 +90,7 @@
+     ) -> Bool {
+         let isNonisolated = modifiers.contains { $0.name.tokenKind == .keyword(.nonisolated) }
+         return !isUnavailable(attributes, on: ["macOS"]) && !names(in: attributes).contains("MainActor")
+-            && (!isOnMainActor || isNonisolated)
++            && (!isOnMainActor || isNonisolated || true)
+     }
+ 
+     private static func names(in attributes: AttributeListSyntax) -> [String] {

@@ -135,12 +135,8 @@ Requires a clean working tree.
 | `foundation-nested-seed-unqualified` | discovery-sendable | killed | `foundationRefinementSuppliesSendable` |
 | `namesakes-hide-nothing` | discovery-namesakes | killed | `namesakeLendsNoConformances` |
 | `namesakes-hide-exact-name-only` | discovery-namesakes | killed | `nestedInNamesakeIsHidden` |
-| `namesakes-declared-by-leaf-name` | discovery-namesakes | killed | `nestedTargetTypeHidesNoTopLevelNamesake` |
-| `namesakes-count-target-extensions` | discovery-namesakes | killed | `withContext` |
-| `namesakes-hide-target-files-too` | discovery-namesakes | killed | `targetDeclarationWins` |
-| `namesakes-declaration-not-hidden` | discovery-namesakes | killed | `memberlessTargetKeepsItsOwnShape` |
-| `namesakes-extension-not-hidden` | discovery-namesakes | killed | `nestedInNamesakeIsHidden` |
 | `namesakes-alias-not-hidden` | discovery-namesakes | killed | `namesakeAliasIsHidden` |
+| `namesakes-hide-the-targets-own` | discovery-namesakes | killed | `theTargetsTypeComesFirst` |
 | `summary-ties-in-dictionary-order` | discovery-summary | killed | `tiesSortByName` |
 | `usage-omits-a-flag` | discovery-usage | killed | `everyFlagIsDocumented` |
 | `enum-cases-ignore-their-column` | expression-layout | killed | `payloadCaseKeepsItsMapUnderItsZip` |
@@ -229,6 +225,7 @@ Requires a clean working tree.
 | `macro-does-not-bound-integers` | derived-integer-range | killed | `semigroupConformanceEmitsPeerSuite` |
 | `discovery-does-not-bound-parts` | derived-integer-range | killed | `integersInATypeThatAdds` |
 | `scaffold-does-not-bound-integers` | derived-integer-range | killed | `boundsTheIntegersOfATypeThatAdds` |
+| `parts-of-a-scanned-type-that-adds-are-full` | derived-integer-range | killed | `thePartsOfATypeThatAddsAreSmall` |
 | `distribution-counts-draws` | hash-distribution | killed | `fewValues` |
 | `distribution-counts-nan-as-values` | hash-distribution | killed | `notEqualToThemselves` |
 | `distribution-never-reports` | hash-distribution | killed | `constantHash` |
@@ -298,6 +295,8 @@ Requires a clean working tree.
 | `bounded-recursive-lists-keep-eight` | recursive-helpers | killed | `recursion` |
 | `helper-name-keeps-backticks` | recursive-helpers | killed | `escapedNames` |
 | `alias-answer-is-kept` | recursive-helpers | killed | `anAliasIsNotWhereATypeRepeats` |
+| `untested-type-leaves-its-function` | recursive-helpers | killed | `aTypeWithoutATestLeavesNoFunction` |
+| `two-functions-of-one-name` | recursive-helpers | killed | `twoFunctionsOfOneNameAreNotBothWritten` |
 | `async-report-loses-the-step` | interaction-report | killed | `theFailingStepIsNamedAsForAnyOtherReducer` |
 | `async-report-lists-every-action` | interaction-report | killed | `theStepComesFromTheRunThatFailed` |
 | `async-report-loses-the-initial-state` | interaction-report | killed | `theInitialStateIsNamedWhenItBreaksTheRule` |
@@ -405,6 +404,26 @@ Requires a clean working tree.
 | `any-call-names-a-type` | untyped-properties | killed | `unknown` |
 | `private-empty-initializer-counts-as-usable` | untyped-properties | killed | `privateEmptyInitializer` |
 | `summary-names-the-first-property` | untyped-properties | killed | `aPropertyWithoutAWrittenTypeIsNamed` |
+| `wrapper-does-not-choose-the-type` | untyped-properties | killed | `theWrapperChoosesTheType` |
+| `generic-wrapper-chooses-the-type` | untyped-properties | killed | `aGenericWrapperLeavesTheTypeToTheValue` |
+| `any-member-is-a-case` | untyped-properties | killed | `anythingElseIsNotGuessed` |
+| `case-with-a-value-is-a-case` | untyped-properties | killed | `anythingElseIsNotGuessed` |
+| `call-of-a-generic-type-is-its-type` | untyped-properties | killed | `aCallOfAGenericTypeDoesNotSayWhatItHolds` |
+| `cast-is-passed-over` | untyped-properties | killed | `arithmeticAndCasts` |
+| `conditional-cast-counts` | untyped-properties | killed | `unknown` |
+| `comparison-is-arithmetic` | untyped-properties | killed | `unknown` |
+| `sum-of-strings-is-arithmetic` | untyped-properties | killed | `unknown` |
+| `fraction-under-a-wrapper-is-a-double` | untyped-properties | killed | `attribute` |
+| `wrappers-type-is-read-in-the-struct` | untyped-properties | killed | `theWrappersTypeIsReadInTheWrapper` |
+| `wrappers-type-is-not-compared` | untyped-properties | killed | `theWrappersTypeIsReadInTheWrapper` |
+| `outermost-wrapper-chooses-the-type` | untyped-properties | killed | `theInnermostWrapperChoosesTheType` |
+| `wrappers-argument-is-passed-over` | untyped-properties | killed | `aGenericWrapperLeavesTheTypeToTheValue` |
+| `unread-wrapper-is-guessed` | untyped-properties | killed | `aWrapperWhoseTypeIsNotWrittenIsReadFromItsValue` |
+| `wrapped-list-is-the-values-type` | untyped-properties | killed | `aListOfTheParameterIsNotTheValuesType` |
+| `wrappers-own-value-is-not-read` | untyped-properties | killed | `aWrapperWhoseTypeIsNotWrittenIsReadFromItsValue` |
+| `capital-case-is-no-case` | untyped-properties | killed | `otherSpellingsOfACaseShowItToo` |
+| `alias-of-an-enum-is-not-followed` | untyped-properties | killed | `otherSpellingsOfACaseShowItToo` |
+| `self-in-a-name-is-not-read` | untyped-properties | killed | `aTypeInsideSelfIsFound` |
 | `generic-type-gets-a-check` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
 | `nested-in-generic-gets-a-check` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
 | `any-same-type-closes-the-type` | generic-types | killed | `oneWithAnOpenParameterIsSkipped` |
@@ -420,6 +439,9 @@ Requires a clean working tree.
 | `macros-ignore-what-is-around` | generic-types | killed | `aTypeInsideAnOpenOneGetsNothing` |
 | `macro-gen-closes-the-type-around` | generic-types | killed | `everyTypeAroundItCounts` |
 | `sibling-macros-do-not-check` | generic-types | killed | `everyMacroWarnsAndWritesNothing` |
+| `bare-generic-name-is-used` | generic-types | killed | `aBareNameOfAGenericTypeIsNotUsed` |
+| `bare-task-is-the-standard-one` | generic-types | killed | `extensions` |
+| `any-module-has-an-array` | generic-types | killed | `extensions` |
 | `non-sendable-class-gets-a-check` | class-sendable | killed | `oneThatNothingMakesSendableIsSkipped` |
 | `main-actor-class-is-skipped` | class-sendable | killed | `oneThatMayBeSendableIsKept` |
 | `class-with-gen-is-skipped` | class-sendable | killed | `oneThatMayBeSendableIsKept` |
@@ -427,6 +449,47 @@ Requires a clean working tree.
 | `refining-names-stay-in-the-list` | class-sendable | killed | `noNameIsInBothLists` |
 | `class-without-checks-is-skipped` | class-sendable | killed | `oneThatDeclaresNothingToCheckIsNotSkipped` |
 | `advice-forgets-skipped-types` | class-sendable | killed | `noAdviceToDeclareWhatASkippedTypeDeclares` |
+| `named-import-does-not-come-first` | dependency-types | killed | `anImportOfOneNameComesFirst` |
+| `package-type-is-as-good-as-a-public-one` | dependency-types | killed | `aPublicTypeComesBeforeOneThatIsNot` |
+| `passed-on-type-is-as-good-as-the-modules-own` | dependency-types | killed | `aModulesOwnTypeHidesTheOneItPassesOn` |
+| `unimported-module-counts` | dependency-types | killed | `aNameOfAModuleThatTheFileDoesNotImportMeansNothing` |
+| `modules-passed-on-are-not-seen` | dependency-types | killed | `aModuleThatIsPassedOnCounts` |
+| `name-with-its-module-is-not-read` | dependency-types | killed | `aNameWithItsModuleIsThatModules` |
+| `private-type-hides-a-dependencys` | dependency-types | killed | `aPrivateTypeOfTheTargetIsNotWhatAnotherFileMeans` |
+| `dependencys-name-can-mean-the-targets-type` | dependency-types | killed | `aNameInADependencyNeverMeansTheTargetsType` |
+| `two-types-of-one-name-are-both-used` | dependency-types | killed | `twoTypesOfOneNameAreNotBothUsed` |
+| `internal-initializer-is-called` | dependency-types | killed | `whatTheTestCannotCallIsNotCalled` |
+| `internal-gen-is-called` | dependency-types | killed | `onlyAPublicGenIsCalled` |
+| `initializer-on-the-main-actor-is-called` | dependency-types | killed | `aTypeOnTheMainActorIsMadeOnlyByANonisolatedInitializer` |
+| `unavailable-on-macos-is-called` | dependency-types | killed | `anInitializerThatATestCannotCallIsNotCalled` |
+| `unavailable-on-tvos-is-not-called` | dependency-types | killed | `anInitializerMissingOnAnotherSystemIsCalled` |
+| `spi-case-is-drawn` | dependency-types | killed | `anEnumIsMadeOfItsPublicCases` |
+| `nested-type-is-as-public-as-it-says` | dependency-types | killed | `aTypeIsNoMorePublicThanTheOneAroundIt` |
+| `whole-module-is-imported` | dependency-types | killed | `aPublicInitializerIsUsedAndTheModuleImported` |
+| `actor-is-imported-as-an-actor` | dependency-types | killed | `anActorIsImportedAsAClass` |
+| `untested-type-brings-its-imports` | dependency-types | killed | `onlyAWrittenTestNeedsItsImports` |
+| `clashing-module-is-imported` | dependency-types | killed | `aWholeModuleWithANameOfTheTargetIsLeftOut` |
+| `module-in-a-name-is-not-imported` | dependency-types | killed | `anExtensionThatNamesItsModuleNeedsAllOfIt` |
+| `ambiguous-extension-is-silent` | dependency-types | killed | `anExtensionOfATypeThatMayBeEitherIsSkipped` |
+| `two-equal-aliases-are-ambiguous` | dependency-types | killed | `twoModulesThatNameOneTypeOfAThirdAgree` |
+| `aliases-are-compared-by-their-text` | dependency-types | killed | `twoAliasesOfOneTypeAreOneName` |
+| `alias-around-a-type-is-passed-over` | dependency-types | killed | `aTypeInsideAnAliasIsThatModules` |
+| `qualified-name-stops-at-the-module` | dependency-types | killed | `aModuleStandsForTheOnesItPassesOn` |
+| `extension-stops-at-the-module` | dependency-types | killed | `anExtensionOfWhatAModulePassesOnKnowsTheDeclaration` |
+| `module-before-an-extended-name-stays` | dependency-types | killed | `anExtensionThatNamesItsModuleIsOfThatModulesType` |
+| `type-called-like-its-module-is-the-module` | dependency-types | killed | `aTypeCalledLikeItsModuleComesBeforeTheModule` |
+| `own-type-does-not-keep-the-module` | dependency-types | killed | `anExtensionThatNamesItsModuleNeedsAllOfIt` |
+| `module-before-an-extended-name-is-forgotten` | dependency-types | killed | `anExtensionThatNamesItsModuleIsOfThatModulesType` |
+| `type-named-by-its-module-is-used-elsewhere` | dependency-types | killed | `anExtensionThatNamesItsModuleNeedsAllOfIt` |
+| `one-exported-name-passes-on-the-module` | dependency-types | killed | `aNameThatIsPassedOnByItselfIsTheOnlyOne` |
+| `one-exported-name-is-not-passed-on` | dependency-types | killed | `aNameThatIsPassedOnByItselfIsTheOnlyOne` |
+| `suppressed-test-is-in-the-way` | dependency-types | killed | `aTestThatIsTurnedOffIsNotInTheWay` |
+| `dependencys-character-is-imported` | dependency-types | killed | `aTypeCalledLikeABuiltInOneIsNotImported` |
+| `type-inside-an-unclear-one-is-tested` | dependency-types | killed | `aTypeInsideOneThatMayBeEitherIsSkipped` |
+| `gen-of-another-module-is-lost` | dependency-types | killed | `aGenOfAnotherModuleBringsThatModule` |
+| `gen-of-another-module-is-not-imported` | dependency-types | killed | `aGenOfAnotherModuleBringsThatModule` |
+| `gen-of-any-module-counts` | dependency-types | killed | `aGenOfAnotherModuleBringsThatModule` |
+| `extension-hides-a-dependencys-type` | dependency-types | killed | `anExtensionElsewhereDoesNotHideTheType` |
 
 The first four blind a Strict-tier law by making its `property:` closure return
 `true` unconditionally; the planted violator sails through, and the detection
@@ -698,10 +761,11 @@ to the scanner reruns it.
   coverage and fails nothing, so no other test notices.
   `sendable-seeds-ignore-shadowing` errs the other way. It vouches for a
   module's own `protocol Clock {}`, so the generated file does not compile.
-- **`discovery-namesakes`** guards the hiding of a dependency's same-named type.
-  Five of its mutants hide too little and bring back the Sitrep/Yams `Node`
-  merge in some form. The other three hide too much: a dependency type the
-  target extends loses its declaration, or the target's own declarations vanish.
+- **`discovery-namesakes`** guards a type of the target against a dependency's
+  of the same name. `namesakes-hide-nothing` brings back the Sitrep/Yams `Node`
+  merge. In the others a name that means the target's type finds the
+  dependency's, or something inside it. They were rewritten for issue #149, and
+  five went, because the code they changed is gone.
 - **`discovery-summary`** has one mutant, and no single scan shows it: it only
   makes two identical runs disagree. Its killer has ten tied buckets, so the
   mutant passes only if `Dictionary` happens to iterate them in name order.
@@ -802,7 +866,8 @@ often, never, or names the wrong checks.
 **`untyped-properties` guards how a property written without its type gets one**
 (issues #138 and #150). Three of its mutants leave such a property at one value in every
 trial, which a passing test doesn't show. Most of the others write a call that doesn't
-compile. Two turn down a type that can be made, and two change only what is said about one.
+compile, often because a property wrapper or a name is read wrongly. Some turn down a type
+that can be made, and a few change only what is said about one.
 
 **`generic-types` guards which types can't be named without saying what a parameter is**
 (issue #123). Half of its mutants write a test that doesn't compile, in discovery or in a
@@ -812,3 +877,8 @@ macro. The others leave out one that does, or give the wrong reason.
 (issue #126). One writes a check that doesn't compile, and most leave out one that does.
 One lists a class that has nothing to check, and one makes `--advisory` suggest a protocol
 that a skipped type declares.
+
+**`dependency-types` guards what a generated file does with a dependency's type** (issue #149).
+Half of its mutants get wrong which of several types a name means. The others call what a test
+can't call, or write an `import` that is missing, isn't Swift, or makes a name ambiguous. Two of
+them lose a generator that compiles, which no build shows.

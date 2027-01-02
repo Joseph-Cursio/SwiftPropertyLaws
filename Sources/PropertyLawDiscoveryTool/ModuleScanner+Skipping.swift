@@ -68,8 +68,6 @@ extension ModuleScanner {
         refinements: Refinements
     ) -> [SkippedType] {
         perType.sorted { $0.key < $1.key }.compactMap { typeName, aggregate in
-            // Context-only types are not this target's to test or to report.
-            guard aggregate.seenInTarget else { return nil }
             guard let reason = skipReason(for: typeName, aggregate, refinements: refinements) else { return nil }
             let checks = checks(for: typeName, aggregate, refinements: refinements)
             return SkippedType(typeName: typeName, reason: reason, declared: checks.written.union(checks.leftOut))
@@ -91,12 +89,14 @@ extension ModuleScanner {
         // absent — so `internal` in someone else's module is out of reach
         // however the imports are written. Without this the module-provenance
         // work would trade one uncompilable emission for another.
-        if let module = aggregate.declaringModule,
-           aggregate.accessLevel != .public, aggregate.accessLevel != .open {
+        // A `package` type that the target extends is in the target's own package,
+        // and so is the test target (issue #128).
+        if let module = aggregate.declaringModule, !DependencyInterface.isPublic(aggregate.accessLevel) {
             return .foreignNonPublic(module)
         }
         let checks = checks(for: typeName, aggregate, refinements: refinements)
         let hasChecks = !checks.written.isEmpty || !checks.leftOut.isEmpty
+        if hasChecks, !aggregate.possibleModules.isEmpty { return .ambiguous(aggregate.possibleModules) }
         // Before the other reasons, because adding a conformance doesn't help.
         if hasChecks, !aggregate.hasConcreteGenerator, let open = refinements.generics.openPart(of: typeName) {
             return .generic(open)

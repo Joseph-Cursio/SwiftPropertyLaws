@@ -1,10 +1,11 @@
 diff --git a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
+index 6fb9417..1be21ad 100644
 --- a/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
 +++ b/Sources/PropertyLawSyntaxSupport/MemberBlockInspector.swift
-@@ -110,7 +110,7 @@
+@@ -116,7 +116,7 @@ public enum MemberBlockInspector {
      ) -> [(name: String, typeName: String)] {
          if let identifier = pattern.as(IdentifierPatternSyntax.self) {
-             let type = value.flatMap { InitialValueType.name(of: $0, trustsIntegers: trustsIntegers) }
+             let type = value.flatMap { InitialValueType.name(of: $0, trusting: numbers) }
 -            return [(identifier.identifier.text, type ?? StoredMember.unknownTypeName)]
 +            return type.map { [(identifier.identifier.text, $0)] } ?? []
          }

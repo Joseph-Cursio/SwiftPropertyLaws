@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -278,7 +278,7 @@
+         let outermost = Self.outermost(shape.name)
+         // An extension of `Shop.Price` is called that where the target has a
+         // `Price` too. With both modules imported whole, `Price` means neither.
+-        guard takenNames.contains(outermost) || namesItsModule(shape) else { return nil }
++        guard takenNames.contains(outermost) else { return nil }
+         return "`\(outermost)` is declared\(place), and the test would mean another type by that name."
+     }
+ }

@@ -1,7 +1,8 @@
 diff --git a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
+index a87776b..bdf4290 100644
 --- a/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
 +++ b/Sources/PropertyLawSyntaxSupport/InitialValueType.swift
-@@ -79,7 +79,7 @@
+@@ -118,7 +118,7 @@ enum InitialValueType {
          if let generic = callee.as(GenericSpecializationExprSyntax.self) {
              return isTypePath(generic.expression) ? callee.trimmedDescription : nil
          }

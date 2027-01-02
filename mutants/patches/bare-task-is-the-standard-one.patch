@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+--- a/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
++++ b/Sources/PropertyLawSyntaxSupport/GenericParameters.swift
+@@ -77,7 +77,7 @@
+         let bareName = parts.last ?? ""
+         // `Shop.Task` is Shop's, and a bare `Task` may well be the module's own.
+         let isStandard = parts.count == 1
+-            ? !oftenOnesOwn.contains(bareName)
++            ? true
+             : parts.count == 2 && modulesOfKnownTypes.contains(parts[0])
+         if isStandard, let parameters = ofKnownTypes[bareName] {
+             let isFixed = parameters.isEmpty ? !sameTypes.isEmpty : areFixed(parameters, by: sameTypes)

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -90,7 +90,7 @@
+             guard found.count == 1, let (key, declared) = found.first else {
+                 let modules = found.compactMap(\.type.home.module).sorted()
+                 // A test can't name the types inside it either.
+-                for inner in own.keys where inner == name || inner.hasPrefix(name + ".") {
++                for inner in own.keys where inner == name {
+                     own[inner]?.possibleModules = modules
+                 }
+                 continue

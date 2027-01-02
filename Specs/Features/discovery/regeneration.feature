@@ -188,6 +188,7 @@ Feature: Running discovery again
         """
       And the source file:
         """swift
+        import Core
         extension Token: Identifiable {}
         """
       Then the generated file imports:
@@ -195,7 +196,7 @@ Feature: Running discovery again
         import Testing
         import PropertyLawKit
         @testable import Demo
-        import Core
+        import struct Core.Token
         """
 
     # `--extra-import` is for a module whose generators your types use. Discovery can't tell which one that is.

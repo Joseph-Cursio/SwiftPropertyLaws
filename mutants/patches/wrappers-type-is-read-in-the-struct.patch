@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+@@ -32,8 +32,7 @@
+             let found = universe.shape(name, from: scope)
+             if let found, let type = found.wrappedValueType {
+                 // The wrapper may stand in another file, or around a type of its own.
+-                return universe.spelling(of: type, writtenIn: Self.scope(inside: found), for: scope)
+-                    ?? StoredMember.unknownTypeName
++                return type
+             }
+             // `@Ranged<Float> var ratio = 0.5` says what the number is, in a way
+             // that isn't read here. So does a wrapper whose own type wasn't found.

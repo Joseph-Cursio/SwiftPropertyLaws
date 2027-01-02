@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -53,7 +53,7 @@
+     func takenNames(besides aliases: [ScannedAlias]) -> Set<String> {
+         let namesakes = aliases.filter { !$0.home.isForeign && $0.moduleOfNamesake != nil }.map(\.name)
+         let declared = plan.publicNames.values.reduce(into: Set<String>()) { $0.formUnion($1) }
+-        return certainNames.subtracting(namesakes).union(ImportPlan.usedInGenerators.intersection(declared))
++        return certainNames.subtracting(namesakes).union(ImportPlan.usedInGenerators.intersection(declared).filter(\.isEmpty))
+     }
+ 
+     /// Whose file it is, and the modules that its names can come from.

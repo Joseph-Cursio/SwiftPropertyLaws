@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Untyped.swift
+@@ -37,7 +37,7 @@
+             }
+             // `@Ranged<Float> var ratio = 0.5` says what the number is, in a way
+             // that isn't read here. So does a wrapper whose own type wasn't found.
+-            if name == wrapper.name, found?.isGeneric != false {
++            if name == wrapper.name {
+                 valueType = (found == nil ? wrapper.typeIfUnknown : wrapper.typeIfGeneric)
+                     ?? StoredMember.unknownTypeName
+             }

@@ -1,6 +1,7 @@
+diff --git a/Sources/PropertyLawCore/GeneratorResolver.swift b/Sources/PropertyLawCore/GeneratorResolver.swift
 --- a/Sources/PropertyLawCore/GeneratorResolver.swift
 +++ b/Sources/PropertyLawCore/GeneratorResolver.swift
-@@ -252,6 +252,7 @@ public final class GeneratorResolver {
+@@ -316,6 +316,7 @@
                  return nil
              }
              guard let group = open.finish(with: body, calling: body.calls) else {
@@ -8,9 +9,12 @@
                  return call(to: target)
              }
              settle(group, integers: target.integers)
-@@ -318,6 +319,7 @@ public final class GeneratorResolver {
+diff --git a/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift b/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift
+--- a/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift
++++ b/Sources/PropertyLawCore/GeneratorResolver+Recursion.swift
+@@ -29,6 +29,7 @@
          for (typeName, helper) in group.helpers() {
-             let target = GeneratorTarget(name: typeName, integers: integers)
+             guard let target = targets[typeName] else { continue }
              recursiveDeclarations[target] = helper
 +            guard memo[target] == nil else { continue }
              memo[target] = DerivationStrategist.ComposedGenerator(

@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -160,7 +160,7 @@
+     /// type called `Shop` before it.
+     func lookup(_ spelling: String, from scope: Scope) -> Lookup {
+         // Inside the type, `Self.Kind` and `Kind` are one.
+-        if spelling.hasPrefix("Self.") { return lookup(String(spelling.dropFirst("Self.".count)), from: scope) }
++        if spelling == "Self." { return lookup(String(spelling.dropFirst("Self.".count)), from: scope) }
+         var enclosing = scope.name.map { $0.split(separator: ".").map(String.init) } ?? []
+         while true {
+             let candidate = (enclosing + [spelling]).joined(separator: ".")

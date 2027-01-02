@@ -11,7 +11,7 @@ extension ModuleScanner {
     ) -> [String: TypeShape] {
         var shapes: [String: TypeShape] = [:]
         for (typeName, aggregate) in perType {
-            shapes[typeName] = TypeShape(
+            var shape = TypeShape(
                 name: typeName,
                 kind: aggregate.typeKind ?? .struct,
                 inheritedTypes: aggregate.inheritedNames,
@@ -25,7 +25,29 @@ extension ModuleScanner {
                 // absence is exactly "we never saw this type declared".
                 hasPrimaryDeclaration: aggregate.typeKind != nil
             )
+            shape.home = aggregate.home
+            shape.isGeneric = aggregate.isGeneric
+            shape.wrappedValueType = aggregate.wrappedValueType
+            shape.generatorModule = aggregate.generatorModule
+            shapes[typeName] = shape
         }
         return shapes
+    }
+}
+
+extension ModuleScanner.TypeAggregate {
+    /// What a dependency's declaration says, with what extensions elsewhere add
+    /// to it.
+    ///
+    /// The functions are only the extensions' own. Advice is about the target's
+    /// code, and not about what a dependency wrote (issue #152).
+    func adding(_ extensions: Self) -> Self {
+        var result = self
+        result.inheritedNames += extensions.inheritedNames
+        result.provenances += extensions.provenances
+        result.hasUserGen = hasUserGen || extensions.hasUserGen
+        result.witnesses = extensions.witnesses
+        result.memberFunctions = extensions.memberFunctions
+        return result
     }
 }

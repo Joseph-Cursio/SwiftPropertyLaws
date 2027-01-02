@@ -1,0 +1,12 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/Dependencies.swift b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+--- a/Sources/PropertyLawDiscoveryTool/Dependencies.swift
++++ b/Sources/PropertyLawDiscoveryTool/Dependencies.swift
+@@ -65,7 +65,7 @@
+         let visible = plan.closure(of: imports.modules.union(passedOn))
+         var names = imports.names
+         for module in visible.map(Optional.some) + [file.isContext ? file.module : nil] {
+-            names.merge(plan.exportedNames[module] ?? [:]) { $0.union($1) }
++            names.merge(plan.exportedNames[module]?.filter(\.key.isEmpty) ?? [:]) { $0.union($1) }
+         }
+         return TypeHome(
+             isForeign: file.isContext,

@@ -221,32 +221,6 @@ extension LawStepsTests {
             message: "actual:   []"
         ),
         Case(
-            testDescription: "an import the file has not got",
-            steps: #"""
-                    Given the source file:
-                      """
-                      struct Money: Equatable { let cents: Int }
-                      """
-                    Then the generated file imports Shop
-
-                """#,
-            failingStep: #"the generated file imports Shop"#,
-            message: "import Testing, import PropertyLawKit, @testable import Demo"
-        ),
-        Case(
-            testDescription: "the module under test, which is imported another way",
-            steps: #"""
-                    Given the source file:
-                      """
-                      struct Money: Equatable { let cents: Int }
-                      """
-                    Then the generated file imports Demo
-
-                """#,
-            failingStep: #"the generated file imports Demo"#,
-            message: "It has only these imports"
-        ),
-        Case(
             testDescription: "functions to declare where none is called",
             steps: #"""
                     Given the source file:

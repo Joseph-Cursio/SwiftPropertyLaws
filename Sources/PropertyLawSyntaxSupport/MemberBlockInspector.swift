@@ -58,7 +58,8 @@ public enum MemberBlockInspector {
         let isConstant = varDecl.bindingSpecifier.tokenKind == .keyword(.let)
         let access = accessLevel(of: varDecl)
         let isHidden = access == .private || access == .fileprivate
-        let isWrapped = hasWrapper(varDecl)
+        let wrapper = wrapper(of: varDecl)
+        let isWrapped = wrapper != nil
         guard isHidden || !isLazy(varDecl) else { return [] }
 
         var result: [StoredMember] = []
@@ -69,11 +70,16 @@ public enum MemberBlockInspector {
             if let type {
                 names = namedTypes(of: binding.pattern, annotated: type)
             } else if let value = binding.initializer?.value {
-                names = namedTypes(of: binding.pattern, from: value, trustsIntegers: !isWrapped)
+                names = namedTypes(of: binding.pattern, from: value, trusting: isWrapped ? .noNumbers : .all)
             } else {
                 continue
             }
-            result += names.map { StoredMember(name: $0.name, typeName: $0.typeName, accessLevel: access) }
+            let clue = type == nil ? clue(in: binding, wrapper: wrapper) : nil
+            result += names.map { name, typeName in
+                var member = StoredMember(name: name, typeName: typeName, accessLevel: access)
+                member.clue = clue
+                return member
+            }
         }
         return result
     }
@@ -106,27 +112,71 @@ public enum MemberBlockInspector {
     private static func namedTypes(
         of pattern: PatternSyntax,
         from value: ExprSyntax?,
-        trustsIntegers: Bool
+        trusting numbers: InitialValueType.Numbers
     ) -> [(name: String, typeName: String)] {
         if let identifier = pattern.as(IdentifierPatternSyntax.self) {
-            let type = value.flatMap { InitialValueType.name(of: $0, trustsIntegers: trustsIntegers) }
+            let type = value.flatMap { InitialValueType.name(of: $0, trusting: numbers) }
             return [(identifier.identifier.text, type ?? StoredMember.unknownTypeName)]
         }
         guard let tuplePattern = pattern.as(TuplePatternSyntax.self) else { return [] }
         let parts = value?.as(TupleExprSyntax.self)?.elements.map(\.expression) ?? []
         let isPaired = parts.count == tuplePattern.elements.count
         return tuplePattern.elements.enumerated().flatMap { index, element in
-            namedTypes(of: element.pattern, from: isPaired ? parts[index] : nil, trustsIntegers: trustsIntegers)
+            namedTypes(of: element.pattern, from: isPaired ? parts[index] : nil, trusting: numbers)
         }
     }
 
-    /// Whether an attribute on the property may be a property wrapper, or a
-    /// macro. Swift's own attributes, which don't change what is stored, aren't.
-    private static func hasWrapper(_ decl: VariableDeclSyntax) -> Bool {
-        decl.attributes.contains { element in
-            guard case .attribute(let attribute) = element else { return true }
-            return !["available", "usableFromInline"].contains(attribute.attributeName.trimmedDescription)
+    /// What only the rest of the source can turn into the property's type.
+    private static func clue(in binding: PatternBindingSyntax, wrapper: String?) -> StoredMember.TypeClue? {
+        guard let value = binding.initializer?.value, binding.pattern.is(IdentifierPatternSyntax.self) else {
+            return nil
         }
+        var clue = StoredMember.TypeClue()
+        if let wrapper {
+            clue.wrapper = StoredMember.Wrapper(
+                name: wrapper,
+                typeIfGeneric: InitialValueType.name(of: value, trusting: .all),
+                typeIfUnknown: InitialValueType.name(of: value, trusting: .fractions)
+            )
+        }
+        clue.enumCase = InitialValueType.enumCase(in: value)
+        clue.isCalled = InitialValueType.isCall(value)
+        return clue == StoredMember.TypeClue() ? nil : clue
+    }
+
+    /// The type that a property gets from its wrapper, if `decl` is one:
+    /// - `Decimal` for `var wrappedValue: Decimal`;
+    /// - `StoredMember.unknownTypeName` if it can't be read;
+    /// - `nil` for `var wrappedValue: Value` of a generic wrapper, which leaves
+    ///   it to the property's own value, and for what is no wrapper.
+    package static func wrappedValueType(in decl: some DeclGroupSyntax) -> String? {
+        let wrappedValue = decl.memberBlock.members.lazy
+            .compactMap { $0.decl.as(VariableDeclSyntax.self)?.bindings.first }
+            .first { $0.pattern.trimmedDescription == "wrappedValue" }
+        guard let wrappedValue else { return nil }
+        guard let type = wrappedValue.typeAnnotation?.type else {
+            let value = wrappedValue.initializer?.value
+            return value.flatMap { InitialValueType.name(of: $0, trusting: .all) } ?? StoredMember.unknownTypeName
+        }
+        let parameters = GenericParameters.names(of: decl)
+        if parameters.contains(type.trimmedDescription) { return nil }
+        let isOpen = type.tokens(viewMode: .sourceAccurate).contains { parameters.contains($0.text) }
+        return isOpen ? StoredMember.unknownTypeName : type.trimmedDescription
+    }
+
+    /// The attribute on the property that may be the property wrapper whose
+    /// type it has, or a macro. Of two wrappers that is the last one: `A` wraps
+    /// `B` in `@A @B var size = 1`.
+    ///
+    /// Swift's own attributes, such as `@available` and `@_spi`, start with a
+    /// small letter and don't change what is stored.
+    private static func wrapper(of decl: VariableDeclSyntax) -> String? {
+        decl.attributes.reversed().lazy.compactMap { element -> String? in
+            guard case .attribute(let attribute) = element else { return "#if" }
+            let name = attribute.attributeName.trimmedDescription
+            let last = name.prefix { $0 != "<" }.split(separator: ".").last ?? ""
+            return last.first?.isUppercase == true && last != "MainActor" ? name : nil
+        }.first
     }
 
     private static func isLazy(_ decl: VariableDeclSyntax) -> Bool {

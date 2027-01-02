@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawCore/TypeUniverse.swift b/Sources/PropertyLawCore/TypeUniverse.swift
+index 92664a6..a14f7a3 100644
+--- a/Sources/PropertyLawCore/TypeUniverse.swift
++++ b/Sources/PropertyLawCore/TypeUniverse.swift
+@@ -174,7 +174,7 @@ struct TypeUniverse {
+ 
+     private func result(_ found: [Declaration]) -> Lookup {
+         guard let first = found.first else { return .failed(.notInUniverse) }
+-        guard found.count == 1 || areOneType(found) else { return .failed(.ambiguous) }
++        guard found.count == 1 else { return .failed(.ambiguous) }
+         switch first {
+         case .alias(let alias):
+             return .alias(alias)

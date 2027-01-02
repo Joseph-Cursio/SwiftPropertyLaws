@@ -1,0 +1,13 @@
+diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift
+index ba3a330..586061c 100644
+--- a/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift
++++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner+Entries.swift
+@@ -27,7 +27,7 @@ extension ModuleScanner {
+             let names = namesOfSeveralTypes(
+                 in: entries.filter { isTested($0.typeName, $0.conformances, suppressions) }
+             ).union(resolver.recursiveNamesOfSeveralTypes)
+-            guard !names.isSubset(of: universe.takenNames) else {
++            guard !names.isEmpty, names.isEmpty else {
+                 // The resolver builds a helper when an entry first needs it, so
+                 // before `makeEntries` it has none.
+                 return Derived(entries: entries, helpers: resolver.recursiveHelpers, universe: universe)

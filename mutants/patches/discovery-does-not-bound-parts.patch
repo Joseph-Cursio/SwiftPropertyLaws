@@ -1,13 +1,13 @@
-diff --git a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-index 0e3c9cf..437ab5e 100644
---- a/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-+++ b/Sources/PropertyLawDiscoveryTool/ModuleScanner.swift
-@@ -263,7 +263,7 @@ enum ModuleScanner {
-         shapes: [String: TypeShape],
-         aliases: [String: String]
-     ) -> GeneratorResolver {
--        GeneratorResolver(types: Array(shapes.values), aliases: aliases, integers: .boundedInTypesThatAdd)
-+        GeneratorResolver(types: Array(shapes.values), aliases: aliases)
-     }
- 
-     private static func makeEntries(
+diff --git a/Sources/PropertyLawDiscoveryTool/ScannedUniverse.swift b/Sources/PropertyLawDiscoveryTool/ScannedUniverse.swift
+index 9fa5f52..84bbe47 100644
+--- a/Sources/PropertyLawDiscoveryTool/ScannedUniverse.swift
++++ b/Sources/PropertyLawDiscoveryTool/ScannedUniverse.swift
+@@ -18,7 +18,7 @@ struct ScannedUniverse: Sendable, Equatable {
+             types: types,
+             aliases: aliases,
+             takenNames: takenNames,
+-            integers: .boundedInTypesThatAdd,
++            integers: .full,
+             module: module,
+             exports: exports
+         )

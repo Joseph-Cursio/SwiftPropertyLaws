@@ -122,7 +122,7 @@ struct ModuleScannerTests {
         defer { try? FileManager.default.removeItem(atPath: dir) }
 
         let map = ModuleScanner.scan(sourceFiles: filePaths(in: dir))
-        #expect(map.aliases["UserID"] == "Int")
+        #expect(map.universe.aliases.map { [$0.name, $0.underlying] } == [["UserID", "Int"]])
         let account = try #require(map.entries.first { $0.typeName == "Account" })
         guard case .memberwiseArbitrary = account.derivationStrategy else {
             Issue.record("expected Account to derive via the UserID alias; got \(account.derivationStrategy)")
